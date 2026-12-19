@@ -3,12 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>进制转换 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>进制转换 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="二/八/十/十六进制互相转换">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/hex_convert/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="进制转换 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="二/八/十/十六进制互相转换">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/hex_convert/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"进制转换","url":"https://tools.jqnest.top/tools/hex_convert/","description":"二/八/十/十六进制互相转换","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="hex_convert">
@@ -22,32 +33,33 @@
               <label class="field-label">二进制 (Binary)</label>
               <div class="input-group">
                 <span class="addon">BIN</span>
-                <input class="input" type="text" data-base="2" placeholder="0 / 1" spellcheck="false" autocomplete="off">
+                <input class="input" type="text" data-base="2" aria-describedby="base-input-error" placeholder="0 / 1" spellcheck="false" autocomplete="off">
               </div>
             </div>
             <div class="field">
               <label class="field-label">八进制 (Octal)</label>
               <div class="input-group">
                 <span class="addon">OCT</span>
-                <input class="input" type="text" data-base="8" spellcheck="false" autocomplete="off">
+                <input class="input" type="text" data-base="8" aria-describedby="base-input-error" spellcheck="false" autocomplete="off">
               </div>
             </div>
             <div class="field">
               <label class="field-label">十进制 (Decimal)</label>
               <div class="input-group">
                 <span class="addon">DEC</span>
-                <input class="input" type="text" data-base="10" spellcheck="false" autocomplete="off" placeholder="默认从这里输入">
+                <input class="input" type="text" data-base="10" aria-describedby="base-input-error" spellcheck="false" autocomplete="off" placeholder="默认从这里输入">
               </div>
             </div>
             <div class="field">
               <label class="field-label">十六进制 (Hex)</label>
               <div class="input-group">
                 <span class="addon">HEX</span>
-                <input class="input u-mono" type="text" data-base="16" spellcheck="false" autocomplete="off">
+                <input class="input u-mono" type="text" data-base="16" aria-describedby="base-input-error" spellcheck="false" autocomplete="off">
               </div>
             </div>
           </div>
           <p class="field-hint u-mt-4">支持任意一栏输入，其它进制实时联动；支持负数；不合法输入会在该栏显示错误。</p>
+          <p class="field-error u-mb-0" id="base-input-error" data-standard-error role="status" hidden>输入不符合当前进制，请检查数字和前缀。</p>
         </div>
 
         <div class="panel">
@@ -68,14 +80,14 @@
           </div>
           <div class="u-row u-between u-mt-4">
             <div class="result-strip" data-custom-result>—</div>
-            <button class="btn is-primary" data-copy-custom>复制结果</button>
+            <button class="btn is-primary" data-copy-custom disabled>复制结果</button>
           </div>
         </div>
       </div>
     </div>
   </div></main></div>
 
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261205-table-model"></script>
 </body>
 </html>

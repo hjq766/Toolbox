@@ -3,15 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>多设备网页预览 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>多设备网页预览 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="任意 URL 的桌面/笔电/平板/手机多尺寸预览，附二维码">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/web_preview/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="多设备网页预览 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="任意 URL 的桌面/笔电/平板/手机多尺寸预览，附二维码">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/web_preview/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"多设备网页预览","url":"https://tools.jqnest.top/tools/web_preview/","description":"任意 URL 的桌面/笔电/平板/手机多尺寸预览，附二维码","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
-  <link rel="stylesheet" href="./tool.css">
-  <script src="../../public/vendor/qrcode.min.js" defer></script>
+  <link rel="stylesheet" href="./tool.css?v=20261125-qr-unified">
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="web_preview">
   <div class="page-shell"><main class="page-main"><div class="container">
@@ -29,11 +39,11 @@
             <button class="btn" type="button" data-qrcode>二维码</button>
           </div>
 
-          <div class="tabs u-mt-4" role="tablist" aria-label="设备切换">
-            <button class="tab-btn is-active" data-device="desktop" type="button">桌面</button>
-            <button class="tab-btn" data-device="laptop" type="button">笔电</button>
-            <button class="tab-btn" data-device="tablet" type="button">平板</button>
-            <button class="tab-btn" data-device="mobile" type="button">手机</button>
+          <div class="opt-row u-mt-4" role="group" aria-label="设备切换">
+            <button class="btn is-active" data-device="desktop" type="button">桌面</button>
+            <button class="btn" data-device="laptop" type="button">笔电</button>
+            <button class="btn" data-device="tablet" type="button">平板</button>
+            <button class="btn" data-device="mobile" type="button">手机</button>
           </div>
         </div>
 
@@ -55,7 +65,7 @@
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261205-table-model"></script>
 </body>
 </html>

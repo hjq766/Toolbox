@@ -1,0 +1,48 @@
+/* ===== CSS 圆角生成 ===== */
+:root { --demo-purple: hsl(280 72% 62%); }
+
+.br-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 380px;
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--border-subtle) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--border-subtle) 55%, transparent) 1px, transparent 1px),
+    var(--bg-surface-2);
+  background-size: 24px 24px;
+}
+
+.br-box {
+  width: 180px;
+  height: 180px;
+  transition: border-radius var(--dur-slow) var(--ease-emph), background var(--dur-base);
+}
+
+.br-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: min(100%, calc(var(--space-20) * 4));
+}
+.br-preset-grid > .btn.is-stack {
+  align-items: center;
+}
+.br-preset-shape {
+  display: block;
+  width: 54px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--color-brand), var(--demo-purple));
+}
+.editor-toolbar-panel:has(.br-preset-grid) {
+  width: min(calc(var(--space-20) * 4), calc(100% - var(--space-6)));
+}
+
+
+@media (max-width: 640px) {
+  .br-stage { min-height: 260px; }
+  .br-box   { width: 140px; height: 140px; }
+}

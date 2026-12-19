@@ -3,32 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>图片裁剪 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>图片裁剪 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="自由/比例裁剪 + 旋转翻转 + 多格式输出">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/images_clipping/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="图片裁剪 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="自由/比例裁剪 + 旋转翻转 + 多格式输出">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/images_clipping/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"图片裁剪","url":"https://tools.jqnest.top/tools/images_clipping/","description":"自由/比例裁剪 + 旋转翻转 + 多格式输出","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
-  <link rel="stylesheet" href="../_shared/sidebar.css">
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="../_shared/image-preview.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="../_shared/crop-rect.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="../_shared/image-handoff.css?v=20261205-handoff-repair">
   <style>
-    .preview-wrap{position:relative;background:var(--bg-surface-2);border-radius:var(--radius);overflow:hidden;min-height:300px;display:flex;align-items:center;justify-content:center}
-    .preview-wrap canvas{max-width:100%;max-height:500px;display:block}
-    .crop-box{position:absolute;border:2px solid var(--color-brand,#3b82f6);cursor:move;display:none}
-    .crop-box.active{display:block}
-    .crop-box::after{content:'';position:absolute;inset:0;background:transparent}
-    .crop-handle{position:absolute;width:10px;height:10px;background:var(--color-brand,#3b82f6);border:1px solid #fff;border-radius:2px}
-    .crop-handle.nw{top:-5px;left:-5px;cursor:nw-resize}
-    .crop-handle.ne{top:-5px;right:-5px;cursor:ne-resize}
-    .crop-handle.sw{bottom:-5px;left:-5px;cursor:sw-resize}
-    .crop-handle.se{bottom:-5px;right:-5px;cursor:se-resize}
-    .crop-handle.n{top:-5px;left:50%;margin-left:-5px;cursor:n-resize}
-    .crop-handle.s{bottom:-5px;left:50%;margin-left:-5px;cursor:s-resize}
-    .crop-handle.w{top:50%;left:-5px;margin-top:-5px;cursor:w-resize}
-    .crop-handle.e{top:50%;right:-5px;margin-top:-5px;cursor:e-resize}
-    .result-wrap{text-align:center}
-    .result-wrap img{max-width:100%;max-height:400px;border-radius:var(--radius)}
-    .info-sm{font-size:var(--text-xs);color:var(--text-muted)}
+    .photo-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   </style>
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="images_clipping">
@@ -38,86 +36,96 @@
       <div class="tool-body">
 
         <div class="grid grid-sidebar-r" style="--sidebar-w:300px">
-          <!-- 左 -->
           <div>
-            <!-- 上传 -->
-            <label class="panel u-col u-gap-2" data-drop style="border-style:dashed;align-items:center;text-align:center;cursor:pointer;padding:var(--space-8) var(--space-4);margin:0">
-              <i data-lucide="upload" style="font-size:1.8rem;opacity:.35"></i>
+            <label class="panel u-col u-gap-2 upload-panel" data-drop>
+              <i data-lucide="upload"></i>
               <div class="u-strong">点击或拖拽图片到此处</div>
-              <div class="u-muted" style="font-size:var(--text-xs)">支持 JPG / PNG / WebP / GIF · 支持粘贴上传</div>
+              <div class="u-muted u-text-xs">支持 JPG / PNG / WebP / GIF · 支持粘贴上传</div>
               <input type="file" accept="image/*" hidden data-file>
             </label>
 
-            <!-- 预览 -->
             <div class="panel u-mt-3" data-preview hidden>
-              <div class="u-row u-gap-2 u-mb-2" style="justify-content:space-between;align-items:center">
-                <div class="u-row u-gap-1">
-                  <button class="btn is-sm" data-action="rotate-left" title="左旋90°">↺</button>
-                  <button class="btn is-sm" data-action="rotate-right" title="右旋90°">↻</button>
-                  <button class="btn is-sm" data-action="flip-h" title="水平翻转">⇔</button>
-                  <button class="btn is-sm" data-action="flip-v" title="垂直翻转">⇕</button>
-                  <button class="btn is-sm" data-action="reset">重置</button>
+              <div data-image-preview-header></div>
+
+              <div class="image-preview-stage">
+                <div class="editor-toolbar" role="group" aria-label="图片编辑工具">
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-action="rotate-left" aria-label="左转 90°"><i class="icon-16" data-lucide="rotate-ccw" aria-hidden="true"></i><span class="sr-only">左转</span></button>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-action="rotate-right" aria-label="右转 90°"><i class="icon-16" data-lucide="rotate-cw" aria-hidden="true"></i><span class="sr-only">右转</span></button>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-action="flip-h" aria-label="水平翻转"><i class="icon-16" data-lucide="flip-horizontal" aria-hidden="true"></i><span class="sr-only">水平翻转</span></button>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-action="flip-v" aria-label="垂直翻转"><i class="icon-16" data-lucide="flip-vertical" aria-hidden="true"></i><span class="sr-only">垂直翻转</span></button>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-action="reset" aria-label="重置"><i class="icon-16" data-lucide="rotate-ccw" aria-hidden="true"></i><span class="sr-only">重置</span></button>
                 </div>
-                <div class="u-row u-gap-1">
-                  <span class="info-sm" data-size-info></span>
-                  <button class="btn is-sm is-ghost" data-action="delete">✕</button>
-                </div>
-              </div>
-              <div class="preview-wrap" data-image-preview>
-                <canvas data-canvas></canvas>
-                <div class="crop-box" data-crop-box>
-                  <div class="crop-handle nw"></div><div class="crop-handle n"></div><div class="crop-handle ne"></div>
-                  <div class="crop-handle w"></div><div class="crop-handle e"></div>
-                  <div class="crop-handle sw"></div><div class="crop-handle s"></div><div class="crop-handle se"></div>
+                <div class="image-preview-content" data-image-preview>
+                  <canvas data-canvas></canvas>
+                  <div class="crop-box" data-crop-box>
+                    <div class="crop-handle nw"></div><div class="crop-handle n"></div><div class="crop-handle ne"></div>
+                    <div class="crop-handle w"></div><div class="crop-handle e"></div>
+                    <div class="crop-handle sw"></div><div class="crop-handle s"></div><div class="crop-handle se"></div>
+                  </div>
                 </div>
               </div>
-              <div class="u-mt-1 info-sm" data-crop-size></div>
+              <div class="u-mt-1 u-muted u-text-xs" data-crop-size></div>
             </div>
 
-            <!-- 结果 -->
-            <div class="panel u-mt-3 result-wrap" data-result hidden>
-              <img data-result-img>
-              <div class="u-mt-2 u-row u-gap-2" style="justify-content:center">
-                <button class="btn is-primary" data-action="download">下载</button>
-                <button class="btn" data-action="continue">继续裁剪</button>
-              </div>
-            </div>
+            
           </div>
 
-          <!-- 右 -->
           <aside>
-            <div class="panel">
-              <h3 class="panel-title">裁剪比例</h3>
-              <div class="opt-row" data-ratio-opts>
-                <button class="btn is-sm active" data-ratio="free">自由</button>
-                <button class="btn is-sm" data-ratio="1:1">1:1</button>
-                <button class="btn is-sm" data-ratio="4:3">4:3</button>
-                <button class="btn is-sm" data-ratio="16:9">16:9</button>
-                <button class="btn is-sm" data-ratio="3:2">3:2</button>
-                <button class="btn is-sm" data-ratio="2:3">2:3</button>
+            <div class="u-col" data-ratio-opts>
+              <div class="panel">
+                <h3 class="panel-title">裁剪比例</h3>
+                <div class="opt-row">
+                  <button class="btn active" type="button" data-ratio="free" aria-pressed="true">自由</button>
+                  <button class="btn" type="button" data-ratio="1:1" aria-pressed="false">1:1</button>
+                  <button class="btn" type="button" data-ratio="4:3" aria-pressed="false">4:3</button>
+                  <button class="btn" type="button" data-ratio="16:9" aria-pressed="false">16:9</button>
+                  <button class="btn" type="button" data-ratio="3:2" aria-pressed="false">3:2</button>
+                  <button class="btn" type="button" data-ratio="2:3" aria-pressed="false">2:3</button>
+                </div>
+                <div class="hint">拖动裁剪框调整区域，快捷选择常用比例</div>
               </div>
-              <div class="hint">拖动裁剪框调整区域，快捷选择常用比例</div>
-            </div>
-            <div class="panel">
-              <h3 class="panel-title">输出格式</h3>
-              <div class="opt-row" data-format-opts>
-                <button class="btn is-sm active" data-fmt="image/jpeg">JPG</button>
-                <button class="btn is-sm" data-fmt="image/png">PNG</button>
-                <button class="btn is-sm" data-fmt="image/webp">WebP</button>
+              <div class="panel">
+                <h3 class="panel-title">证件照</h3>
+                <div class="opt-row is-grid photo-options" role="group" aria-label="常用证件照尺寸">
+                  <button class="btn is-stack" type="button" data-photo-size="295:413" aria-pressed="false"><span>一寸</span><small>25 × 35 mm</small></button>
+                  <button class="btn is-stack" type="button" data-photo-size="260:378" aria-pressed="false"><span>小一寸</span><small>22 × 32 mm</small></button>
+                  <button class="btn is-stack" type="button" data-photo-size="390:567" aria-pressed="false"><span>大一寸</span><small>33 × 48 mm</small></button>
+                  <button class="btn is-stack" type="button" data-photo-size="413:531" aria-pressed="false"><span>小二寸</span><small>35 × 45 mm</small></button>
+                  <button class="btn is-stack" type="button" data-photo-size="413:579" aria-pressed="false"><span>二寸</span><small>35 × 49 mm</small></button>
+                  <button class="btn is-stack" type="button" data-photo-size="413:626" aria-pressed="false"><span>二寸</span><small>35 × 53 mm</small></button>
+                </div>
+                <h4 class="u-text-sm u-mt-3 u-mb-2">按证件</h4>
+                <div class="opt-row is-grid photo-options u-mt-0" role="group" aria-label="特定证件尺寸">
+                  <button class="btn is-stack" type="button" data-photo-size="358:441" aria-pressed="false"><span>身份证</span><small>26 × 32 mm</small></button>
+                  <button class="btn is-stack" type="button" data-photo-size="390:567" aria-pressed="false"><span>护照 / 通行证</span><small>33 × 48 mm</small></button>
+                  <button class="btn is-stack" type="button" data-photo-size="600:600" aria-pressed="false"><span>美国签证</span><small>51 × 51 mm</small></button>
+                  <button class="btn is-stack" type="button" data-photo-size="531:531" aria-pressed="false"><span>日本签证</span><small>45 × 45 mm</small></button>
+                </div>
+                <p class="u-text-sm u-mt-2 u-mb-0" data-photo-output aria-live="polite" hidden></p>
+                <p class="hint u-mb-0">导出按像素。提交前请核对受理方要求的像素、格式和文件大小。</p>
               </div>
             </div>
-            <div class="panel">
-              <div class="act-group">
-                <button class="btn is-primary" data-action="crop" disabled>裁剪</button>
+            <section class="panel u-col u-gap-4" data-image-export>
+              <h3 class="panel-title u-mb-0">导出</h3>
+              <div data-export-controls></div>
+              <div class="u-muted u-text-xs" data-output-info aria-live="polite">添加图片后，框选需要保留的区域</div>
+              <div class="u-col u-gap-2" data-output-actions>
+                <button class="btn is-primary is-block" type="button" data-action="download" disabled>下载图片</button>
+                <div class="grid grid-2 u-gap-2">
+                  <button class="btn is-block" type="button" data-action="copy" disabled>复制图片</button>
+                  <div data-image-actions hidden></div>
+                </div>
               </div>
-            </div>
+            </section>
+            
           </aside>
         </div>
 
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261212-wide-animation"></script>
+  <script type="module" src="../_shared/editor-toolbar.js?v=20261219-toolbar-fields"></script>
 </body>
 </html>

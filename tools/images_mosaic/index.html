@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>图片马赛克 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="全图/选区马赛克 + 高斯模糊，强度可调">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/images_mosaic/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="图片马赛克 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="全图/选区马赛克 + 高斯模糊，强度可调">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/images_mosaic/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"图片马赛克","url":"https://tools.jqnest.top/tools/images_mosaic/","description":"全图/选区马赛克 + 高斯模糊，强度可调","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261220-color-picker">
+  <link rel="stylesheet" href="../_shared/image-preview.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="../_shared/image-handoff.css?v=20261205-handoff-repair">
+  <link rel="stylesheet" href="./tool.css?v=20261201-preview-unified">
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="images_mosaic">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+
+        <label class="panel u-col u-gap-2 upload-panel" data-drop>
+          <i data-lucide="upload"></i>
+          <div class="u-strong">点击或拖拽图片到此处</div>
+          <div class="u-muted u-text-xs">支持 JPG / PNG / WebP · 上传后用画笔或框选打码</div>
+          <input type="file" accept="image/*" hidden data-file>
+        </label>
+
+        <div class="grid grid-sidebar-r" style="--sidebar-w:320px" data-preview hidden>
+          <section class="panel">
+            <div data-image-preview-header></div>
+
+            <div class="image-preview-stage">
+              <div class="editor-toolbar-shell">
+                <div class="editor-toolbar" role="group" aria-label="图片打码工具">
+                  <div class="u-row editor-toolbar-modes">
+                    <select class="select" data-tool aria-label="打码方式">
+                      <option value="brush">画笔</option><option value="rect">矩形</option><option value="ellipse">椭圆</option>
+                    </select>
+                    <select class="select" data-effect aria-label="打码效果">
+                      <option value="mosaic">马赛克</option><option value="blur">模糊</option><option value="mask">遮挡</option>
+                    </select>
+                  </div>
+                  <div class="editor-toolbar-parameter" data-brush-row>
+                    <button class="btn is-sm is-ghost" type="button" popovertarget="mosaic-brush-panel" aria-expanded="false" aria-haspopup="dialog">粗细 <span data-brush-summary>42 px</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i></button>
+                    <div class="popover editor-toolbar-panel" id="mosaic-brush-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="画笔粗细">
+                      <label class="field"><span class="u-row u-between"><span class="field-label">画笔粗细</span><output class="u-muted u-text-xs" data-brush-size-val>42 px</output></span>
+                        <input type="range" min="8" max="160" value="42" aria-label="画笔粗细" data-brush-size>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="editor-toolbar-parameter" data-strength-row>
+                    <button class="btn is-sm is-ghost" type="button" popovertarget="mosaic-strength-panel" aria-expanded="false" aria-haspopup="dialog">强度 <span data-strength-summary>14</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i></button>
+                    <div class="popover editor-toolbar-panel" id="mosaic-strength-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="效果强度">
+                      <label class="field"><span class="u-row u-between"><span class="field-label">效果强度</span><output class="u-muted u-text-xs" data-strength-val>14</output></span>
+                        <input type="range" min="4" max="60" value="14" aria-label="效果强度" data-strength>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="editor-toolbar-parameter" data-mask-row hidden>
+                    <button class="btn is-sm is-ghost" type="button" popovertarget="mosaic-color-panel" aria-expanded="false" aria-haspopup="dialog"><span class="control-sample u-radius-pill" data-mask-swatch aria-hidden="true"></span>遮挡色<i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i></button>
+                    <div class="popover editor-toolbar-panel" id="mosaic-color-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="遮挡颜色">
+                      <label class="field"><span class="field-label">遮挡颜色</span><input type="color" value="#111827" aria-label="遮挡颜色" data-mask-color></label>
+                    </div>
+                  </div>
+                  <div class="u-row editor-toolbar-history" role="group" aria-label="撤销与重做">
+                    <button class="btn is-sm is-ghost is-icon" type="button" data-action="undo" disabled aria-label="撤销"><i class="icon-18" data-lucide="undo-2" aria-hidden="true"></i></button>
+                    <button class="btn is-sm is-ghost is-icon" type="button" data-action="redo" disabled aria-label="重做"><i class="icon-18" data-lucide="redo-2" aria-hidden="true"></i></button>
+                  </div>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-action="apply-full" disabled aria-label="应用全图"><i class="icon-18" data-lucide="scan" aria-hidden="true"></i></button>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-action="reset" disabled aria-label="恢复原图"><i class="icon-18" data-lucide="rotate-ccw" aria-hidden="true"></i></button>
+                </div>
+              </div>
+              <div class="image-preview-content">
+                <div class="mosaic-canvas">
+                  <canvas data-canvas></canvas>
+                  <div data-sel hidden></div>
+                  <div data-cursor hidden></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <aside aria-label="导出">
+            <section class="panel u-col u-gap-4" data-image-export>
+              <h3 class="panel-title u-mb-0">导出</h3>
+              <div data-export-controls></div>
+              
+              <div class="u-col u-gap-2" data-output-actions>
+                <button class="btn is-primary is-block" type="button" data-action="download" disabled>下载图片</button>
+                <div class="grid grid-2 u-gap-2">
+                  <button class="btn is-block" type="button" data-action="copy" disabled>复制图片</button>
+                  <div data-image-actions hidden></div>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261212-wide-animation"></script>
+  <script type="module" src="../_shared/editor-toolbar.js?v=20261219-toolbar-fields"></script>
+</body>
+</html>

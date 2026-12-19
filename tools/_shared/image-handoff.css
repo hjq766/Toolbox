@@ -1,0 +1,63 @@
+@import url("../../public/styles/tool-tiles.css?v=20261205-popover-glass");
+
+.image-handoff-actions {
+  padding: var(--space-3);
+  text-align: start;
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.image-handoff-grid { margin-top: var(--space-2); }
+
+.image-handoff-popover {
+  position: fixed;
+  inset: auto;
+  top: 0;
+  left: 0;
+  margin: 0;
+  width: calc(var(--image-handoff-columns, 4) * (var(--space-20) + var(--space-12) + var(--space-2)) - var(--space-2) + 2 * var(--space-3) + 2px);
+  max-width: calc(100% - var(--space-6));
+  max-height: calc(var(--image-handoff-bottom, 100%) - var(--space-6));
+  overflow: auto;
+}
+
+.image-handoff-popover:popover-open {
+  animation: image-handoff-in var(--dur-fast) var(--ease-standard);
+}
+
+@keyframes image-handoff-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.image-handoff-selection {
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+.image-handoff-selection > .btn { align-self: end; position: sticky; bottom: 0; }
+.image-handoff-files {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-20) + var(--space-8))), 1fr));
+  gap: var(--space-2);
+  max-height: min(40vh, calc(var(--space-20) * 4));
+  padding: var(--space-1);
+  overflow: auto;
+}
+.image-handoff-file {
+  position: relative;
+  padding: var(--space-1);
+}
+.image-handoff-file img,
+.image-handoff-file .file-handoff-icon {
+  width: 100%;
+  height: calc(var(--space-20) + var(--space-4));
+  object-fit: contain;
+  background: var(--bg-surface-2);
+  border-radius: var(--radius-md);
+}
+.image-handoff-file input { position: absolute; top: var(--space-2); right: var(--space-2); }
+.image-handoff-file > span { width: 100%; }
+.image-handoff-file:has(:checked) { border-color: var(--color-brand); background: var(--color-brand-soft); }
+.image-handoff-file:focus-within { box-shadow: var(--shadow-focus); }
+.image-handoff-file:has(:disabled) { opacity: .5; cursor: not-allowed; }

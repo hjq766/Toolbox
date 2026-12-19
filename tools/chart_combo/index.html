@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>折柱组合图 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="柱状 + 折线同图展示，按系列指定图表类型，专业双 Y 轴（柱→左轴、线→右轴），支持轴名称、平滑曲线与配色，导出 PNG / SVG">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/chart_combo/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="折柱组合图 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="柱状 + 折线同图展示，按系列指定图表类型，专业双 Y 轴（柱→左轴、线→右轴），支持轴名称、平滑曲线与配色，导出 PNG / SVG">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/chart_combo/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"折柱组合图","url":"https://tools.jqnest.top/tools/chart_combo/","description":"柱状 + 折线同图展示，按系列指定图表类型，专业双 Y 轴（柱→左轴、线→右轴），支持轴名称、平滑曲线与配色，导出 PNG / SVG","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261220-color-picker">
+  <link rel="stylesheet" href="../_shared/image-handoff.css?v=20261205-handoff-repair">
+  <link rel="stylesheet" href="../_shared/chart.css?v=20261220-color-picker">
+  <script src="../../public/vendor/libs/echarts.min.js?v=20261204-vendor-organize" defer></script>
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="chart_combo">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+
+        <div class="chart-studio">
+          <div class="chart-stage">
+            <div class="chart-canvas" data-chart></div>
+            <div class="panel u-col u-gap-4"><div class="section-title u-mb-0">数据编辑</div><div data-editor></div></div>
+          </div>
+
+          <div class="chart-controls">
+            <div class="panel">
+              <div data-chart-layout></div>
+
+              <details class="cs-section" data-section="series" open>
+                <summary class="cs-header">系列设置</summary>
+                <div class="cs-body">
+                  <div class="u-col u-gap-2" data-series-list></div>
+                  <p class="field-hint u-mt-2 u-mb-0">柱状系列默认映射左轴，折线系列默认映射右轴</p>
+                </div>
+              </details>
+
+              <details class="cs-section" data-section="palette">
+                <summary class="cs-header">配色方案</summary>
+                <div class="cs-body">
+                  <div class="palette-grid u-mb-2" data-palette></div>
+                  <div class="custom-colors-area" data-custom-colors hidden>
+                    <div class="opt-row is-sm u-mt-0 u-mb-2" data-color-mode>
+                      <button class="btn active" data-val="pick">逐个配色</button>
+                      <button class="btn" data-val="gradient">渐变生成</button>
+                    </div>
+                    <div data-mode-pick>
+                      <div class="color-pickers-row" data-color-pickers></div>
+                    </div>
+                    <div data-mode-gradient hidden>
+                      <div class="gradient-row">
+                        <input type="color" value="#165DFF" aria-label="渐变起始色" data-grad-start>
+                        <div class="gradient-preview" data-grad-preview></div>
+                        <input type="color" value="#00B42A" aria-label="渐变结束色" data-grad-end>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <details class="cs-section" data-section="options">
+                <summary class="cs-header">图表选项</summary>
+                <div class="cs-body">
+                  <div class="u-col u-gap-3">
+                    <label class="checkbox">
+                      <input type="checkbox" data-opt="dual-axis" checked>
+
+                      双 Y 轴
+                    </label>
+                    <div data-axis-names>
+                      <div class="field u-mb-2">
+                        <label class="field-label" for="chart_combo-axis-left">左轴名称</label>
+                        <input id="chart_combo-axis-left" class="input is-sm" type="text" data-opt="axis-left" value="销售额（万元）" placeholder="左轴标题">
+                      </div>
+                      <div class="field">
+                        <label class="field-label" for="chart-chart_combo-axis-right">右轴名称</label>
+                        <input id="chart-chart_combo-axis-right" class="input is-sm" type="text" data-opt="axis-right" value="同比增长（%）" placeholder="右轴标题">
+                      </div>
+                    </div>
+                    <div class="co-sep"></div>
+                    <div class="co-row">
+                      <span class="co-label">折线</span>
+                      <div class="opt-row is-sm u-grow u-mt-0" data-smooth>
+                        <button class="btn active" data-val="off">折线</button>
+                        <button class="btn" data-val="on">平滑</button>
+                      </div>
+                    </div>
+                    <div class="co-sep"></div>
+                    <div class="co-row">
+                      <label class="checkbox">
+                        <input type="checkbox" data-opt="legend" checked>
+
+                        图例
+                      </label>
+                      <div class="opt-row is-sm u-grow u-mt-0" data-legend-pos>
+                        <button class="btn" data-val="left">左</button>
+                        <button class="btn active" data-val="center">中</button>
+                        <button class="btn" data-val="right">右</button>
+                        <button class="btn" data-val="bottom">底部</button>
+                      </div>
+                    </div>
+                    <label class="checkbox">
+                      <input type="checkbox" data-opt="label">
+
+                      数据标签
+                    </label>
+                    <div class="co-sep"></div>
+                    <div class="range-row">
+                      <label class="field-label" for="chart-chart_combo-radius">柱圆角</label>
+                      <input id="chart-chart_combo-radius" type="range" min="0" max="20" value="4" data-opt="radius">
+                      <span class="val" data-val-radius>4</span>
+                    </div>
+                    <div class="range-row">
+                      <label class="field-label" for="chart-chart_combo-line-width">线宽</label>
+                      <input id="chart-chart_combo-line-width" type="range" min="1" max="6" value="2" data-opt="line-width">
+                      <span class="val" data-val-line-width>2</span>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+            </div>
+
+            <div class="panel u-col u-gap-4 u-mt-0" data-chart-export>
+              <div class="u-row u-gap-2">
+                      <div class="field" style="flex:1">
+                        <label class="field-label" for="chart-chart_combo-width">导出宽度</label>
+                        <input id="chart-chart_combo-width" class="input is-sm" type="number" aria-label="导出宽度" data-opt="width" value="800" min="400" max="2000" step="10">
+                      </div>
+                      <div class="field" style="flex:1">
+                        <label class="field-label" for="chart-chart_combo-height">导出高度</label>
+                        <input id="chart-chart_combo-height" class="input is-sm" type="number" aria-label="导出高度" data-opt="height" value="480" min="200" max="1200" step="10">
+                      </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <p class="field-hint u-muted" style="margin:0;text-align:center">
+          图表渲染由开源项目
+          <a href="https://github.com/apache/echarts" target="_blank" rel="noopener noreferrer">Apache ECharts</a>
+          （Apache-2.0）提供。
+        </p>
+
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261212-wide-animation"></script>
+</body>
+</html>

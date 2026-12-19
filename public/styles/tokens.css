@@ -1,42 +1,97 @@
 /* =========================================================
  * Design Tokens (v2)
- * 单一来源的设计变量。颜色使用 HSL 便于主题切换。
- * 不要在其他文件里再定义颜色/间距/圆角/阴影等基础变量。
  * ========================================================= */
 
-:root {
-  /* ---------- 品牌与语义色 (light) ---------- */
+:root, [data-accent="blue"] {
   --brand-h: 228;
   --brand-s: 84%;
   --brand-l: 58%;
+}
 
+[data-accent="purple"] {
+  --brand-h: 264;
+  --brand-s: 74%;
+  --brand-l: 58%;
+}
+
+[data-accent="green"], [data-accent="teal"] {
+  --brand-h: 93.1395;
+  --brand-s: 85.1485%;
+  --brand-l: 39.6078%;
+  --brand-text-l: 26%;
+}
+
+[data-accent="orange"] {
+  --brand-h: 24.9412;
+  --brand-s: 100%;
+  --brand-l: 50%;
+  --brand-text-l: 33%;
+}
+
+[data-accent="rose"] {
+  --brand-h: 335;
+  --brand-s: 90%;
+  --brand-l: 52%;
+}
+
+[data-accent="sky"] {
+  --brand-h: 207.0588;
+  --brand-s: 100%;
+  --brand-l: 50%;
+  --brand-text-l: 33%;
+}
+
+:root {
+  /* ---------- 品牌与语义色 (light) ---------- */
   --color-brand: hsl(var(--brand-h) var(--brand-s) var(--brand-l));
-  --color-brand-hover: hsl(var(--brand-h) var(--brand-s) 52%);
+  --color-brand-hover: hsl(var(--brand-h) var(--brand-s) calc(var(--brand-l) - 6%));
   --color-brand-soft: hsl(var(--brand-h) 90% 96%);
   --color-brand-ring: hsl(var(--brand-h) var(--brand-s) var(--brand-l) / 0.32);
+  --fg-brand: hsl(var(--brand-h) var(--brand-s) var(--brand-text-l, calc(var(--brand-l) - 6%)));
 
   --color-success: hsl(152 62% 42%);
+  --color-success-soft: hsl(152 55% 94%);
   --color-warning: hsl(35 92% 52%);
+  --color-warning-soft: hsl(38 92% 94%);
   --color-danger:  hsl(0 78% 58%);
+  --color-danger-soft: hsl(0 85% 96%);
   --color-info:    hsl(210 88% 56%);
 
   /* ---------- 中性色 ---------- */
   --bg-page: hsl(230 30% 98%);
-  --bg-page-2: hsl(230 30% 96%);
   --bg-surface: #ffffff;
   --bg-surface-2: hsl(230 25% 97.5%);
   --bg-elevated: #ffffff;
+  --editor-toolbar-opacity: 55%;
+  --editor-toolbar-panel-opacity: 75%;
+  --editor-toolbar-blur: var(--space-4);
+  --tool-picker-panel-opacity: 55%;
+  --tool-picker-tile-opacity: 55%;
+  --tool-picker-blur: 18px;
+  --tool-picker-saturation: 1.6;
+  --image-preview-height: clamp(calc(var(--space-20) * 3), 55vh, calc(var(--space-20) * 6 + var(--space-5)));
+  --image-preview-background: repeating-conic-gradient(var(--border-subtle) 0% 25%, transparent 0% 50%) 50% / var(--space-4) var(--space-4) var(--bg-surface-2);
   --bg-inverse: hsl(230 20% 12%);
 
   --fg-strong: hsl(230 25% 12%);
   --fg-base:   hsl(230 18% 22%);
   --fg-muted:  hsl(230 10% 46%);
-  --fg-subtle: hsl(230 8% 62%);
+  --fg-subtle: hsl(230 8% 47%);
   --fg-invert: #ffffff;
+  --fg-on-brand: var(--fg-invert);
+  --fg-on-inverse: #ffffff;
 
   --border-base: hsl(230 18% 90%);
   --border-strong: hsl(230 16% 82%);
   --border-subtle: hsl(230 20% 94%);
+  --overlay-scrim: hsl(230 20% 10% / 0.35);
+  --overlay-image: hsl(230 20% 5% / 0.9);
+  --fg-on-warning: hsl(35 45% 12%);
+  --syntax-keyword: #793095;
+  --syntax-value: #805321;
+  --syntax-string: #236741;
+  --syntax-property: #a33148;
+  --syntax-name: #245d92;
 
   /* ---------- 字体 ---------- */
   --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC",
@@ -45,6 +100,7 @@
   --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo,
                Consolas, "Liberation Mono", monospace;
 
+  --text-2xs: 11px;
   --text-xs: 12px;
   --text-sm: 13px;
   --text-md: 14px;
@@ -56,14 +112,20 @@
   --text-5xl: 48px;
 
   --leading-tight: 1.25;
+  --leading-compact: 1.4;
+  --leading-control: 1.45;
   --leading-normal: 1.55;
+  --leading-content: 1.6;
   --leading-relaxed: 1.75;
 
   /* ---------- 间距(4 的倍数) ---------- */
-  --space-0: 0;
+  --space-0-5: 2px;
   --space-1: 4px;
+  --space-1-5: 6px;
   --space-2: 8px;
+  --space-2-5: 10px;
   --space-3: 12px;
+  --space-3-5: 14px;
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
@@ -72,14 +134,15 @@
   --space-12: 48px;
   --space-16: 64px;
   --space-20: 80px;
-  --space-24: 96px;
 
-  /* ---------- 圆角 ---------- */
+  /* ---------- 控件尺寸 ---------- */
+  --control-h: var(--space-10);
+  --control-h-sm: var(--space-8);
+
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-xl: 20px;
-  --radius-2xl: 28px;
   --radius-pill: 999px;
 
   /* ---------- 阴影 ---------- */
@@ -94,6 +157,8 @@
   --z-dropdown: 100;
   --z-sticky: 200;
   --z-dock: 400;
+  --z-scrim: 450;
+  --z-drawer: 500;
   --z-modal: 600;
   --z-toast: 800;
 
@@ -105,16 +170,21 @@
   --dur-slow: 280ms;
 
   /* ---------- 布局尺寸 ---------- */
-  --container-max: 1240px;
+  --container-max: 1920px;
   --container-px: clamp(16px, 4vw, 32px);
   --header-h: 60px;
-  --dock-size: 48px;
+  --dock-tile: 52px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --dock-tile: 42px;
+  }
 }
 
 /* 深色 */
 [data-theme="dark"] {
   --bg-page: hsl(230 18% 8%);
-  --bg-page-2: hsl(230 18% 10%);
   --bg-surface: hsl(230 18% 12%);
   --bg-surface-2: hsl(230 16% 14%);
   --bg-elevated: hsl(230 16% 16%);
@@ -123,15 +193,26 @@
   --fg-strong: hsl(230 20% 96%);
   --fg-base:   hsl(230 14% 88%);
   --fg-muted:  hsl(230 10% 66%);
-  --fg-subtle: hsl(230 8% 50%);
+  --fg-subtle: hsl(230 8% 62%);
   --fg-invert: #ffffff;
+  --fg-on-inverse: hsl(230 20% 12%);
 
   --border-base: hsl(230 12% 22%);
   --border-strong: hsl(230 12% 30%);
   --border-subtle: hsl(230 14% 18%);
+  --overlay-scrim: hsl(230 60% 2% / 0.55);
 
   --color-brand-soft: hsl(var(--brand-h) 40% 20%);
   --color-brand-ring: hsl(var(--brand-h) var(--brand-s) 70% / 0.36);
+  --fg-brand: hsl(var(--brand-h) 92% 77%);
+  --syntax-keyword: #d5a2f3;
+  --syntax-value: #e5ba8e;
+  --syntax-string: #a9d2a1;
+  --syntax-property: #ffa8b7;
+  --syntax-name: #9ccbf3;
+  --color-success-soft: hsl(152 40% 18%);
+  --color-warning-soft: hsl(35 50% 15%);
+  --color-danger-soft: hsl(0 50% 15%);
 
   --shadow-xs: 0 1px 2px hsl(230 50% 2% / 0.5);
   --shadow-sm: 0 2px 6px hsl(230 50% 2% / 0.45);

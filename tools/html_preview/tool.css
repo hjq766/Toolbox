@@ -1,7 +1,7 @@
 /* html_preview 独有：编辑器分屏布局 + 编辑器头 */
 .hp-split {
   display: grid;
-  grid-template-columns: minmax(320px, 420px) 1fr;
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
   gap: var(--space-3);
   height: min(78vh, 900px);
 }
@@ -11,14 +11,11 @@
   gap: var(--space-2);
   min-height: 0;
 }
-.hp-editor {
-  display: flex; flex-direction: column;
-  padding: 0; overflow: hidden; min-height: 0;
-}
-.hp-editor .CodeMirror { border: 0; border-radius: 0; }
+.hp-editor { padding: 0; }
+.hp-editor .cm-editor { border: 0; border-radius: 0; }
 .hp-editor-head {
-  display: flex; align-items: center; gap: 8px;
-  padding: 8px 12px;
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   font-size: var(--text-xs); font-weight: 700;
   letter-spacing: .02em; text-transform: uppercase;
   color: var(--fg-muted);
@@ -26,22 +23,29 @@
   border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
 }
-.hp-dot { width: 8px; height: 8px; border-radius: 50%; }
+.hp-dot { width: var(--space-2); height: var(--space-2); border-radius: 50%; }
 .hp-textarea {
   flex: 1; min-height: 0; width: 100%;
-  padding: 12px; border: 0; outline: 0; resize: none;
+  padding: var(--space-3); border: 0; outline: 0; resize: none;
   font-family: var(--font-mono);
-  font-size: 13px; line-height: 1.55;
+  font-size: var(--text-sm); line-height: var(--leading-normal);
   background: var(--bg-surface); color: var(--fg-base);
   tab-size: 2;
 }
 .hp-split .preview-stage { height: 100%; }
 
+.hp-view-tabs { display: none; }
 @media (max-width: 900px) {
-  .hp-split { grid-template-columns: 1fr; height: auto; }
+  .hp-view-tabs { display: inline-flex; justify-self: start; }
+  .hp-split[data-active-pane="preview"] .hp-editors { display: none; }
+  /* 保持 iframe 的实际布局尺寸，便于在编辑状态直接导出图片/PDF。 */
+  .hp-split[data-active-pane="edit"] .preview-stage {
+    position: absolute; inset: 0 0 auto; visibility: hidden; pointer-events: none;
+  }
+  .hp-split { position: relative; grid-template-columns: minmax(0, 1fr); height: auto; }
   .hp-editors { grid-template-rows: auto; }
   .hp-textarea { min-height: 140px; }
-  .hp-editor .cm-embed .CodeMirror { max-height: 180px; height: auto !important; }
-  .hp-editor .cm-embed .CodeMirror-scroll { max-height: 180px; }
+  .hp-editor.cm-fill .cm-editor { max-height: 180px; height: auto; }
+  .hp-editor.cm-fill .cm-scroller { max-height: 180px; }
   .hp-split .preview-stage { height: 60vh; }
 }

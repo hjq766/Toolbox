@@ -1,0 +1,188 @@
+/* 多层预览由舞台统一分列，图层数量只影响行高，预览始终在右侧区域居中。 */
+
+.cg-preset-rail {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: var(--space-4);
+  max-height: calc(100vh - var(--header-h) - var(--space-12));
+  min-height: 0;
+}
+
+.cg-preset-rail .cg-preset-grid {
+  max-height: none;
+  overflow-y: auto;
+}
+
+.cg-preset-rail .cg-preset-card {
+  height: calc(var(--space-20) * 1.55);
+  border: 0;
+  box-shadow: none;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+}
+
+.cg-preset-rail .cg-preset-card:hover {
+  border: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+.cg-preset-rail .cg-preset-card.is-active {
+  box-shadow: inset 0 0 0 2px var(--color-brand);
+}
+
+.cg-stage {
+  overflow: hidden;
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-lg);
+}
+
+.cg-preview-wrap {
+  --preview-min-h: var(--image-preview-height);
+  background: var(--image-preview-background);
+  border-radius: 0;
+}
+
+.cg-stage.is-multilayer {
+  display: grid;
+  grid-template-columns: calc(var(--space-20) * 3.75) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: var(--image-preview-height);
+}
+
+.cg-stage.is-multilayer .cg-preview-wrap {
+  --preview-min-h: 0;
+  padding-inline: var(--space-4);
+}
+
+.cg-layer-rail {
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg-surface);
+  border-inline-end: 1px solid var(--border-strong);
+}
+
+.cg-layer-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(var(--space-20), 1fr);
+  height: 100%;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cg-layer-list > li {
+  display: flex;
+  min-width: 0;
+}
+
+.cg-layer-list > li + li {
+  border-top: 1px solid var(--border-base);
+}
+
+.cg-layer-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg-strong);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+}
+
+.cg-layer-btn:hover:not(.is-active, [aria-disabled="true"]) {
+  background: var(--bg-surface-2);
+}
+
+.cg-layer-btn:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: calc(-1 * var(--space-0-5));
+}
+
+.cg-layer-btn.is-active {
+  background: var(--color-brand-soft);
+  box-shadow: inset var(--space-1) 0 0 var(--color-brand);
+}
+
+.cg-layer-btn[aria-disabled="true"] {
+  opacity: .75;
+  cursor: default;
+}
+
+.cg-layer-swatch {
+  flex: 0 0 auto;
+  height: min(100%, calc(var(--space-20) * 2 - var(--space-2)));
+  aspect-ratio: 1;
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--image-preview-background);
+}
+
+.cg-layer-meta {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+}
+
+.cg-layer-meta [data-layer-title] {
+  font-weight: 600;
+}
+
+.cg-layer-meta .badge {
+  align-self: flex-start;
+  font-size: var(--text-2xs);
+}
+
+.cg-preview {
+  width: min(calc(var(--space-20) * 5), 72vw, 56vh);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
+  transition: background var(--dur-base);
+}
+
+.cg-stage.is-multilayer .cg-preview {
+  width: min(100%, 52vh, calc(var(--space-20) * 5.5));
+  border: 0;
+}
+
+@media (max-width: 960px) {
+  .cg-preset-rail {
+    position: static;
+    max-height: none;
+  }
+  .cg-stage.is-multilayer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    height: auto;
+  }
+  .cg-layer-rail {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .cg-layer-list {
+    grid-auto-rows: calc(var(--space-20) * 1.5);
+    height: auto;
+    max-height: calc(var(--space-20) * 4.5);
+  }
+  .cg-stage.is-multilayer .cg-preview-wrap {
+    --preview-min-h: var(--image-preview-height);
+  }
+}

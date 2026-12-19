@@ -1,0 +1,16 @@
+.mosaic-canvas { position: relative; max-width: 100%; min-width: 0; overflow: hidden; max-height: 100%; }
+.mosaic-canvas canvas { touch-action: none; cursor: crosshair; }
+.mosaic-canvas :is([data-sel], [data-cursor]) {
+  position: absolute;
+  pointer-events: none;
+}
+.mosaic-canvas [data-sel] {
+  border: 1px solid var(--bg-inverse);
+  box-shadow: inset 0 0 0 1px var(--fg-on-inverse);
+}
+.mosaic-canvas [data-cursor] {
+  border: 2px solid var(--color-brand);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-soft);
+  transform: translate(-50%, -50%);
+}

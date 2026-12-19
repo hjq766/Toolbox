@@ -3,13 +3,25 @@
 
 <head>
     <meta http-equiv="X-UA-Compatible" content="chrome=1"/>
-    <link rel="icon" href="static/images/favicon.svg" sizes="any" type="image/svg+xml">
+    <link rel="icon" href="../../public/favicon.svg?v=20261130-theme-logo" sizes="any" type="image/svg+xml">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
     <meta name="apple-mobile-web-app-capable" content="yes"/>
-    <title>SVG在线编辑器 - 在线工具箱</title>
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>SVG 编辑（第三方） · 极趣导航-在线工具箱</title>
+  <meta name="description" content="在线 SVG 矢量图形编辑器（第三方）">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/svg_editor/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="SVG 编辑（第三方） · 极趣导航-在线工具箱">
+  <meta property="og:description" content="在线 SVG 矢量图形编辑器（第三方）">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/svg_editor/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SVG 编辑（第三方）","url":"https://tools.jqnest.top/tools/svg_editor/","description":"在线 SVG 矢量图形编辑器（第三方）","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
     <meta charset="utf-8">
     <meta name="author" content="Pluto"/>
     <link rel="stylesheet" href="static/css/all.css?=20250808">
+    <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
 </head>
 <body class="loading">
 
@@ -364,7 +376,6 @@
                     <span>Y</span>
                 </label>
                 <div class="toolset draginput twocol" id="tool_font_family">
-                    <!-- Font family -->
                     <span>Font</span>
                     <div id="preview_font" style="font-family: sans-serif">sans-serif</div>
                     <div class="caret"></div>
@@ -384,7 +395,6 @@
             </div>
         </div>
 
-        <!-- formerly gsvg_panel -->
         <div id="svg_panel" class="context_panel clearfix">
             <h4>SVG</h4>
         </div>
@@ -441,7 +451,6 @@
             </div>
         </div>
 
-        <!-- Buttons when a single element is selected -->
         <div id="selected_panel" class="context_panel">
             <div class="draginputs">
                 <label id="tool_angle" data-title="Change rotation angle" class="draginput">
@@ -511,7 +520,6 @@
             </div>
         </div>
 
-        <!-- Buttons when multiple elements are selected -->
         <div id="multiselected_panel" class="context_panel clearfix">
             <h4 class="hidable">Multiple Elements</h4>
 
@@ -594,7 +602,7 @@
             </div>
         </div>
 
-    </div> <!-- tools_top -->
+    </div> 
     <div id="cur_context_panel">
 
     </div>
@@ -670,11 +678,10 @@
                 </div>
             </div>
         </div>
-    </div> <!-- tools_left -->
+    </div> 
 
     <div id="tools_bottom" class="tools_panel">
 
-        <!-- Zoom buttons -->
         <select id="zoom_select">
             <option value="6">6%</option>
             <option value="12">12%</option>
@@ -703,10 +710,9 @@
         <div id="palette" title="Click to change fill color, shift-click to change stroke color"></div>
     </div>
 
-    <!-- hidden divs -->
     <div id="color_picker"></div>
 
-</div> <!-- /app -->
+</div> 
 
 <div id="dialog_box">
     <div id="dialog_box_overlay"></div>
@@ -734,7 +740,10 @@
 </div>
 
 <script src="https://code.iconify.design/1/1.0.7/iconify.min.js"></script>
-<script src="../../public/dock.js"></script>
+<script type="module">
+import { mountDock } from '../../public/scripts/components/dock.js?v=20261205-table-model';
+mountDock(document.body, { variant: 'site' });
+</script>
 <script src="static/loading.js"></script>
 <script src="static/all.js"></script>
 </body>

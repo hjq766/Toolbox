@@ -1,0 +1,17 @@
+/*
+ * 文字预览与色标明细布局；渐变条及预设卡片沿用共享样式。
+ */
+
+.ctg-preview {
+  --preview-min-h: 220px;
+  transition: background var(--dur-fast);
+}
+
+.ctg-preview-text {
+  max-width: 100%;
+  line-height: var(--leading-tight);
+  user-select: none;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

@@ -1,0 +1,55 @@
+/* 图片预览基础：单图舞台、文件信息、空态与批量缩略图共用。 */
+.image-preview-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--image-preview-background);
+}
+.image-preview-stage > .editor-toolbar-shell { padding-block: 0; }
+.image-preview-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--image-preview-height);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.image-preview-content.is-scrollable { overflow: auto; align-items: safe center; justify-content: safe center; }
+.image-preview-stage.is-compact { --image-preview-height: calc(var(--space-20) * 2); }
+.image-preview-content > :is(canvas, img),
+.image-preview-content > :is(.preview-inner, .mosaic-canvas) > canvas {
+  display: block;
+  max-width: 100%;
+  max-height: var(--image-preview-height);
+  object-fit: contain;
+}
+.image-preview-content .preview-inner {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  max-width: 100%;
+  max-height: 100%;
+}
+.image-preview-empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-2);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+.image-preview-empty > [data-lucide] { width: var(--space-8); height: var(--space-8); opacity: .45; }
+.zoom-label, .preview-hint { color: var(--fg-muted); font-size: var(--text-xs); font-weight: 600; }
+.preview-hint.is-active { color: var(--fg-brand); }
+.image-preview-content.is-pan-ready { cursor: default; }
+.image-preview-content.is-pan-ready .preview-inner.is-space-pan { cursor: grab; }
+.image-preview-content.is-pan-ready .preview-inner.is-space-pan.is-panning { cursor: grabbing; }

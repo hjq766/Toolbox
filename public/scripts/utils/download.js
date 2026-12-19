@@ -1,4 +1,3 @@
-// 通用下载工具
 export function downloadBlob(data, filename, mime = 'application/octet-stream') {
   const blob = data instanceof Blob ? data : new Blob([data], { type: mime });
   const url = URL.createObjectURL(blob);

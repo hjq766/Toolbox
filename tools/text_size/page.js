@@ -1,4 +1,4 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
 import { $, on, debounce } from '../../public/scripts/utils/dom.js';
 
 mountToolHeader();
@@ -54,5 +54,5 @@ const render = debounce(() => {
 on(ta, 'input', render);
 on($('[data-clear]'), 'click', () => { ta.value = ''; ta.focus(); render(); });
 
-ta.value = '欢迎使用 jqnest 文本分析器 Text Analyzer.';
+ta.value = '欢迎使用文本分析器 Text Analyzer.';
 render();

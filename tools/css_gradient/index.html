@@ -3,182 +3,165 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CSS 渐变生成 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>CSS 渐变生成 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="可视化渐变编辑器，支持线性/径向/锥形 + 重复模式">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/css_gradient/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="CSS 渐变生成 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="可视化渐变编辑器，支持线性/径向/锥形 + 重复模式">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/css_gradient/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CSS 渐变生成","url":"https://tools.jqnest.top/tools/css_gradient/","description":"可视化渐变编辑器，支持线性/径向/锥形 + 重复模式","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
-  <link rel="stylesheet" href="../_shared/sidebar.css">
-  <style>
-    /* ---- 预览区 ---- */
-    .cg-preview{width:100%;aspect-ratio:16/9;border-radius:var(--radius-md);border:1px solid var(--border-base);transition:background .15s}
-    /* ---- 渐变条 + 色标 ---- */
-    .cg-bar-wrap{position:relative;margin-top:var(--space-4)}
-    .cg-bar{height:28px;border-radius:var(--radius-sm);cursor:pointer;user-select:none}
-    .cg-stop{position:absolute;top:-4px;width:16px;height:36px;border:2px solid var(--fg-invert);border-radius:var(--radius-sm);cursor:grab;box-shadow:0 1px 4px rgba(0,0,0,.3);transform:translateX(-50%);z-index:2;transition:box-shadow .1s}
-    .cg-stop:hover,.cg-stop.is-active{box-shadow:0 0 0 2px var(--color-brand),0 1px 4px rgba(0,0,0,.3)}
-    /* ---- CSS 输出区 ---- */
-    .cg-css{font-family:var(--font-mono);font-size:var(--text-xs);padding:var(--space-3);background:var(--bg-surface-2);border:1px solid var(--border-base);border-radius:var(--radius-md);word-break:break-all;min-height:40px;outline:none}
-    .cg-css:focus{border-color:var(--color-brand)}
-    /* ---- 方向网格 ---- */
-    .cg-dir{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-1)}
-    .cg-dir button{padding:var(--space-2);border:1px solid var(--border-base);border-radius:var(--radius-sm);background:var(--bg-surface-2);cursor:pointer;font-size:var(--text-xs);transition:background .1s,color .1s;text-align:center}
-    .cg-dir button.is-active{background:var(--color-brand);color:var(--fg-invert);border-color:var(--color-brand)}
-    .cg-dir-full{grid-column:1/-1}
-    /* ---- 色标编辑器色块 ---- */
-    .cg-color-pick{width:40px;height:32px;border:1px solid var(--border-base);border-radius:var(--radius-sm);cursor:pointer;padding:0}
-    /* ---- 精选渐变 ---- */
-    .cg-preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--space-3);max-height:320px;overflow-y:auto}
-    .cg-preset-card{position:relative;height:100px;border-radius:var(--radius-md);cursor:pointer;overflow:hidden;box-shadow:var(--shadow-xs);transition:transform .2s,box-shadow .2s}
-    .cg-preset-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
-    .cg-preset-card.is-active{box-shadow:inset 0 0 0 3px var(--color-brand),var(--shadow-md)}
-    .cg-preset-name{position:absolute;bottom:0;left:0;right:0;padding:var(--space-1) var(--space-2);background:rgba(0,0,0,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--fg-invert);font-size:var(--text-xs);text-align:center;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.3)}
-  </style>
+  <link rel="stylesheet" href="../_shared/gradient-controls.css?v=20261220-gradient-layout">
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261219-toolbar-tooltips">
+  <link rel="stylesheet" href="./tool.css?v=20261220-gradient-layer-300">
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="css_gradient">
   <div class="page-shell"><main class="page-main"><div class="container">
     <div class="tool-layout">
       <header class="tool-header" data-tool-header></header>
       <div class="tool-body">
-
-        <div class="grid grid-sidebar-r" style="--sidebar-w:300px">
-          <!-- 左：预览 + 色标 + 输出 -->
-          <div>
-            <div class="cg-preview" data-preview></div>
-
-            <div class="cg-bar-wrap">
-              <div class="cg-bar" data-bar></div>
-              <div data-stops></div>
-            </div>
-            <p class="hint u-mt-2">点击渐变条添加色标 · 右键删除 · 拖拽移动</p>
-
-            <!-- CSS 输出（支持粘贴） -->
-            <div class="u-mt-4">
-              <div class="cg-css" data-css-out contenteditable="true" spellcheck="false"></div>
-              <div class="u-row u-gap-2 u-mt-2" style="flex-wrap:wrap">
-                <button class="btn is-sm is-primary" data-action="copy-css"><i data-lucide="copy"></i> 复制 CSS</button>
-                <button class="btn is-sm" data-action="copy-svg"><i data-lucide="code"></i> 复制 SVG</button>
-                <button class="btn is-sm" data-action="paste-css"><i data-lucide="clipboard"></i> 粘贴 CSS</button>
-                <button class="btn is-sm is-ghost" data-action="reset"><i data-lucide="refresh-cw"></i> 重置</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 右：设置面板 -->
-          <aside>
-            <!-- 渐变类型 -->
-            <div class="panel">
-              <h3 class="panel-title">渐变类型</h3>
-              <div class="tabs" data-type-tabs>
-                <button class="tab-btn is-active" data-type="linear">线性</button>
-                <button class="tab-btn" data-type="radial">径向</button>
-                <button class="tab-btn" data-type="conic">锥形</button>
-              </div>
-              <label class="switch-item u-mt-3">
-                <input type="checkbox" data-repeat>
-                <span>重复</span>
-              </label>
-            </div>
-
-            <!-- 线性/锥形方向 -->
-            <div class="panel" data-linear-settings>
-              <h3 class="panel-title">方向</h3>
-              <div class="cg-dir">
-                <button data-dir="0">向上</button>
-                <button data-dir="45">右上</button>
-                <button data-dir="90" class="is-active">向右</button>
-                <button data-dir="135">右下</button>
-                <button data-dir="180">向下</button>
-                <button data-dir="225">左下</button>
-                <button data-dir="270">向左</button>
-                <button data-dir="315">左上</button>
-              </div>
-              <div class="field u-mt-3">
-                <label class="field-label">自定义角度</label>
-                <div class="range-row">
-                  <input type="range" data-angle min="0" max="360" value="90">
-                  <span class="val" data-angle-val>90°</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 径向设置 -->
-            <div class="panel" data-radial-settings hidden>
-              <h3 class="panel-title">径向设置</h3>
-              <div class="tabs u-mb-3" data-shape-tabs>
-                <button class="tab-btn is-active" data-shape="circle">圆形</button>
-                <button class="tab-btn" data-shape="ellipse">椭圆</button>
-              </div>
-              <div class="field">
-                <label class="field-label">大小</label>
-                <div class="range-row">
-                  <input type="range" data-radial-size min="10" max="200" value="100">
-                  <span class="val" data-radial-size-val>100%</span>
-                </div>
-              </div>
-              <div class="field u-mt-2">
-                <label class="field-label">位置 X</label>
-                <div class="range-row">
-                  <input type="range" data-pos-x min="0" max="100" value="50">
-                  <span class="val" data-pos-x-val>50%</span>
-                </div>
-              </div>
-              <div class="field u-mt-2">
-                <label class="field-label">位置 Y</label>
-                <div class="range-row">
-                  <input type="range" data-pos-y min="0" max="100" value="50">
-                  <span class="val" data-pos-y-val>50%</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 重复设置 -->
-            <div class="panel" data-repeat-settings hidden>
-              <h3 class="panel-title">重复次数</h3>
-              <div class="range-row">
-                <input type="range" data-repeat-count min="2" max="20" value="4">
-                <span class="val" data-repeat-val>4</span>
-              </div>
-            </div>
-
-            <!-- 当前色标编辑 -->
-            <div class="panel" data-stop-editor hidden>
-              <h3 class="panel-title">色标编辑</h3>
-              <div class="u-row u-gap-2 u-center">
-                <input type="color" class="cg-color-pick" data-stop-color>
-                <input class="input" data-stop-hex style="flex:1">
-              </div>
-              <div class="field u-mt-2">
-                <label class="field-label">透明度</label>
-                <div class="range-row">
-                  <input type="range" data-stop-alpha min="0" max="100" value="100">
-                  <span class="val" data-stop-alpha-val>100%</span>
-                </div>
-              </div>
-              <div class="field u-mt-2">
-                <label class="field-label">位置</label>
-                <div class="range-row">
-                  <input type="range" data-stop-pos min="0" max="100" value="0">
-                  <span class="val" data-stop-pos-val>0%</span>
-                </div>
-              </div>
-            </div>
+        <div class="grid grid-sidebar u-items-start" style="--sidebar-w:320px">
+          <aside class="panel u-col u-gap-3 cg-preset-rail">
+            <h3 class="panel-title">渐变预设</h3>
+            <label class="field u-mb-0">
+              <span class="field-label">分类</span>
+              <select class="select" data-preset-category aria-label="渐变预设分类"></select>
+            </label>
+            <div class="grid grid-2 u-gap-2 cg-preset-grid" data-preset-grid></div>
           </aside>
-        </div>
 
-        <!-- 精选渐变（全宽） -->
-        <div class="panel u-mt-4" data-presets>
-          <h3 class="panel-title">精选渐变样式</h3>
-          <div class="tabs u-mb-3" data-preset-tabs></div>
-          <div class="cg-preset-grid" data-preset-grid></div>
-        </div>
+          <section class="u-col u-gap-4">
+            <section class="panel" data-workspace>
+              <div class="css-preview-head">
+                <div class="css-preview-head__meta">
+                  <h3 class="panel-title">实时预览</h3>
+                  <p class="hint">在渐变条上点选色标后，用工具条「色标」调整颜色与位置。</p>
+                </div>
+                <div class="editor-toolbar" role="group" aria-label="渐变编辑工具">
+                <div class="opt-row is-sm u-mt-0" role="group" aria-label="渐变类型">
+                  <button class="btn is-active is-sm is-icon" data-type="linear" type="button" aria-label="线性渐变"><span class="control-sample" style="background:linear-gradient(135deg,#ff0000,#0000ff)" aria-hidden="true"></span><span class="sr-only">线性渐变</span></button>
+                  <button class="btn is-sm is-icon" data-type="radial" type="button" aria-label="径向渐变"><span class="control-sample" style="background:radial-gradient(circle,#ff0000,#0000ff)" aria-hidden="true"></span><span class="sr-only">径向渐变</span></button>
+                  <button class="btn is-sm is-icon" data-type="conic" type="button" aria-label="锥形渐变"><span class="control-sample" style="background:conic-gradient(#ff0000,#0000ff,#ff0000)" aria-hidden="true"></span><span class="sr-only">锥形渐变</span></button>
+                </div>
+                <label class="checkbox"><input type="checkbox" data-repeat><span>重复</span></label>
+                <button class="btn is-ghost is-sm is-icon" data-action="reset" type="button" aria-label="重置渐变"><i class="icon-16" data-lucide="rotate-ccw" aria-hidden="true"></i><span class="sr-only">重置渐变</span></button>
+                <div class="editor-toolbar-parameter" data-radial-settings hidden>
+                  <button class="btn is-sm is-ghost" type="button" popovertarget="cg-radial-panel" aria-haspopup="dialog" aria-expanded="false">
+                    <span>径向</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <div class="popover editor-toolbar-panel" id="cg-radial-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="径向设置">
+                    <div class="u-col u-gap-3">
+                      <div class="opt-row is-sm u-mt-0" role="group" aria-label="径向形状">
+                        <button class="btn is-active" data-shape="circle" type="button">圆形</button>
+                        <button class="btn" data-shape="ellipse" type="button">椭圆</button>
+                      </div>
+                      <label class="field"><span class="u-row u-between"><span class="field-label" data-radius-label>半径</span><span class="u-muted u-text-xs" data-radius-x-val></span></span><input type="range" data-radius-x min="0" max="200"></label>
+                      <label class="field" data-radius-y-field><span class="u-row u-between"><span class="field-label">垂直半径</span><span class="u-muted u-text-xs" data-radius-y-val></span></span><input type="range" data-radius-y min="0" max="200"></label>
+                      <button class="btn is-sm" type="button" data-auto-radius>恢复自动大小</button>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">位置 X</span><span class="u-muted u-text-xs" data-pos-x-val>50%</span></span><input type="range" data-pos-x min="0" max="100" value="50"></label>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">位置 Y</span><span class="u-muted u-text-xs" data-pos-y-val>50%</span></span><input type="range" data-pos-y min="0" max="100" value="50"></label>
+                    </div>
+                  </div>
+                </div>
+                <div class="editor-toolbar-parameter" data-repeat-settings hidden>
+                  <button class="btn is-sm is-ghost" type="button" popovertarget="cg-repeat-panel" aria-haspopup="dialog" aria-expanded="false">
+                    <span>重复</span><span class="editor-toolbar-value" data-repeat-val>4</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <div class="popover editor-toolbar-panel" id="cg-repeat-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="重复倍率">
+                    <label class="field"><span class="u-row u-between"><span class="field-label">重复倍率</span><span class="u-muted u-text-xs" data-repeat-val>4</span></span><input type="range" data-repeat-count min="1" max="20" value="4"></label>
+                  </div>
+                </div>
+                <div class="editor-toolbar-parameter" data-linear-settings>
+                  <button class="btn is-sm is-ghost" type="button" popovertarget="cg-direction-panel" aria-haspopup="dialog" aria-expanded="false">
+                    <span>方向</span><span class="editor-toolbar-value" data-angle-summary>90°</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <div class="popover editor-toolbar-panel" id="cg-direction-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="渐变方向">
+                    <div class="u-col u-gap-3">
+                      <div class="pos-grid" role="group" aria-label="渐变方向">
+                        <button class="pos-cell" type="button" data-dir="315">左上</button>
+                        <button class="pos-cell" type="button" data-dir="0">向上</button>
+                        <button class="pos-cell" type="button" data-dir="45">右上</button>
+                        <button class="pos-cell" type="button" data-dir="270">向左</button>
+                        <span aria-hidden="true"></span>
+                        <button type="button" data-dir="90" class="pos-cell is-active">向右</button>
+                        <button class="pos-cell" type="button" data-dir="225">左下</button>
+                        <button class="pos-cell" type="button" data-dir="180">向下</button>
+                        <button class="pos-cell" type="button" data-dir="135">右下</button>
+                      </div>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">自定义角度</span><span class="u-muted u-text-xs" data-angle-val>90°</span></span><input type="range" data-angle min="0" max="360" value="90"></label>
+                    </div>
+                  </div>
+                </div>
+                <div class="editor-toolbar-parameter" data-stop-editor hidden>
+                  <button class="btn is-sm is-ghost" type="button" popovertarget="cg-stop-panel" aria-haspopup="dialog" aria-expanded="false">
+                    <span>色标</span><span class="control-sample" data-stop-summary-color aria-hidden="true"></span><span class="editor-toolbar-value" data-stop-summary-pos>0%</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <div class="popover editor-toolbar-panel" id="cg-stop-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="当前色标">
+                    <div class="u-col u-gap-3">
+                      <div class="u-row u-gap-2 u-items-center">
+                        <span class="field-label">颜色</span>
+                        <input type="color" aria-label="色标颜色" data-stop-color>
+                        <input class="input is-sm u-mono" data-stop-hex data-color-alpha aria-label="色标颜色代码" spellcheck="false" size="9">
+                      </div>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">透明度</span><span class="u-muted u-text-xs" data-stop-alpha-val>100%</span></span><input type="range" data-stop-alpha min="0" max="100" value="100"></label>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">位置</span><span class="u-muted u-text-xs" data-stop-pos-val>0%</span></span><input type="range" data-stop-pos min="0" max="100" value="0"></label>
+                      <button class="btn is-sm" type="button" data-remove-stop>删除色标</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+                <span class="css-preview-head__badge" aria-hidden="true"></span>
+              </div>
+              <div class="cg-stage u-mt-3" data-stage>
+                <div class="cg-layer-rail" data-layers-panel hidden>
+                  <ul class="cg-layer-list" data-layers aria-label="渐变图层"></ul>
+                </div>
+                <div class="preview-wrap editor-preview cg-preview-wrap">
+                  <div class="cg-preview" data-preview></div>
+                </div>
+              </div>
+              <div class="cg-bar-wrap u-mt-4">
+                <button type="button" class="cg-bar" data-bar aria-label="添加色标"></button>
+                <div data-stops></div>
+              </div>
+              <p class="hint u-mt-2 u-mb-0">点击渐变条添加色标，拖拽或用左右键移动，右键或 Delete 删除</p>
 
+              <div class="u-mt-4 u-pt-4" style="border-top:1px solid var(--border-subtle)">
+                <div class="u-row u-between u-mb-3">
+                  <h3 class="panel-title u-mb-0">渐变 CSS</h3>
+                  <button class="btn is-sm is-ghost" data-action="paste-css">粘贴 CSS</button>
+                </div>
+                <textarea class="input u-mono u-text-sm" rows="4" data-css-out aria-label="渐变 CSS" aria-errormessage="css-error" spellcheck="false"></textarea>
+                <div class="u-row u-gap-2 u-mt-2" data-invalid hidden>
+                  <span class="field-error" id="css-error" role="status">暂时无法解析这段渐变，预览保留上一次有效结果。</span>
+                  <button type="button" class="btn is-sm" data-restore>恢复上次结果</button>
+                </div>
+                <div class="btn-group u-mt-3">
+                  <button class="btn is-primary" data-action="copy-css">复制 CSS</button>
+                  <button type="button" class="btn" data-css-preview hidden>在 HTML 中预览</button>
+                  <button class="btn" data-action="copy-svg">复制 SVG</button>
+                  <button type="button" class="btn" data-edit-svg hidden>在 SVG 中编辑</button>
+                </div>
+                <p class="field-hint u-mt-2 u-mb-0" role="status" data-svg-limit hidden></p>
+              </div>
+            </section>
+          </section>
+        </div>
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261219-gradient-lib"></script>
+  <script type="module" src="./page.js?v=20261220-gradient-swatch-fix"></script>
+  <script type="module" src="../_shared/editor-toolbar.js?v=20261219-toolbar-tooltips"></script>
 </body>
 </html>

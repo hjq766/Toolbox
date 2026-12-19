@@ -1,87 +1,151 @@
-/* ========== 0. 导入 ========== */
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
-import { $, on } from '../../public/scripts/utils/dom.js';
-import { showToast } from '../../public/scripts/components/toast.js';
-import { copyText } from '../../public/scripts/utils/clipboard.js';
-import { gradients, categoryNames } from './gradients.js';
+import { inWorkbench, sendTextFiles, textTargets } from '../_shared/text-handoff.js?v=20261205-table-model';
+import { bindFileSend } from '../_shared/image-actions.js?v=20261219-gradient-lib';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261219-gradient-lib';
+import { $, on, debounce, escapeHtml } from '../../public/scripts/utils/dom.js';
+import { gradients, categoryNames } from './gradients.js?v=20261220-gradient-edit';
+import { parseCSSGradient, isTextGradient } from '../_shared/gradient-core.js?v=20261220-gradient-edit';
+import { mountBrowseTabs } from '../_shared/browse-tabs.js';
+
+const DRAW_SIZE = 32;
+
+function displayGradientCode(code) {
+  const grainAt = code.lastIndexOf('linear-gradient(');
+  return code.startsWith('url(') && grainAt >= 0 ? code.slice(grainAt) : code;
+}
+
+function shuffled(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+// 先从每类抽一张，再从剩下的色卡中不放回抽取。
+function pickRandomDraw(pool) {
+  const first = new Map();
+  const rest = [];
+  for (const item of shuffled(pool)) {
+    if (first.has(item.category)) rest.push(item);
+    else first.set(item.category, item);
+  }
+  return shuffled([...first.values(), ...rest.slice(0, Math.max(0, DRAW_SIZE - first.size))]).slice(0, DRAW_SIZE);
+}
 
 mountToolHeader();
 
-/* ========== 1. 常量 / 配置 ========== */
-const LIGHT_CATS = new Set(['light']);
+const flatGradients = gradients.flatMap(group => {
+  const category = Object.keys(group)[0];
+  return group[category].map(([name, code]) => ({ name, code, category }));
+});
 
-/* ========== 2. 状态 ========== */
-let activeCat = 'all';
-
-/* ========== 3. DOM 引用 ========== */
-const gridEl  = $('[data-grid]');
-const tabsEl  = $('[data-cat-tabs]');
+const state = { category: 'all', query: '', drawPool: pickRandomDraw(flatGradients) };
+const gridEl = $('[data-grid]');
+const tabsEl = $('[data-tabs]');
 const countEl = $('[data-count]');
+const searchEl = $('[data-search]');
+const reshuffleBtn = $('[data-action="reshuffle"]');
+let cardActions = [];
 
-/* ========== 4. 工具函数 ========== */
+const tabs = mountBrowseTabs(tabsEl, {
+  items: () => [
+    { id: 'all', label: categoryNames.all },
+    ...gradients.map(group => {
+      const id = Object.keys(group)[0];
+      return { id, label: categoryNames[id] };
+    }),
+  ],
+  getActive: () => state.query.trim() ? null : state.category,
+  onSelect: id => {
+    searchEl.value = state.query = '';
+    state.category = id;
+    render();
+  },
+});
 
-/** 从数据动态生成 tabs（复用全局 .tab 组件） */
-function buildTabs() {
-  const cats = ['all', ...gradients.map(g => Object.keys(g)[0])];
-  tabsEl.innerHTML = cats.map(c =>
-    `<button class="tab-btn${c === 'all' ? ' is-active' : ''}" data-cat="${c}">${categoryNames[c] || c}</button>`
-  ).join('');
+function getVisibleGradients() {
+  const query = state.query.trim().toLowerCase();
+  if (query) {
+    return flatGradients.filter(item =>
+      item.name.toLowerCase().includes(query)
+      || categoryNames[item.category].includes(query)
+      || displayGradientCode(item.code).toLowerCase().includes(query)
+    );
+  }
+  if (state.category === 'all') return state.drawPool;
+  return flatGradients.filter(item => item.category === state.category);
 }
 
-/** Fisher-Yates 洗牌 */
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+function updateMeta(count) {
+  if (state.query.trim()) {
+    countEl.textContent = `找到 ${count} 个 · 库内共 ${flatGradients.length}`;
+    reshuffleBtn.hidden = true;
+    return;
   }
-  return arr;
+  if (state.category === 'all') {
+    countEl.textContent = `本次 ${count} 个 · 库内共 ${flatGradients.length}`;
+    reshuffleBtn.hidden = false;
+    return;
+  }
+  countEl.textContent = `共 ${count} 个渐变`;
+  reshuffleBtn.hidden = true;
 }
 
-/** 渲染卡片 */
-function render(cat) {
-  activeCat = cat;
-  let items;
-  if (cat === 'all') {
-    items = shuffle(gradients.flatMap(g => {
-      const c = Object.keys(g)[0];
-      return g[c].map(i => [...i, c]);
-    }));
-  } else {
-    const group = gradients.find(g => g[cat]);
-    if (!group) return;
-    items = group[cat].map(i => [...i, cat]);
+function render() {
+  cardActions.forEach(invalidate => invalidate());
+  cardActions = [];
+  const items = getVisibleGradients();
+  updateMeta(items.length);
+
+  if (!items.length) {
+    gridEl.innerHTML = '<div class="empty-panel"><h3>未找到匹配的渐变</h3><p>试试其他名称、分类或色值</p></div>';
+    return;
   }
 
-  countEl.textContent = `共 ${items.length} 个渐变`;
-
-  gridEl.innerHTML = items.map(([name, code, c]) => {
-    const light = LIGHT_CATS.has(c);
-    return `<div class="cg-card" style="background:${code}" data-grad="${code}">
-      <div class="cg-name" style="color:${light ? 'var(--fg-strong)' : '#fff'};text-shadow:${light ? 'none' : '0 1px 3px rgba(0,0,0,.3)'}">${name}</div>
-      <div class="cg-code">${code}</div>
+  gridEl.innerHTML = items.map(({ name, code, category }) => {
+    const escaped = escapeHtml(code);
+    return `
+    <div class="cg-card" data-gradient-card>
+      <button class="cg-copy" type="button" data-copy="${escaped}" aria-label="复制渐变：${name}">
+        <span class="cg-swatch" style="background:${escaped}"></span>
+        <span class="cg-code">${escapeHtml(displayGradientCode(code))}</span>
+      </button>
+      <span class="cg-meta">
+        <span>
+          <strong class="cg-name">${name}</strong>
+          <span class="cg-category">${categoryNames[category]}</span>
+        </span>
+        <span class="u-flex u-items-center u-gap-3 u-no-shrink">
+          <i class="icon-16" data-lucide="copy" aria-hidden="true"></i>
+          ${inWorkbench() ? `<button class="cg-copy cg-continue u-flex u-center" type="button" data-gradient-actions title="继续处理" aria-label="继续处理渐变：${name}"><i class="icon-16" data-lucide="pencil-sparkles" aria-hidden="true"></i></button>` : ''}
+        </span>
+      </span>
     </div>`;
   }).join('');
+  for (const button of gridEl.querySelectorAll('[data-gradient-actions]')) {
+    const code = button.closest('[data-gradient-card]').querySelector('[data-copy]').dataset.copy;
+    const choices = [['css_gradient', { ...textTargets.get('css_gradient'), label:'编辑渐变' }]];
+    if (isTextGradient(parseCSSGradient(code))) choices.push(['css_text_gradient', { ...textTargets.get('css_text_gradient'), label:'用于文字' }]);
+    cardActions.push(bindFileSend(button, () => [{ file:new Blob([code], { type:'text/css' }), name:'gradient.css' }], {
+      noun:'渐变', choices, accepts:(target, file) => file.type === target.mime, sendFiles:sendTextFiles,
+    }));
+  }
+  window.refreshIcons?.(gridEl);
 }
 
-/* ========== 5. 事件绑定 ========== */
+on(searchEl, 'input', debounce(() => {
+  if (state.query === searchEl.value) return;
+  const wasSearching = Boolean(state.query.trim());
+  state.query = searchEl.value;
+  if (wasSearching !== Boolean(state.query.trim())) tabs.render();
+  render();
+}, 200));
 
-/* Tab 切换 */
-on(tabsEl, 'click', e => {
-  const t = e.target.closest('[data-cat]');
-  if (!t || t.dataset.cat === activeCat) return;
-  tabsEl.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('is-active'));
-  t.classList.add('is-active');
-  render(t.dataset.cat);
+on(reshuffleBtn, 'click', () => {
+  state.drawPool = pickRandomDraw(flatGradients);
+  render();
 });
 
-/* 点击卡片复制 */
-on(gridEl, 'click', e => {
-  const card = e.target.closest('[data-grad]');
-  if (!card) return;
-  copyText(card.dataset.grad);
-  showToast('CSS 渐变代码已复制');
-});
+render();
 
-/* 初始化 */
-buildTabs();
-render('all');

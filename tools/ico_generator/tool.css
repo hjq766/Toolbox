@@ -1,0 +1,5 @@
+/* ===== ICO 生成器专属控件 ===== */
+.sz-grid { grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-20) + var(--space-4)), 1fr)); }
+
+
+[data-icon-grid].dark-bg .preview-img { background: var(--bg-inverse); }

@@ -1,22 +1,31 @@
 // macOS 风格底部 Dock 快捷栏
 // 默认只有一个 ＋ 按钮，用户可添加工具到 Dock 快速启动
-import { readyTools, CATEGORIES } from '../data/tools.js';
+import { readyTools, CATEGORIES, findTool, resolveToolSlug } from '../data/tools.js?v=20261219-gradient-lib';
+import { initTheme, initBranding } from '../core/theme.js?v=20261130-theme-logo';
 
 const STORAGE_KEY = 'jqnest_dock_items';
 
 /* ── 持久化 ── */
 function loadItems() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; }
+  try {
+    const slugs = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    return [...new Set(slugs.map(slug => slug === 'images_convert' ? slug : resolveToolSlug(slug)))];
+  } catch { return []; }
 }
 function saveItems(slugs) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(slugs));
+}
+
+function getPinnedTool(slug) {
+  const tool = findTool(resolveToolSlug(slug));
+  return tool && slug === 'images_convert' ? { ...tool, slug, title: '图片格式转换' } : tool;
 }
 
 /* ── 删除 puff 动画 ── */
 function showPuff(x, y) {
   const el = document.createElement('div');
   el.textContent = '\ud83d\udca8';
-  el.style.cssText = `position:fixed;left:${x}px;top:${y}px;transform:translate(-50%,-50%) scale(1);font-size:48px;pointer-events:none;z-index:9999;opacity:1;transition:all .45s ease-out`;
+  el.style.cssText = `position:fixed;left:${x}px;top:${y}px;transform:translate(-50%,-50%) scale(1);font-size:var(--text-5xl);pointer-events:none;z-index:var(--z-toast);opacity:1;transition:all var(--dur-slow) ease-out`;
   document.body.appendChild(el);
   requestAnimationFrame(() => {
     el.style.transform = 'translate(-50%,-50%) scale(2.2)';
@@ -49,13 +58,6 @@ function createDockItem(tool) {
   a.dataset.slug = tool.slug;
   a.draggable = true;
   a.innerHTML = `<i data-lucide="${tool.icon}"></i><span class="dock-tip">${tool.title}</span>`;
-  // SPA 模式下通过 hashchange 导航，不跳转页面
-  if (isInShell()) {
-    a.addEventListener('click', (e) => {
-      e.preventDefault();
-      location.hash = `#/tool/${encodeURIComponent(tool.slug)}`;
-    });
-  }
   // 拖拽排序
   a.addEventListener('dragstart', (e) => {
     reorderSlug = tool.slug;
@@ -121,21 +123,20 @@ function createDockItem(tool) {
 
 /* ── 全局引用 ── */
 let dockEl, pickerEl, overlayEl, listEl, searchInput, tabsEl;
-let activeCat = 'all';
+let activeCat = 'dev';
 
 /* ── 渲染 Dock 内容 ── */
 function renderDock() {
   if (!dockEl) return;
   const slugs = loadItems();
-  const tools = readyTools();
   // 清除现有项（保留 sep 和 add 按钮）
   dockEl.querySelectorAll('.dock-item:not(.dock-add):not(.dock-fixed)').forEach(el => el.remove());
   dockEl.querySelectorAll('.dock-sep').forEach(el => el.remove());
 
   const addBtn = dockEl.querySelector('.dock-add');
   slugs.forEach(slug => {
-    const t = tools.find(x => x.slug === slug);
-    if (!t) return;
+    const t = getPinnedTool(slug);
+    if (t?.status !== 'ready') return;
     dockEl.insertBefore(createDockItem(t), addBtn);
   });
 
@@ -185,12 +186,72 @@ function bindNeighborEffect() {
 }
 
 /* ── Picker 弹窗 ── */
+function isMobile() { return window.matchMedia('(max-width: 860px)').matches || 'ontouchstart' in window; }
+function isEmbedded() { try { return window.self !== window.top; } catch { return true; } }
+
+function getSiteHomeHref() {
+  return window.location.pathname.includes('/tools/') ? '../../index.html' : 'index.html';
+}
+
+function getSiteAssetHref(path) {
+  return window.location.pathname.includes('/tools/') ? `../../${path}` : path;
+}
+
+function createSiteDockItem({ href, icon, image, title, external, brand }) {
+  const item = document.createElement('a');
+  item.className = `dock-item${external ? ' dock-external' : ''}`;
+  item.href = href;
+  if (external) {
+    item.target = '_blank';
+    item.rel = 'noopener';
+  }
+  const media = image
+    ? `<img class="dock-logo-img" src="${image}" alt="${title}"${brand ? ' data-brand-logo' : ''}>`
+    : `<span class="iconify" data-icon="${icon}" data-inline="false"></span>`;
+  item.innerHTML = `
+    ${media}
+    <span class="dock-tooltip">${title}</span>
+  `;
+  return item;
+}
+
+function mountSiteDock(target) {
+  if (isEmbedded() || document.getElementById('dockContainer')) return;
+
+  const container = document.createElement('div');
+  container.className = 'dock-container';
+  container.id = 'dockContainer';
+
+  const dock = document.createElement('div');
+  dock.className = 'dock';
+  dock.append(
+    createSiteDockItem({
+      href: getSiteHomeHref(),
+      image: getSiteAssetHref('public/favicon.svg?v=20261130-theme-logo'),
+      title: '极趣工具箱',
+      brand: true,
+    }),
+    createSiteDockItem({
+      href: 'https://jqnav.top',
+      image: getSiteAssetHref('public/designer.svg'),
+      title: '极趣导航',
+      external: true,
+    })
+  );
+
+  container.appendChild(dock);
+  target.appendChild(container);
+  initTheme();
+  initBranding();
+}
+
 function openPicker() {
   overlayEl.classList.add('is-open');
   pickerEl.classList.add('is-open');
   searchInput.value = '';
   renderPickerList();
-  requestAnimationFrame(() => searchInput.focus());
+  // 移动端不自动聚焦，避免弹出软键盘把弹窗顶飞
+  if (!isMobile()) requestAnimationFrame(() => searchInput.focus());
 }
 
 function closePicker() {
@@ -200,46 +261,60 @@ function closePicker() {
 
 function renderTabs() {
   tabsEl.innerHTML = '';
-  CATEGORIES.forEach(cat => {
+  const categories = [...CATEGORIES.filter(cat => cat.id !== 'all' && cat.id !== 'recently'),
+    { id: 'added', name: '已添加' }];
+  categories.forEach(cat => {
     const btn = document.createElement('button');
     btn.className = 'dock-picker-tab' + (activeCat === cat.id ? ' is-active' : '');
     btn.type = 'button';
+    btn.dataset.dockCategory = cat.id;
+    btn.setAttribute('aria-pressed', String(activeCat === cat.id));
     btn.textContent = cat.name;
     btn.addEventListener('click', () => {
       activeCat = cat.id;
-      tabsEl.querySelectorAll('.dock-picker-tab').forEach(b => b.classList.toggle('is-active', b === btn));
+      tabsEl.querySelectorAll('[data-dock-category]').forEach(b => {
+        b.classList.toggle('is-active', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
       renderPickerList(searchInput.value);
     });
     tabsEl.appendChild(btn);
   });
 }
 
-function renderPickerList(filter = '') {
+function renderPickerList(filter = searchInput.value) {
   const tools = readyTools();
-  const added = new Set(loadItems());
+  const addedTools = loadItems().map(getPinnedTool).filter(tool => tool?.status === 'ready');
+  const added = new Set(addedTools.map(tool => tool.slug));
+  tabsEl.querySelector('[data-dock-category="added"]').textContent = `已添加（${added.size}）`;
   const q = filter.toLowerCase();
   listEl.innerHTML = '';
 
-  const filtered = tools.filter(t => {
-    const matchCat = activeCat === 'all' || t.category === activeCat;
+  const source = activeCat === 'added' ? addedTools : tools;
+  const filtered = source.filter(t => {
+    const matchCat = activeCat === 'added' || t.category === activeCat;
     const matchQ = !q || t.title.toLowerCase().includes(q) || (t.tags || []).some(tag => tag.includes(q)) || t.desc.toLowerCase().includes(q);
     return matchCat && matchQ;
   });
 
   const grid = document.createElement('div');
-  grid.className = 'dock-picker-grid';
+  grid.className = 'tool-picker-grid';
 
   filtered.forEach(t => {
     const isAdded = added.has(t.slug);
-    const div = document.createElement('div');
-    div.className = 'dock-picker-item' + (isAdded ? ' is-added' : '');
-    div.innerHTML = `<i data-lucide="${t.icon}"></i><div><div class="pi-title">${t.title}${isAdded ? ' <span class="added-hint" style="font-weight:400;color:var(--fg-subtle)">(已添加)</span><span class="remove-hint" style="font-weight:400;color:var(--color-danger,#ef4444)">(点击移除)</span>' : ''}</div><div class="pi-desc">${t.desc}</div></div>`;
-    div.addEventListener('click', () => isAdded ? removeDockItem(t.slug) : addDockItem(t.slug));
-    grid.appendChild(div);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn tool-picker-tile';
+    button.setAttribute('aria-pressed', String(isAdded));
+    button.title = `${isAdded ? '从 Dock 移除' : '添加到 Dock'}：${t.title}`;
+    button.innerHTML = `<i data-lucide="${t.icon}" class="icon-18" aria-hidden="true"></i><span class="dock-picker-name">${t.title}</span>${isAdded ? '<i data-lucide="check" class="dock-picker-check icon-16" aria-hidden="true"></i>' : ''}`;
+    button.addEventListener('click', () => isAdded ? removeDockItem(t.slug) : addDockItem(t.slug));
+    grid.appendChild(button);
   });
 
   if (!filtered.length) {
-    listEl.innerHTML = '<div style="text-align:center;color:var(--fg-muted);padding:24px;font-size:var(--text-sm)">没有匹配的工具</div>';
+    const message = activeCat === 'added' && !added.size ? '还没有添加工具' : '没有匹配的工具';
+    listEl.innerHTML = `<div class="dock-picker-empty">${message}</div>`;
   } else {
     listEl.appendChild(grid);
   }
@@ -247,7 +322,11 @@ function renderPickerList(filter = '') {
 }
 
 /* ── 挂载 ── */
-export function mountDock(target = document.body) {
+export function mountDock(target = document.body, options = {}) {
+  if (options.variant === 'site') {
+    mountSiteDock(target);
+    return;
+  }
   if (document.querySelector('[data-dock]')) return;
 
   // Dock 栏
@@ -255,7 +334,9 @@ export function mountDock(target = document.body) {
   dockEl.className = 'dock';
   dockEl.dataset.dock = '';
 
-  const addBtn = document.createElement('div');
+  const addBtn = document.createElement('button');
+  addBtn.type = 'button';
+  addBtn.setAttribute('aria-label', '添加工具');
   addBtn.className = 'dock-item dock-add';
   addBtn.innerHTML = '<i data-lucide="plus"></i><span class="dock-tip">添加工具</span>';
   addBtn.addEventListener('click', () => openPicker());
@@ -283,7 +364,7 @@ export function mountDock(target = document.body) {
     </div>
     <div class="dock-picker-tabs" data-dock-tabs></div>
     <div class="dock-picker-list" data-dock-list></div>
-    <div class="dock-picker-hint">💡 点击添加工具 · 已添加的工具悬停可移除 · 拖拽 Dock 图标可排序或拖出移除</div>
+    <div class="dock-picker-hint">点击添加，再点移除 · 拖动 Dock 图标可排序</div>
   `;
   searchInput = pickerEl.querySelector('[data-dock-search]');
   tabsEl = pickerEl.querySelector('[data-dock-tabs]');
@@ -340,50 +421,4 @@ export function mountDock(target = document.body) {
 
   renderDock();
 
-  // 滚动隐藏：向下滚隐藏，向上滚显示，鼠标靠近底部边缘显示
-  let lastY = 0;
-  const THRESHOLD = 8;
-  const SHOW_ZONE = 80; // 底部 80px 区域内显示 Dock
-  const onScroll = (src) => {
-    if (pickerEl?.classList.contains('is-open')) return;
-    const y = (src === window) ? window.scrollY
-      : (src.scrollTop != null) ? src.scrollTop : 0;
-    if (y - lastY > THRESHOLD) dockEl.classList.add('is-hidden');
-    else if (lastY - y > THRESHOLD) dockEl.classList.remove('is-hidden');
-    lastY = y;
-  };
-  window.addEventListener('scroll', () => onScroll(window), { passive: true });
-  
-  // 鼠标靠近底部边缘时显示 Dock
-  let mouseTimer = null;
-  document.addEventListener('mousemove', (e) => {
-    if (pickerEl?.classList.contains('is-open')) return;
-    const nearBottom = window.innerHeight - e.clientY <= SHOW_ZONE;
-    if (nearBottom) {
-      dockEl.classList.remove('is-hidden');
-      if (mouseTimer) clearTimeout(mouseTimer);
-      mouseTimer = setTimeout(() => {
-        // 鼠标离开底部区域后，如果页面没再滚动，保持显示一段时间
-        if (!dockEl.matches(':hover')) {
-          // 可选：延迟重新隐藏，这里先保持显示状态
-        }
-      }, 1000);
-    } else {
-      if (mouseTimer) clearTimeout(mouseTimer);
-    }
-  });
-
-  // SPA 模式：监听 iframe / 欢迎页滚动
-  const frameEl = document.querySelector('.ws-frame');
-  const welcomeEl = document.querySelector('.ws-welcome');
-  if (welcomeEl) welcomeEl.addEventListener('scroll', () => onScroll(welcomeEl), { passive: true });
-  if (frameEl) {
-    frameEl.addEventListener('load', () => {
-      try {
-        const cw = frameEl.contentWindow;
-        lastY = 0;
-        cw.addEventListener('scroll', () => onScroll({ scrollTop: cw.scrollY }), { passive: true });
-      } catch {}
-    });
-  }
 }

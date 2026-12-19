@@ -1,0 +1,82 @@
+/* Only color-media geometry and the pixel loupe are tool-specific; cards,
+   controls, panels and the preview/toolbar keep their shared visual rules. */
+[data-tool-slug="images_color"] .image-color-workspace > aside { position: static; }
+[data-tool-slug="images_color"] .color-loupe {
+  position: absolute;
+  z-index: var(--z-dropdown);
+  display: grid;
+  gap: var(--space-1);
+  width: calc(var(--space-20) + var(--space-10));
+  padding: var(--space-2);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+}
+[data-tool-slug="images_color"] .color-loupe canvas {
+  width: var(--space-16); height: var(--space-16);
+  justify-self: center;
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-sm);
+}
+[data-tool-slug="images_color"] .color-loupe :is(strong, span) {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-tool-slug="images_color"] .selection-badge {
+  position: absolute;
+  z-index: var(--z-dropdown);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
+  color: var(--fg-on-brand);
+  font-size: var(--text-xs);
+  pointer-events: none;
+}
+[data-tool-slug="images_color"] .color-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-20) * 2)), 1fr));
+  gap: var(--space-3);
+}
+[data-tool-slug="images_color"] .color-card { min-width: 0; overflow: hidden; }
+[data-tool-slug="images_color"] .color-card.is-active {
+  outline: 2px solid var(--color-brand);
+  outline-offset: var(--space-0-5);
+}
+[data-tool-slug="images_color"] .color-swatch {
+  position: relative;
+  display: block;
+  width: 100%; aspect-ratio: 4 / 3;
+  padding: 0; border: 0;
+  background: var(--swatch);
+  cursor: pointer;
+}
+[data-tool-slug="images_color"] .color-swatch:focus-visible {
+  outline: 2px solid var(--swatch-text);
+  outline-offset: calc(-1 * var(--space-1));
+}
+[data-tool-slug="images_color"] .color-swatch-check {
+  position: absolute;
+  top: var(--space-2); right: var(--space-2);
+  color: var(--swatch-text);
+}
+[data-tool-slug="images_color"] .color-card .card-body { padding: var(--space-3); }
+[data-tool-slug="images_color"] .color-detail-banner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--space-20);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--swatch);
+  color: var(--swatch-text);
+}
+
+[data-tool-slug="images_color"] .palette-code { max-height: calc(var(--space-20) * 2); }
+
+[data-tool-slug="images_color"] [data-count-opts] { grid-template-columns: repeat(4, minmax(0, 1fr)); }

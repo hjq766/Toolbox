@@ -1367,12 +1367,6 @@ jQuery.fn.jGraduate =
         attr_input[attr] = $('#'+id+'_jGraduate_' + attr)
           .val(attrval)
           .change(function() {
-            // TODO: Support values < 0 and > 1 (zoomable preview?)
-            // if (isNaN(parseFloat(this.value)) || this.value < 0) {
-            //   this.value = 0.0; 
-            // } else if(this.value > 1) {
-            //   this.value = 1.0;
-            // }
             
             if(!(attr[0] === 'f' && !showFocus)) {
               if(isRadial && curType === 'radialGradient' || !isRadial && curType === 'linearGradient') {
@@ -1514,9 +1508,6 @@ jQuery.fn.jGraduate =
         item.setAttribute('stroke', 'blue');
         cur_stop = item;
         cur_stop.parentNode.appendChild(cur_stop);
-      //  stops = $('stop');
-      //  opac_select.val(cur_stop.attr('fill-opacity') || 1);
-      //  root.append(delStop);
       }
       
       var stop_offset;
@@ -1540,12 +1531,10 @@ jQuery.fn.jGraduate =
         var rot = angle?'rotate(' + angle + ',' + c_x + ',' + c_y + ') ':'';
         if(scale_x === 1 && scale_y === 1) {
           curGradient.removeAttribute('gradientTransform');
-//          $('#ang').addClass('dis');
         } else {
           var x = -c_x * (scale_x-1);
           var y = -c_y * (scale_y-1);
           curGradient.setAttribute('gradientTransform', rot + 'translate(' + x + ',' + y + ') scale(' + scale_x + ',' + scale_y + ')');
-//          $('#ang').removeClass('dis');
         }
       }
       
@@ -3252,9 +3241,6 @@ function State(){
   }
 
   function _getKey(name) {
-    //const key = name.indexOf("canvas") !== -1
-    //      ? name + "-" + ID
-    //      : name + "-0"; // system
      return name;
   }
 
@@ -3463,7 +3449,6 @@ svgedit.sanitize.sanitizeSvg = function(node) {
 
         // TODO looks dangerous
 
-        //node.removeAttributeNS(attrNsURI, attrLocalName);
       }
       
       // Add spaces before negative signs where necessary
@@ -3762,7 +3747,6 @@ var XMLNS = "http://www.w3.org/XML/1998/namespace";
 // Much faster than running getBBox() every time
 var visElems = 'a,circle,ellipse,foreignObject,g,image,line,path,polygon,polyline,rect,svg,text,tspan,use';
 var visElems_arr = visElems.split(',');
-//var hidElems = 'clipPath,defs,desc,feGaussianBlur,filter,linearGradient,marker,mask,metadata,pattern,radialGradient,stop,switch,symbol,title,textPath';
 
 var editorContext_ = null;
 var domdoc_ = null;
@@ -3814,7 +3798,6 @@ svgedit.utilities.fromXml = function(str) {
 // Converts a string to base64
 svgedit.utilities.encode64 = function(input) {
   // base64 strings are 4/3 larger than the original string
-//  input = svgedit.utilities.encodeUTF8(input); // convert non-ASCII characters
   input = svgedit.utilities.convertToXMLReferences(input);
   if(window.btoa) return window.btoa(input); // Use native if available
   var output = new Array( Math.floor( (input.length + 2) / 3 ) * 4 );
@@ -3902,29 +3885,6 @@ svgedit.utilities.dataURItoBlob = function(dataURI, mimeStr) {
   return new Blob([arr], {type:mimeStr});
 }
 
-// Currently not being used, so commented out for now
-// based on http://phpjs.org/functions/utf8_encode:577
-// codedread:does not seem to work with webkit-based browsers on OSX
-//    "encodeUTF8": function(input) {
-//      //return unescape(encodeURIComponent(input)); //may or may not work
-//      var output = '';
-//      for (var n = 0; n < input.length; n++){
-//        var c = input.charCodeAt(n);
-//        if (c < 128) {
-//          output += input[n];
-//        }
-//        else if (c > 127) {
-//          if (c < 2048){
-//            output += String.fromCharCode((c >> 6) | 192);
-//          } 
-//          else {
-//            output += String.fromCharCode((c >> 12) | 224) + String.fromCharCode((c >> 6) & 63 | 128);
-//          }
-//          output += String.fromCharCode((c & 63) | 128);
-//        }
-//      }
-//      return output;
-//    },
 
 // Function: svgedit.utilities.convertToXMLReferences 
 // Converts a string to use XML references
@@ -4248,14 +4208,6 @@ svgedit.utilities.getBBox = function(elem) {
     
     if(elname === 'use') {
       if(!ret) ret = selected.getBBox();
-      //if(!svgedit.browser.isWebkit()) {
-      //  var bb = {};
-      //  bb.width = ret.width;
-      //  bb.height = ret.height;
-      //  bb.x = ret.x + parseFloat(selected.getAttribute('x')||0);
-      //  bb.y = ret.y + parseFloat(selected.getAttribute('y')||0);
-      //  ret = bb;
-      //}
     } else if(~visElems_arr.indexOf(elname)) {
       try { ret = selected.getBBox();} 
       catch(e) { 
@@ -5122,12 +5074,6 @@ svgedit.select.Selector.prototype.showGrips = function(show) {
   var elem = this.selectedElement;
   this.hasGrips = show;
   if(elem && show) {
-    // hide unproportional scale grips
-    // const isText = elem.tagName === "text";
-    // const grips = selectorManager_.selectorGrips;
-    // ["n", "s", "e", "w"].forEach(dir => {
-    //   grips[dir].style.display = isText ? "none" : "inline";
-    // });
     this.selectorGroup.appendChild(selectorManager_.selectorGripsGroup);
     this.updateGripCursors(svgedit.utilities.getRotationAngle(elem));
   }
@@ -5299,7 +5245,6 @@ svgedit.select.SelectorManager = function() {
   };
 
   this.selectorGripsGroup = null;
-  //this.rotateGripConnector = null;
   this.rotateGrips = {
     'nw': null,
     'ne': null,
@@ -5420,7 +5365,6 @@ svgedit.select.SelectorManager.prototype.initGroup = function() {
 
   // Both Firefox and WebKit are too slow with this filter region (especially at higher
   // zoom levels) and Opera has at least one bug
-//  if (!svgedit.browser.isOpera()) rect.setAttribute('filter', 'url(#canvashadow)');
   canvasbg.appendChild(defs);
   canvasbg.appendChild(rect);
   svgFactory_.svgRoot().insertBefore(canvasbg, svgFactory_.svgContent());
@@ -5977,7 +5921,6 @@ svgedit.path.Segment.prototype.update = function(full) {
       }
       svgedit.path.getControlPoints(this);
     } 
-    // this.segsel.setAttribute("display", y?"inline":"none");
   }
 };
 
@@ -6618,9 +6561,6 @@ svgedit.units.shortFloat = function(val) {
 // Converts the number to given unit or baseUnit
 svgedit.units.convertUnit = function(val, unit) {
   unit = unit || elementContainer_.getBaseUnit();
-//  baseVal.convertToSpecifiedUnits(unitNumMap[unit]);
-//  var val = baseVal.valueInSpecifiedUnits;
-//  baseVal.convertToSpecifiedUnits(1);
   return svgedit.units.shortFloat(val / typeMap_[unit]);
 };
 
@@ -8141,16 +8081,6 @@ canvas.undoMgr = new svgedit.history.UndoManager({
           canvas.setBlurOffsets(cmd.elem.parentNode, values["stdDeviation"]);
         }
         
-        // Remove & Re-add hack for Webkit (issue 775) 
-        //if(cmd.elem.tagName === 'use' && svgedit.browser.isWebkit()) {
-        //  var elem = cmd.elem;
-        //  if(!elem.getAttribute('x') && !elem.getAttribute('y')) {
-        //    var parent = elem.parentNode;
-        //    var sib = elem.nextSibling;
-        //    parent.removeChild(elem);
-        //    parent.insertBefore(elem, sib);
-        //  }
-        //}
       }
     }
   }
@@ -8221,12 +8151,6 @@ var restoreRefElems = function(elem) {
 };
 
 (function() {
-  // TODO For Issue 208: this is a start on a thumbnail
-  //  var svgthumb = svgdoc.createElementNS(svgns, "use");
-  //  svgthumb.setAttribute('width', '100');
-  //  svgthumb.setAttribute('height', '100');
-  //  svgedit.utilities.setHref(svgthumb, '#svgcontent');
-  //  svgroot.appendChild(svgthumb);
 
 })();
 
@@ -8445,8 +8369,6 @@ getStrokedBBox = this.getStrokedBBox = function(elems) {
   // This shouldn't ever happen...
   if(full_bb == null) return null;
   
-  // full_bb doesn't include the stoke, so this does no good!
-//    if(elems.length == 1) return full_bb;
   
   var max_x = full_bb.x + full_bb.width;
   var max_y = full_bb.y + full_bb.height;
@@ -8625,9 +8547,6 @@ var getId, getNextId, call;
     if (events[event]) {
       return events[event](this, arg);
     }
-    //else {
-    //  console.log("event: " + event + " not found", events)
-    //}
   };
   
   // Function: bind
@@ -8723,9 +8642,6 @@ this.setRotationAngle = function(val, preventUndo) {
     call("changed", selectedElements);
   }
   var pointGripContainer = getElem("pathpointgrip_container");
-//    if(elem.nodeName == "path" && pointGripContainer) {
-//      pathActions.setPointContainerTransform(elem.getAttribute("transform"));
-//    }
   var selector = selectorManager.requestSelector(selectedElements[0]);
   selector.resize();
   selector.updateGripCursors(val);
@@ -8740,7 +8656,6 @@ var recalculateAllSelectedDimensions = this.recalculateAllSelectedDimensions = f
   var i = selectedElements.length;
   while(i--) {
     var elem = selectedElements[i];
-//      if(getRotationAngle(elem) && !hasMatrixTransform(getTransformList(elem))) continue;
     var cmd = recalculateDimensions(elem);
     if (cmd) {
       batchCmd.addSubCommand(cmd);
@@ -8809,10 +8724,6 @@ var remapElement = this.remapElement = function(selected,changes,m) {
         selected.setAttribute(type, 'url(#' + newgrad.id + ')');
       }
       
-      // Not really working :(
-//      if(selected.tagName === 'path') {
-//        reorientGrads(selected, m);
-//      }
     }
   }
 
@@ -9093,7 +9004,6 @@ var recalculateDimensions = this.recalculateDimensions = function(selected) {
     const href = textPath.getAttribute("href");
     const id = href.replace("#", "");
     const path = svgroot.getElementById(id);
-    //recalculateDimensions(selected, true);
     if (path) selected = path;
   }
   
@@ -9362,25 +9272,8 @@ var recalculateDimensions = this.recalculateDimensions = function(selected) {
             childxforms.push(translateBack);
             childxforms.push(scale);
             childxforms.push(translateOrigin);
-//            logMatrix(translateBack.matrix);
-//            logMatrix(scale.matrix);
           } // not rotated
           batchCmd.addSubCommand( recalculateDimensions(child) );
-          // TODO: If any <use> have this group as a parent and are 
-          // referencing this child, then we need to impose a reverse 
-          // scale on it so that when it won't get double-translated
-//            var uses = selected.getElementsByTagNameNS(svgns, "use");
-//            var href = "#"+child.id;
-//            var u = uses.length;
-//            while (u--) {
-//              var useElem = uses.item(u);
-//              if(href == getHref(useElem)) {
-//                var usexlate = svgroot.createSVGTransform();
-//                usexlate.setTranslate(-tx,-ty);
-//                getTransformList(useElem).insertItemBefore(usexlate,0);
-//                batchCmd.addSubCommand( recalculateDimensions(useElem) );
-//              }
-//            }
           start_transform = old_start_transform;
         } // element
       } // for each child
@@ -9867,8 +9760,6 @@ var addToSelection = this.addToSelection = function(elemsToAdd, showGrips) {
 
       selectedElements[j] = elem;
 
-      // only the first selectedBBoxes element is ever used in the codebase these days
-//      if (j == 0) selectedBBoxes[0] = svgedit.utilities.getBBox(elem);
       j++;
       var sel = selectorManager.requestSelector(elem);
   
@@ -9998,16 +9889,6 @@ var getMouseTarget = this.getMouseTarget = function(evt) {
     mouse_target = mouse_target.parentNode;
   }
   
-//  
-//  // go up until we hit a child of a layer
-//  while (mouse_target.parentNode.parentNode.tagName == 'g') {
-//    mouse_target = mouse_target.parentNode;
-//  }
-  // Webkit bubbles the mouse event all the way up to the div, so we
-  // set the mouse_target to the svgroot like the other browsers
-//  if (mouse_target.nodeName.toLowerCase() == "div") {
-//    mouse_target = svgroot;
-//  }
   
   return mouse_target;
 };
@@ -10337,7 +10218,6 @@ var getMouseTarget = this.getMouseTarget = function(evt) {
             "opacity": cur_shape.opacity
           }
         });
-//          newText.textContent = "text";
         break;
       case "path":
         // Fall through
@@ -10428,11 +10308,6 @@ var getMouseTarget = this.getMouseTarget = function(evt) {
             for (var i = 0; i < len; ++i) {
               var selected = selectedElements[i];
               if (selected == null) break;
-//              if (i==0) {
-//                var box = svgedit.utilities.getBBox(selected);
-//                  selectedBBoxes[i].x = box.x + dx;
-//                  selectedBBoxes[i].y = box.y + dy;
-//              }
 
               // update the dummy transform in our transform list
               // to be a translate
@@ -10774,14 +10649,6 @@ var getMouseTarget = this.getMouseTarget = function(evt) {
       case "textedit":
         x *= current_zoom;
         y *= current_zoom;
-//          if(rubberBox && rubberBox.getAttribute('display') != 'none') {
-//            assignAttributes(rubberBox, {
-//              'x': Math.min(start_x,x),
-//              'y': Math.min(start_y,y),
-//              'width': Math.abs(x-start_x),
-//              'height': Math.abs(y-start_y)
-//            },100);
-//          }
         
         textActions.mouseMove(mouse_x, mouse_y);
         
@@ -10923,8 +10790,6 @@ var getMouseTarget = this.getMouseTarget = function(evt) {
             }
             selectorManager.requestSelector(selected).showGrips(true);
             
-            // This shouldn't be necessary as it was done on mouseDown...
-//              call("selected", [selected]);
           }
           // always recalculate dimensions to strip off stray identity transforms
           recalculateAllSelectedDimensions();
@@ -11527,11 +11392,6 @@ var textActions = canvas.textActions = function() {
       
       setEndSelectionFromPoint(pt.x, pt.y, true);
       
-      // TODO: Find a way to make this work: Use transformed BBox instead of evt.target 
-//        if(last_x === mouse_x && last_y === mouse_y
-//          && !svgedit.math.rectsIntersect(transbb, {x: pt.x, y: pt.y, width:0, height:0})) {
-//          textActions.toSelectMode(true);       
-//        }
 
       if(
         evt.target !== curtext
@@ -11587,7 +11447,6 @@ var textActions = canvas.textActions = function() {
     },
     setInputElem: function(elem) {
       textinput = elem;
-//      $(textinput).blur(hideCursor);
     },
     clear: function() {
       if(current_mode === "textedit") {
@@ -12487,7 +12346,6 @@ var pathActions = canvas.pathActions = function() {
       const { elem } = path;
       const list = elem.pathSegList;
 
-      // const len = list.numberOfItems;
 
       const index = selPts[0];
 
@@ -12563,7 +12421,6 @@ var pathActions = canvas.pathActions = function() {
         } else if (i === index) {
           // Remove it
           list.removeItem(lastM);
-          // index--;
         } else if (item.pathSegType === 1 && index < i) {
           // Remove the closing seg of this subpath
           zSeg = i - 1;
@@ -12572,10 +12429,6 @@ var pathActions = canvas.pathActions = function() {
         }
       }
 
-      //let num = (index - lastM) - 1;
-      //while (num--) {
-      //  list.insertItemBefore(list.getItem(lastM), zSeg);
-      //}
 
       const pt = list.getItem(lastM);
       
@@ -12882,7 +12735,6 @@ var removeUnusedDefElems = this.removeUnusedDefElems = function() {
   var defs = svgcontent.getElementsByTagNameNS(svgns, "defs");
   if(!defs || !defs.length) return 0;
   
-//  if(!defs.firstChild) return;
   
   var defelem_uses = [],
     numRemoved = 0;
@@ -13439,15 +13291,6 @@ var convertGradients = this.convertGradients = function(elem) {
         // the gradient be updated as the element is moved, as 
         // inkscape/illustrator do.
       
-//                var g_coords = $(grad).attr(['cx', 'cy', 'r']);
-//                
-//            $(grad).attr({
-//              cx: (g_coords.cx - bb.x) / bb.width,
-//              cy: (g_coords.cy - bb.y) / bb.height,
-//              r: g_coords.r
-//            });
-//            
-//                grad.removeAttribute('gradientUnits');
       }
       
 
@@ -14161,7 +14004,6 @@ this.setLayerVisibility = function(layername, bVisible) {
     clearSelection();
     pathActions.clear();
   }
-//    call("changed", [selected]);  
   return true;
 };
 
@@ -14364,8 +14206,6 @@ this.getSelectedElems = function() { return selectedElements; };
 // Function: getResolution
 // Returns the current dimensions and zoom level in an object
 var getResolution = this.getResolution = function() {
-//    var vb = svgcontent.getAttribute("viewBox").split(' ');
-//    return {'w':vb[2], 'h':vb[3], 'zoom': current_zoom};
   
   var width = svgcontent.getAttribute("width")/current_zoom;
   var height = svgcontent.getAttribute("height")/current_zoom;
@@ -14891,53 +14731,10 @@ this.setPaint = function(type, paint) {
       setGradient(type);
       break;
     default:
-//      console.log("none!");
   }
 };
 
 
-// this.setStrokePaint = function(p) {
-//  // make a copy
-//  var p = new $.jGraduate.Paint(p);
-//  this.setStrokeOpacity(p.alpha/100);
-// 
-//  // now set the current paint object
-//  cur_properties.stroke_paint = p;
-//  switch ( p.type ) {
-//    case "solidColor":
-//      this.setColor('stroke', p.solidColor != "none" ? "#"+p.solidColor : "none");;
-//      break;
-//    case "linearGradient"
-//    case "radialGradient"
-//      canvas.strokeGrad = p[p.type];
-//      setGradient(type); 
-//    default:
-// //     console.log("none!");
-//  }
-// };
-// 
-// this.setFillPaint = function(p, addGrad) {
-//  // make a copy
-//  var p = new $.jGraduate.Paint(p);
-//  this.setFillOpacity(p.alpha/100, true);
-// 
-//  // now set the current paint object
-//  cur_properties.fill_paint = p;
-//  if (p.type == "solidColor") {
-//    this.setColor('fill', p.solidColor != "none" ? "#"+p.solidColor : "none");
-//  }
-//  else if(p.type == "linearGradient") {
-//    canvas.fillGrad = p.linearGradient;
-//    if(addGrad) setGradient(); 
-//  }
-//  else if(p.type == "radialGradient") {
-//    canvas.fillGrad = p.radialGradient;
-//    if(addGrad) setGradient(); 
-//  }
-//  else {
-// //     console.log("none!");
-//  }
-// };
 
 // Function: getStrokeWidth
 // Returns the current stroke-width value
@@ -15464,8 +15261,6 @@ this.setRectRadius = function(val) {
 this.makeHyperlink = function(url) {
   canvas.groupSelectedElements('a', url);
   
-  // TODO: If element is a single "g", convert to "a"
-  //  if(selectedElements.length > 1 && selectedElements[1]) {
 
 }
 
@@ -15697,15 +15492,6 @@ var changeSelectedAttributeNoUndo = this.changeSelectedAttributeNoUndo = functio
     }
     var elems = elems || selectedElements;
 
-    // get the path instead of text if is textPath
-    //elems = elems.map((elem) => {
-    //  if (elem.tagName === 'text') {
-    //    const path = svgCanvas.getTextPath(elem);
-    //    console.log(path)
-    //    if (path) elem = path;
-    //  }
-    //  return elem;
-    //});
 
 
 
@@ -16327,9 +16113,6 @@ this.moveUpDownSelected = function(dir) {
 // Returns:
 // Batch command for the move
 this.moveSelectedElements = function(dx, dy, undoable) {
-  // if undoable is not sent, default to true
-  // if single values, scale them to the zoom
-  // textActions.toSelectMode();
   if (dx.constructor != Array) {
     dx /= current_zoom;
     dy /= current_zoom;
@@ -16340,28 +16123,15 @@ this.moveSelectedElements = function(dx, dy, undoable) {
   while (i--) {
     var selected = selectedElements[i];
     if (selected != null) {
-//      if (i==0)
-//        selectedBBoxes[0] = svgedit.utilities.getBBox(selected);
       
-//      var b = {};
-//      for(var j in selectedBBoxes[i]) b[j] = selectedBBoxes[i][j];
-//      selectedBBoxes[i] = b;
       
       var xform = svgroot.createSVGTransform();
       var tlist = getTransformList(selected);
       
       // dx and dy could be arrays
       if (dx.constructor == Array) {
-//        if (i==0) {
-//          selectedBBoxes[0].x += dx[0];
-//          selectedBBoxes[0].y += dy[0];
-//        }
         xform.setTranslate(dx[i],dy[i]);
       } else {
-//        if (i==0) {
-//          selectedBBoxes[0].x += dx;
-//          selectedBBoxes[0].y += dy;
-//        }
         xform.setTranslate(dx,dy);
       }
 
@@ -16803,7 +16573,6 @@ MD.Editor = function(){
     svgCanvas.convertToPath();
     var elems = svgCanvas.getSelectedElems()
     svgCanvas.selectorManager.requestSelector(elems[0]).reset(elems[0])
-    //svgCanvas.selectorManager.requestSelector(elems[0]).selectorRect.setAttribute("display", "none");
     svgCanvas.setMode("pathedit");
     svgCanvas.pathActions.toEditMode(elems[0]);
     svgCanvas.clearSelection();
@@ -17031,7 +16800,6 @@ MD.Editor = function(){
   }
 
   function configure(){
-    //const props = dao.filter
     editor.modal.configure.open();
   }
 
@@ -17126,8 +16894,6 @@ MD.Canvas = function(){
 
   workarea.addEventListener("mouseup", function(){
     const mode = svgCanvas.getMode();
-    // todo why?
-    //if (mode !== "textedit" && mode !== "pathedit") state.set("canvasMode", mode);
     workarea.className = mode;
   })
 
@@ -18262,8 +18028,6 @@ MD.Import = function(){
   function importImage(e){
     $('#menu_bar').removeClass('active')
     if (!window.FileReader) return;
-    //e.stopPropagation();
-    //e.preventDefault();
     workarea.removeAttribute("style");
     $('#main_menu').hide();
     var file = null;
@@ -18277,7 +18041,6 @@ MD.Import = function(){
       var reader = new FileReader();
       reader.onloadend = function(e) {
         svgCanvas.importSvgString(e.target.result, true);
-        //svgCanvas.ungroupSelectedElement();
         svgCanvas.alignSelectedElements("m", "page");
         svgCanvas.alignSelectedElements("c", "page");
       };
@@ -18323,7 +18086,6 @@ MD.Import = function(){
       reader.readAsDataURL(file)
     }
     
-    //editor.saveCanvas();
   }
 
   function loadSvgString(str, callback) {
@@ -23438,10 +23200,6 @@ MD.Eyedropper = function() {
     var TOUCHEND = "touchend";
     var TOUCHMOVE = "touchmove";
 
-    // For debugging only
-    // var TOUCHSTART = "mousedown";
-    // var TOUCHEND = "mouseup";
-    // var TOUCHMOVE = "mousemove";
 
     var tapAndHoldTimer = null;
 
@@ -23974,9 +23732,6 @@ else {
 
 state.set("canvasTitle", svgCanvas.getDocumentTitle());
 
-//editor.paintBox.fill.setPaint(state.get("canvasFill"));
-//editor.paintBox.stroke.setPaint(state.get("canvasStroke"));
-//editor.paintBox.canvas.setPaint(state.get("canvasBackground"));
 
 document.body.classList.remove("loading");
 document.getElementById("svgcanvas").removeAttribute("title");

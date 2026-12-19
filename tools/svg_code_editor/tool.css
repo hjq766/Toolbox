@@ -1,0 +1,29 @@
+/* 外层沿公共右侧栏布局，主区内的源码与矢量预览共用舞台高度。 */
+.sce-layout { --sidebar-w: calc(var(--space-20) * 4); }
+.sce-layout [data-workspace] { height: var(--image-preview-height); }
+.sce-layout [data-code] { flex: 1; min-height: 0; resize: none; }
+.sce-layout [data-canvas] { cursor: crosshair; }
+.sce-layout [data-canvas].is-pan-ready { touch-action: none; }
+.sce-layout [data-canvas]:focus-visible { box-shadow: inset 0 0 0 2px var(--color-brand); }
+.sce-layout [data-canvas].is-space-pan { cursor: grab; }
+.sce-layout [data-canvas].is-panning { cursor: grabbing; }
+.sce-layout :is([data-frame], [data-marks]) {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.sce-layout [data-marks] > span {
+  position: absolute;
+  outline: 2px dashed var(--color-brand);
+  box-shadow: 0 0 0 1px var(--bg-surface);
+  min-width: 1px;
+  min-height: 1px;
+}
+.sce-layout [data-palette] {
+  max-height: calc(var(--space-12) * 3);
+  overflow-y: auto;
+  padding: var(--space-1);
+}

@@ -1,6 +1,8 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
 import { $, $$, on } from '../../public/scripts/utils/dom.js';
 import { showToast } from '../../public/scripts/components/toast.js';
+import { bindPreviewDevices } from '../_shared/preview-stage.js';
+import { create as createQRCode } from '../../public/vendor/libs/qrcode-core.mjs?v=20261204-vendor-organize';
 
 mountToolHeader();
 
@@ -13,7 +15,6 @@ const deviceBtns  = $$('[data-device]');
 const qrArea      = $('[data-qr-area]');
 const qrcodeEl    = $('#qrcode');
 
-let qrcode = null;
 let qrVisible = false;
 
 function isValidUrl(url) {
@@ -30,23 +31,33 @@ function normalizeUrl(raw) {
   return `https://${s}`;
 }
 
-function initQRCode() {
-  if (!window.QRCode) return false;
-  qrcodeEl.innerHTML = '';
-  qrcode = new window.QRCode(qrcodeEl, {
-    width: 160, height: 160,
-    colorDark: '#000000', colorLight: '#ffffff',
-    correctLevel: window.QRCode.CorrectLevel.H
-  });
-  return true;
+function renderQRCode(url) {
+  try {
+    const { modules } = createQRCode(url, { errorCorrectionLevel: 'H' });
+    const extent = modules.size + 8;
+    let path = '';
+    for (let row = 0; row < modules.size; row++) {
+      for (let col = 0; col < modules.size; col++) {
+        if (modules.get(row, col)) path += `M${col + 4} ${row + 4}h1v1h-1Z`;
+      }
+    }
+    qrcodeEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 ${extent} ${extent}" role="img" aria-label="网页访问二维码" shape-rendering="crispEdges">`
+      + `<rect width="${extent}" height="${extent}" fill="#ffffff"/><path d="${path}" fill="#000000"/></svg>`;
+    return true;
+  } catch {
+    qrcodeEl.replaceChildren();
+    qrArea.hidden = true;
+    qrVisible = false;
+    showToast('二维码生成失败，请缩短网址后重试', { type: 'error' });
+    return false;
+  }
 }
 
 function toggleQRCode() {
   const url = normalizeUrl(urlInput.value);
   if (!qrVisible) {
     if (!isValidUrl(url)) { showToast('请输入有效网址（含 http/https）', { type: 'warn' }); return; }
-    if (!qrcode && !initQRCode()) { showToast('二维码组件尚未加载，请稍候', { type: 'error' }); return; }
-    qrcode.clear(); qrcode.makeCode(url);
+    if (!renderQRCode(url)) return;
     qrArea.hidden = false;
     qrVisible = true;
   } else {
@@ -61,31 +72,16 @@ function showPreview() {
   urlInput.value = url;
   frame.src = url;
   stage.classList.add('has-url');
-  if (qrVisible && qrcode) { qrcode.clear(); qrcode.makeCode(url); }
+  if (qrVisible) renderQRCode(url);
 }
 
-function switchDevice(device) {
-  stage.dataset.device = device;
-  deviceBtns.forEach(b => b.classList.toggle('is-active', b.dataset.device === device));
-  const sizes = { laptop: [1440, 900], tablet: [834, 1194], mobile: [390, 844] };
-  if (device === 'desktop' || !sizes[device]) {
-    frame.style.transform = '';
-    return;
-  }
-  const [w, h] = sizes[device];
-  const cw = stage.clientWidth;
-  const ch = stage.clientHeight;
-  const scale = Math.min(cw / w, ch / h, 0.9);
-  frame.style.transform = `scale(${scale})`;
-}
+const switchDevice = bindPreviewDevices(stage, frame, deviceBtns);
 
 on(previewBtn, 'click', showPreview);
 on(qrcodeBtn, 'click', toggleQRCode);
 on(urlInput, 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); showPreview(); } });
-deviceBtns.forEach(b => on(b, 'click', () => switchDevice(b.dataset.device)));
 on(window, 'resize', () => {
-  const current = deviceBtns.find(b => b.classList.contains('is-active'))?.dataset.device || 'desktop';
-  switchDevice(current);
+  switchDevice(stage.dataset.device);
 });
 
 on(document, 'click', (e) => {
@@ -93,7 +89,3 @@ on(document, 'click', (e) => {
   if (qrArea.contains(e.target) || qrcodeBtn.contains(e.target)) return;
   toggleQRCode();
 });
-
-switchDevice('desktop');
-// 初始化时把舞台设成 desktop
-stage.dataset.device = 'desktop';

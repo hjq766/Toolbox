@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>EXIF 信息查看 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="读取 JPEG/HEIC/TIFF 等图片 EXIF 元数据，支持 GPS 坐标与 JSON 导出">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/images_exif/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="EXIF 信息查看 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="读取 JPEG/HEIC/TIFF 等图片 EXIF 元数据，支持 GPS 坐标与 JSON 导出">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/images_exif/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"EXIF 信息查看","url":"https://tools.jqnest.top/tools/images_exif/","description":"读取 JPEG/HEIC/TIFF 等图片 EXIF 元数据，支持 GPS 坐标与 JSON 导出","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="../_shared/image-preview.css?v=20261201-preview-unified">
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="images_exif">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+
+        <label class="panel u-col u-gap-2 upload-panel" data-drop>
+          <i data-lucide="upload"></i>
+          <div class="u-strong">点击或拖拽图片到此处</div>
+          <div class="u-muted u-text-xs">支持 JPEG / HEIC / TIFF / AVIF / PNG 等格式</div>
+          <input type="file" accept="image/*,.heic,.heif,.tiff,.tif,.avif" hidden data-file>
+        </label>
+
+        <div class="grid grid-sidebar-r" style="--sidebar-w:280px" data-result hidden>
+
+          <div class="u-col u-gap-4">
+            <div class="panel empty-panel" data-empty-panel hidden>
+              <h3 data-empty-title>未找到 EXIF 信息</h3>
+              <p data-empty-desc>这张图片可能已经被压缩、截图或平台处理过，元数据已被移除。</p>
+                <button class="btn is-sm" type="button" data-exif-retry hidden>重试读取</button>
+            </div>
+
+            <div class="panel" data-camera-panel hidden>
+              <h3 class="panel-title">拍摄参数</h3>
+              <div class="grid grid-4 u-gap-2" data-camera-stats></div>
+              <div class="u-mt-3" data-camera-detail></div>
+            </div>
+
+            <div class="panel" data-basic-panel hidden>
+              <h3 class="panel-title">基本信息</h3>
+              <div data-basic></div>
+            </div>
+
+            <div class="panel" data-gps-panel hidden>
+              <h3 class="panel-title">GPS 位置</h3>
+              <div data-gps></div>
+            </div>
+
+            <div class="panel" data-all-panel hidden>
+              <div class="u-row u-between u-mb-2">
+                <h3 class="panel-title u-mb-0">全部 EXIF 标签</h3>
+                <span class="badge" data-tag-count></span>
+              </div>
+              <div data-all></div>
+            </div>
+          </div>
+
+          <aside>
+            <div class="panel" data-img-panel>
+              <div data-image-preview-header></div>
+              <div class="image-preview-stage is-compact"><div class="image-preview-content"><img data-img-preview alt=""></div>
+              </div>
+            </div>
+
+            <div class="panel" data-summary-panel hidden>
+              <h3 class="panel-title">元数据概览</h3>
+              <div class="output-grid" data-summary></div>
+            </div>
+
+            <section class="panel u-col u-gap-4">
+              <h3 class="panel-title u-mb-0">导出与继续处理</h3>
+              <div class="grid grid-2 u-gap-2">
+                <button class="btn is-primary" type="button" data-action="export-json">下载 JSON</button>
+                <button class="btn" type="button" data-action="copy">复制文本</button>
+              </div>
+              <div class="u-col u-gap-2">
+                <button class="btn is-block" type="button" data-send-json hidden>在 JSON 格式化中处理</button>
+                <button class="btn is-block" type="button" data-send-text hidden>在 Markdown 编辑器中处理</button>
+              </div>
+              <div class="grid grid-2 u-gap-2">
+                <button class="btn" type="button" data-action="copy-gps" hidden>复制坐标</button>
+                <a class="btn" data-action="open-map" target="_blank" rel="noopener" hidden><i data-lucide="map"></i>打开地图</a>
+              </div>
+            </section>
+
+            <div class="panel">
+              <h3 class="panel-title">隐私提示</h3>
+              <p class="hint" data-privacy-hint>支持 JPEG / HEIC / TIFF / AVIF / PNG。若图片包含 GPS，分享前建议重新导出一份去除位置信息的副本。</p>
+            </div>
+          </aside>
+
+        </div>
+
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261212-preview-filenames"></script>
+</body>
+</html>

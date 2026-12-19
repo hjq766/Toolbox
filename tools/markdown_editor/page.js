@@ -1,9 +1,12 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
+import { mountModal, confirmModal } from '../../public/scripts/components/modal.js?v=20261205-modal-unified';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
 import { $, $$, on, debounce } from '../../public/scripts/utils/dom.js';
 import { showToast } from '../../public/scripts/components/toast.js';
 import { copyText } from '../../public/scripts/utils/clipboard.js';
 import { downloadText } from '../../public/scripts/utils/download.js';
-import { createEditor } from '../_shared/code-editor.js';
+import { createEditor, getEditor, setEditorValue, CM } from '../_shared/code-editor.js?v=20261218-find-popover';
+import { initUploadZone } from '../_shared/upload-zone.js?v=20261205-editor-fit-drop';
+import { receiveText } from '../_shared/text-handoff.js?v=20261205-table-model';
 
 mountToolHeader();
 
@@ -75,28 +78,45 @@ th,td{border:1px solid #ddd;padding:8px 12px}
 th{background:#f9f9fb}
 img{max-width:100%}`;
 
-/* ============ 2. 状态 ============ */
+const OUTPUTS = {
+  md: { label: 'Markdown', hint: '保留 Markdown 语法，便于继续编辑。', filename: 'document.md', mime: 'text/markdown', text: () => getContent() },
+  fragment: { label: 'HTML 片段', hint: '用于嵌入已有页面，不包含网页结构和排版样式。', filename: 'converted.html', mime: 'text/html', text: () => currentHTML },
+  html: { label: '网页', copyLabel: '复制网页源码', hint: '自带排版样式，下载后可用浏览器直接打开。', filename: 'document.html', mime: 'text/html', text: () => buildHTMLDoc() },
+  pdf: { label: 'PDF', hint: '保留文档排版，适合打印或分享。' },
+};
+
 
 let currentHTML = '';
+let safeHTML = '';
 let lastContent = '';
+let exportingPDF = false;
+let outputType = 'md';
 const tableAlign = { v: 'left' };
 
-/* ============ 3. DOM 引用 ============ */
 
 const sourceEl = $('[data-source]');
 const previewEl = $('[data-preview]');
+const htmlSource = $('[data-html-source]');
 const fileEl = $('[data-file]');
+const dropEl = $('[data-drop]');
 const splitEl = $('[data-split]');
 const statWords = $('[data-stat-words]');
 const statCursor = $('[data-stat-cursor]');
+const draftEl = $('[data-draft]');
+const draftMetaEl = $('[data-draft-meta]');
+const downloadBtn = $('[data-action="download"]');
+const copyBtn = $('[data-action="copy"]');
 
-/* ============ 4. 工具函数 ============ */
 
 /* globals marked, DOMPurify */
 marked.setOptions({ breaks: true, gfm: true });
 
+function getContent() {
+  return sourceEl.value;
+}
+
 function renderPreview() {
-  const content = sourceEl.value;
+  const content = getContent();
   if (content === lastContent) return;
   lastContent = content;
   try {
@@ -104,8 +124,27 @@ function renderPreview() {
   } catch (e) {
     currentHTML = `<p style="color:var(--color-danger)">${e.message}</p>`;
   }
-  previewEl.innerHTML = typeof DOMPurify !== 'undefined' ? DOMPurify.sanitize(currentHTML) : currentHTML;
+  safeHTML = typeof DOMPurify !== 'undefined' ? DOMPurify.sanitize(currentHTML) : '';
+  setEditorValue(htmlSource, currentHTML);
+  previewEl.innerHTML = safeHTML;
   updateWordCount(content);
+  updateOutputControls();
+}
+
+function updateOutputControls() {
+  const output = OUTPUTS[outputType];
+  const hasContent = ['html', 'pdf'].includes(outputType) ? Boolean(safeHTML) : Boolean(getContent().trim());
+  $('[data-output-hint]').textContent = output.hint;
+  $('[data-download-label]').textContent = exportingPDF ? '正在生成 PDF…' : `下载 ${output.label}`;
+  $('[data-copy-label]').textContent = output.copyLabel || `复制 ${output.label}`;
+  copyBtn.hidden = !output.text;
+  downloadBtn.disabled = copyBtn.disabled = !hasContent || exportingPDF;
+  $$('[data-output-format]').forEach(button => {
+    const active = button.dataset.outputFormat === outputType;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+    button.disabled = exportingPDF;
+  });
 }
 
 function updateWordCount(content) {
@@ -114,18 +153,26 @@ function updateWordCount(content) {
 }
 
 function updateCursor() {
-  const cm = sourceEl._cm;
+  const cm = getEditor(sourceEl);
   if (!cm) return;
-  const pos = cm.getCursor();
-  statCursor.textContent = `行：${pos.line + 1}，列：${pos.ch + 1}`;
+  const pos = cm.view.state.selection.main.head;
+  const line = cm.view.state.doc.lineAt(pos);
+  statCursor.textContent = `行：${line.number}，列：${pos - line.from + 1}`;
 }
 
 function saveLocal() {
-  try { localStorage.setItem(LS_KEY, sourceEl.value); } catch {}
+  try {
+    const content = getContent();
+    if (content.trim()) localStorage.setItem(LS_KEY, content);
+    else {
+      localStorage.removeItem(LS_KEY);
+      updateDraftNotice();
+    }
+  } catch {}
 }
 const scheduleSave = debounce(saveLocal, 800);
 
-function loadLocal() {
+function getSavedDraft() {
   try {
     const saved = localStorage.getItem(LS_KEY);
     if (saved) return saved;
@@ -133,76 +180,82 @@ function loadLocal() {
   return null;
 }
 
+function clearSavedDraft() {
+  try { localStorage.removeItem(LS_KEY); } catch {}
+}
+
+function updateDraftNotice() {
+  if (!draftEl) return;
+  const saved = getSavedDraft();
+  draftEl.hidden = !saved;
+  if (saved && draftMetaEl) {
+    draftMetaEl.textContent = `${saved.length} 字符`;
+  }
+}
+
+function hideDraftNotice() {
+  if (draftEl) draftEl.hidden = true;
+}
+
+function setContent(content) {
+  setEditorValue(sourceEl, content, {resetHistory:true});
+  lastContent = null; // 强制下次 renderPreview 重新渲染
+}
+
 function readFile(file) {
   if (!file) return;
+  if (!isMarkdownFile(file)) {
+    showToast('请导入 .md / .markdown / .txt 文档', { type: 'warn' });
+    return;
+  }
   const r = new FileReader();
   r.onload = e => {
-    sourceEl.value = e.target.result;
+    setContent(e.target.result);
+    hideDraftNotice();
     renderPreview();
-    scheduleSave();
+    saveLocal();
     showToast('文件已加载');
   };
   r.readAsText(file);
 }
 
+function isMarkdownFile(file) {
+  return /\.(md|markdown|txt)$/i.test(file.name)
+    || ['text/markdown', 'text/plain'].includes(file.type);
+}
+
 /* --- 编辑器插入 --- */
 
 function insertAround(before, after = before) {
-  const cm = sourceEl._cm;
-  if (!cm) return;
-  const sel = cm.getSelection();
-  if (sel) {
-    cm.replaceSelection(before + sel + after);
-  } else {
-    const c = cm.getCursor();
-    cm.replaceRange(before + after, c);
-    cm.setCursor({ line: c.line, ch: c.ch + before.length });
-  }
-  cm.focus();
+  const editor = getEditor(sourceEl); if (!editor) return;
+  const view = editor.view, range = view.state.selection.main;
+  const selected = view.state.sliceDoc(range.from, range.to);
+  view.dispatch({changes:{from:range.from,to:range.to,insert:before+selected+after},
+    selection:{anchor:range.from+before.length,head:range.from+before.length+selected.length},
+    annotations:CM.Transaction.userEvent.of('input.markdown')});
+  view.focus();
 }
-
 function insertLinePrefix(prefix) {
-  const cm = sourceEl._cm;
-  if (!cm) return;
-  const c = cm.getCursor();
-  const line = cm.getLine(c.line);
-  if (line.trim()) {
-    cm.replaceRange(prefix + line, { line: c.line, ch: 0 }, { line: c.line, ch: line.length });
-  } else {
-    cm.replaceRange(prefix, c);
-  }
-  cm.focus();
+  const editor = getEditor(sourceEl); if (!editor) return;
+  const view = editor.view, pos=view.state.selection.main.head, line=view.state.doc.lineAt(pos);
+  view.dispatch({changes:{from:line.from,to:line.from,insert:prefix},annotations:CM.Transaction.userEvent.of('input.markdown')});view.focus();
 }
-
 function insertBlock(text) {
-  const cm = sourceEl._cm;
-  if (!cm) return;
-  const c = cm.getCursor();
-  const line = cm.getLine(c.line);
-  const prefix = line.trim() ? '\n\n' : (c.ch > 0 ? '\n' : '');
-  cm.replaceRange(prefix + text + '\n', { line: c.line, ch: line.length });
-  cm.focus();
+  const editor = getEditor(sourceEl); if (!editor) return;
+  const view=editor.view,pos=view.state.selection.main.head,line=view.state.doc.lineAt(pos);
+  const prefix=line.text.trim()?'\n\n':pos>line.from?'\n':'';
+  view.dispatch({changes:{from:line.to,insert:prefix+text+'\n'},annotations:CM.Transaction.userEvent.of('input.markdown')});view.focus();
 }
-
 function insertText(text) {
-  const cm = sourceEl._cm;
-  if (!cm) return;
-  cm.replaceSelection(text);
-  cm.focus();
+  const editor=getEditor(sourceEl);if(!editor)return;
+  editor.view.dispatch({...editor.view.state.replaceSelection(text),annotations:CM.Transaction.userEvent.of('input.markdown')});editor.focus();
 }
-
 function cycleHeading() {
-  const cm = sourceEl._cm;
-  if (!cm) return;
-  const c = cm.getCursor();
-  const line = cm.getLine(c.line);
-  const m = line.match(/^(#{1,6})\s/);
-  let lv = m ? m[1].length : 0;
-  lv = lv >= 6 ? 0 : lv + 1;
-  const stripped = line.replace(/^#+\s*/, '');
-  const newLine = lv === 0 ? stripped : '#'.repeat(lv) + ' ' + stripped;
-  cm.replaceRange(newLine, { line: c.line, ch: 0 }, { line: c.line, ch: line.length });
-  cm.focus();
+  const editor=getEditor(sourceEl);if(!editor)return;
+  const view=editor.view,line=view.state.doc.lineAt(view.state.selection.main.head);
+  const level=(line.text.match(/^(#{1,6})\s/)?.[1].length||0)%6+1;
+  const text=(level===1&&/^######\s/.test(line.text)?'':'#'.repeat(level)+' ')+line.text.replace(/^#+\s*/,'');
+  view.dispatch({changes:{from:line.from,to:line.to,insert:text},annotations:CM.Transaction.userEvent.of('input.markdown')});view.focus();
 }
 
 function buildTable(rows, cols, align) {
@@ -217,17 +270,39 @@ function buildHTMLDoc() {
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head><meta charset="UTF-8"><title>Markdown Export</title><style>${EXPORT_CSS}</style></head>
-<body>${currentHTML}</body>
+  <body>${safeHTML}</body>
 </html>`;
 }
 
 /* globals html2pdf */
+async function loadHtml2pdf() {
+  if (typeof html2pdf !== 'undefined') return;
+  await new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
 async function exportPDF() {
-  if (!currentHTML) return showToast('内容为空', { type: 'warn' });
-  if (typeof html2pdf === 'undefined') return showToast('PDF 库加载中，请稍后', { type: 'warn' });
+  if (!safeHTML) return showToast('内容为空', { type: 'warn' });
+  const html = safeHTML;
+  try {
+    showToast('正在生成 PDF…');
+    await loadHtml2pdf();
+  } catch {
+    return showToast('PDF 库加载失败，请检查网络', { type: 'error' });
+  }
   const el = document.createElement('div');
-  el.style.cssText = 'max-width:760px;margin:0 auto;padding:20px;font-family:sans-serif;line-height:1.7;font-size:14px';
-  el.innerHTML = DOMPurify.sanitize(currentHTML);
+  const style = document.createElement('style');
+  style.textContent = EXPORT_CSS;
+  el.appendChild(style);
+  const body = document.createElement('div');
+  body.style.cssText = 'max-width:760px;margin:0 auto;padding:var(--space-5);font-family:sans-serif;line-height:1.7;font-size:var(--text-md)';
+  body.innerHTML = html;
+  el.appendChild(body);
   document.body.appendChild(el);
   try {
     await html2pdf().from(el).save('document.pdf');
@@ -241,34 +316,39 @@ async function exportPDF() {
 
 /* --- 弹窗 --- */
 
-function openModal(id) {
-  const el = $(`[data-modal-id="${id}"]`);
-  if (!el) return;
-  el.hidden = false;
-  requestAnimationFrame(() => el.classList.add('is-open'));
-  const firstInput = el.querySelector('input, select, textarea');
-  if (firstInput) firstInput.focus();
+const modals = new Map($$('[data-modal-id]').map(element => [element, mountModal(element)]));
+function openModal(id, trigger) {
+  const element = $(`[data-modal-id="${id}"]`);
+  if (!element) return;
+  for (const error of element.querySelectorAll('.field-error')) error.hidden = true;
+  for (const input of element.querySelectorAll('[aria-invalid]')) input.removeAttribute('aria-invalid');
+  modals.get(element)?.open(trigger);
 }
-
-function closeModal(el) {
-  el.classList.remove('is-open');
-  setTimeout(() => { el.hidden = true; }, 200);
-}
-
-/* ============ 5. 事件绑定 ============ */
 
 /* --- 实时预览 + 自动保存 --- */
-on(sourceEl, 'input', debounce(() => { renderPreview(); scheduleSave(); }, 200));
+on(sourceEl, 'input', debounce(() => {
+  if (getContent().trim()) hideDraftNotice();
+  renderPreview();
+  scheduleSave();
+}, 200));
 
-/* --- 文件上传 --- */
-on(fileEl, 'change', e => { readFile(e.target.files[0]); fileEl.value = ''; });
+/* --- 文件上传 / 全局拖拽 --- */
+initUploadZone({
+  dropEl,
+  fileEl,
+  accept: '*',
+  onFiles(files) {
+    readFile(files[0]);
+  },
+});
 
-/* --- 拖拽文件 --- */
+/* --- 编辑区拖入图片保留插入能力；文档拖入则替换全文 --- */
 on(sourceEl, 'dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
 on(sourceEl, 'drop', e => {
   const f = e.dataTransfer.files[0];
   if (!f) return;
   e.preventDefault();
+  e.stopPropagation();
   if (f.type.startsWith('image/')) {
     const r = new FileReader();
     r.onload = ev => { insertText(`![${f.name}](${ev.target.result})`); renderPreview(); };
@@ -301,14 +381,7 @@ on(document, 'click', e => {
 /* --- 弹窗打开 --- */
 on(document, 'click', e => {
   const btn = e.target.closest('[data-modal]');
-  if (btn) openModal(btn.dataset.modal);
-});
-
-/* --- 弹窗关闭 --- */
-on(document, 'click', e => {
-  const closeBtn = e.target.closest('[data-modal-close]');
-  if (closeBtn) return closeModal(closeBtn.closest('.modal-backdrop'));
-  if (e.target.classList.contains('modal-backdrop')) closeModal(e.target);
+  if (btn) openModal(btn.dataset.modal, btn);
 });
 
 /* --- 表格对齐切换 --- */
@@ -316,29 +389,30 @@ on($('[data-tbl-align]'), 'click', e => {
   const b = e.target.closest('[data-val]');
   if (!b) return;
   tableAlign.v = b.dataset.val;
-  $$('[data-tbl-align] [data-val]').forEach(x => x.classList.toggle('active', x === b));
+  $$('[data-tbl-align] [data-val]').forEach(x => x.classList.toggle('is-active', x === b));
 });
 
 /* --- 弹窗确认 --- */
 on(document, 'click', e => {
   const ok = e.target.closest('[data-modal-ok]');
   if (!ok) return;
-  const modal = ok.closest('.modal-backdrop');
+  const modal = ok.closest('dialog');
+  let apply;
 
   switch (ok.dataset.modalOk) {
     case 'link': {
       const text = $('[data-link-text]').value.trim();
       const url = $('[data-link-url]').value.trim();
-      if (!url) return showToast('请填写链接地址', { type: 'warn' });
-      insertText(`[${text || url}](${url})`);
+      if (!url) { $('#md-link-error').textContent = '请填写链接地址'; $('#md-link-error').hidden = false; $('[data-link-url]').setAttribute('aria-invalid', 'true'); $('[data-link-url]').focus(); return; }
+      apply = () => insertText(`[${text || url}](${url})`);
       $('[data-link-text]').value = ''; $('[data-link-url]').value = '';
       break;
     }
     case 'image': {
       const alt = $('[data-img-alt]').value.trim() || '图片';
       const url = $('[data-img-url]').value.trim();
-      if (!url) return showToast('请填写图片地址', { type: 'warn' });
-      insertText(`![${alt}](${url})`);
+      if (!url) { $('#md-image-error').textContent = '请填写图片地址'; $('#md-image-error').hidden = false; $('[data-img-url]').setAttribute('aria-invalid', 'true'); $('[data-img-url]').focus(); return; }
+      apply = () => insertText(`![${alt}](${url})`);
       $('[data-img-alt]').value = ''; $('[data-img-url]').value = '';
       break;
     }
@@ -347,102 +421,134 @@ on(document, 'click', e => {
       const cols = Math.max(1, Math.min(20, parseInt($('[data-tbl-cols]').value) || 3));
       const hasHeader = $('[data-tbl-header]').checked;
       if (hasHeader) rows = Math.max(0, rows - 1);
-      insertBlock(buildTable(rows, cols, tableAlign.v));
+      apply = () => insertBlock(buildTable(rows, cols, tableAlign.v));
       break;
     }
     case 'codeblock': {
       const lang = $('[data-cb-lang]').value;
       const code = $('[data-cb-code]').value;
-      insertBlock('```' + lang + '\n' + code + '\n```');
+      apply = () => insertBlock('```' + lang + '\n' + code + '\n```');
       $('[data-cb-code]').value = '';
       break;
     }
   }
-  closeModal(modal);
+  modals.get(modal).close('submit', { restore:false });
+  apply();
   lastContent = '';
   renderPreview();
   scheduleSave();
 });
 
 /* --- 视图切换 --- */
+const narrowEditor = matchMedia('(max-width: 640px)');
+
+function setEditorView(view) {
+  $$('[data-view]').forEach(button => {
+    const active = button.dataset.view === view;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  const [editorPane, previewPane] = splitEl.children;
+  editorPane.hidden = view === 'preview' || (view === 'html' && narrowEditor.matches);
+  previewPane.hidden = view === 'edit';
+  previewEl.hidden = view === 'html';
+  $('[data-html-pane]').hidden = view !== 'html';
+  $('[data-result-label]').textContent = view === 'html' ? 'HTML 片段' : '预览区';
+  requestAnimationFrame(() => [sourceEl, htmlSource].forEach(input => getEditor(input)?.measure()));
+}
+
 on(document, 'click', e => {
-  const b = e.target.closest('[data-view]');
-  if (!b) return;
-  const v = b.dataset.view;
-  $$('[data-view]').forEach(x => x.classList.toggle('is-active', x === b));
-  const editorPane = splitEl.children[0];
-  const previewPane = splitEl.children[1];
-  editorPane.style.display = v === 'preview' ? 'none' : 'flex';
-  previewPane.style.display = v === 'edit' ? 'none' : 'flex';
-  const cm = sourceEl._cm;
-  if (cm && v !== 'preview') setTimeout(() => cm.refresh(), 50);
+  const button = e.target.closest('[data-view]');
+  if (button) setEditorView(button.dataset.view);
+});
+on(narrowEditor, 'change', e => setEditorView(e.matches ? 'edit' : 'split'));
+const startWithHTML = new URLSearchParams(location.search).get('view') === 'html';
+setEditorView(startWithHTML ? 'html' : narrowEditor.matches ? 'edit' : 'split');
+if (startWithHTML) outputType = 'fragment';
+on($('[data-output-formats]'), 'click', e => {
+  const button = e.target.closest('[data-output-format]');
+  if (!button || exportingPDF) return;
+  outputType = button.dataset.outputFormat;
+  updateOutputControls();
 });
 
 /* --- 动作按钮 --- */
-on(document, 'click', e => {
+on(document, 'click', async e => {
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
-  const cm = sourceEl._cm;
+  const cm = getEditor(sourceEl);
+  if (['copy', 'download'].includes(btn.dataset.action)) renderPreview();
 
   switch (btn.dataset.action) {
-    case 'undo': cm && cm.undo(); break;
-    case 'redo': cm && cm.redo(); break;
-    case 'copy-md': {
-      if (!sourceEl.value.trim()) return showToast('内容为空', { type: 'warn' });
-      copyText(sourceEl.value).then(ok => showToast(ok ? '已复制 Markdown' : '复制失败', { type: ok ? 'success' : 'error' }));
+    case 'undo': cm && CM.undo(cm.view); break;
+    case 'redo': cm && CM.redo(cm.view); break;
+    case 'copy': {
+      const output = OUTPUTS[outputType];
+      if (!output.text || !getContent().trim()) return;
+      const ok = await copyText(output.text());
+      showToast(ok ? `已${output.copyLabel || `复制 ${output.label}`}` : '复制失败', { type: ok ? 'success' : 'error' });
       break;
     }
-    case 'copy-html': {
-      if (!currentHTML) return showToast('内容为空', { type: 'warn' });
-      copyText(currentHTML).then(ok => showToast(ok ? '已复制 HTML' : '复制失败', { type: ok ? 'success' : 'error' }));
-      break;
-    }
-    case 'dl-md': {
-      if (!sourceEl.value.trim()) return showToast('内容为空', { type: 'warn' });
-      downloadText(sourceEl.value, 'document.md', 'text/markdown;charset=utf-8');
-      showToast('已下载 .md');
-      break;
-    }
-    case 'dl-html': {
-      if (!currentHTML) return showToast('内容为空', { type: 'warn' });
-      downloadText(buildHTMLDoc(), 'document.html', 'text/html;charset=utf-8');
-      showToast('已下载 .html');
-      break;
-    }
-    case 'dl-pdf': {
-      exportPDF();
+    case 'download': {
+      if (exportingPDF || !getContent().trim()) return;
+      const output = OUTPUTS[outputType];
+      if (output.text) {
+        downloadText(output.text(), output.filename, `${output.mime};charset=utf-8`);
+        showToast(`已下载 ${output.label}`);
+      } else {
+        exportingPDF = true;
+        updateOutputControls();
+        try { await exportPDF(); }
+        finally { exportingPDF = false; updateOutputControls(); }
+      }
       break;
     }
     case 'fullscreen': {
       const wrap = splitEl.closest('.panel');
-      const isFs = wrap.style.position === 'fixed';
-      if (isFs) {
-        wrap.style.cssText = 'padding:0;display:flex;flex-direction:column;min-height:600px';
-      } else {
-        wrap.style.cssText = 'padding:0;display:flex;flex-direction:column;position:fixed;inset:0;z-index:9999;height:100vh;border-radius:0;border:none';
-      }
+      const isFs = wrap.classList.toggle('is-fullscreen');
+      btn.title = isFs ? '退出全屏' : '全屏';
+      btn.setAttribute('aria-label', btn.title);
+      btn.setAttribute('aria-pressed', String(isFs));
       const ico = btn.querySelector('i, svg');
-      if (ico) { const ni = document.createElement('i'); ni.dataset.lucide = isFs ? 'maximize' : 'minimize'; ico.replaceWith(ni); if (window.refreshIcons) window.refreshIcons(btn); }
-      const cm = sourceEl._cm;
-      if (cm) setTimeout(() => cm.refresh(), 50);
+      if (ico) { const ni = document.createElement('i'); ni.dataset.lucide = isFs ? 'minimize' : 'maximize'; ico.replaceWith(ni); if (window.refreshIcons) window.refreshIcons(btn); }
+      const cm = getEditor(sourceEl);
+      if (cm) setTimeout(() => cm.measure(), 50);
       break;
     }
     case 'load-example': {
-      sourceEl.value = EXAMPLE;
-      lastContent = '';
+      setContent(EXAMPLE);
       renderPreview();
       saveLocal();
+      hideDraftNotice();
       showToast('示例已加载');
       break;
     }
     case 'clear': {
-      if (!confirm('确定清空编辑器内容吗？此操作不可撤销。')) return;
-      sourceEl.value = '';
+      const before = getContent();
+      if (!await confirmModal({ title:'清空编辑器', message:'确定清空编辑器内容吗？此操作不可撤销。', confirmText:'清空', trigger:btn })) return;
+      if (getContent() !== before) return showToast('内容已变化，请重新确认清空', { type:'warn' });
+      setContent('');
       currentHTML = '';
-      lastContent = '';
+      safeHTML = '';
       renderPreview();
-      saveLocal();
+      clearSavedDraft();
+      updateDraftNotice();
       showToast('已清空');
+      break;
+    }
+    case 'restore-draft': {
+      const saved = getSavedDraft();
+      if (!saved) return showToast('暂无草稿', { type: 'warn' });
+      setContent(saved);
+      renderPreview();
+      hideDraftNotice();
+      showToast('草稿已恢复');
+      break;
+    }
+    case 'delete-draft': {
+      clearSavedDraft();
+      updateDraftNotice();
+      showToast('草稿已删除');
       break;
     }
   }
@@ -451,8 +557,8 @@ on(document, 'click', e => {
 /* --- 键盘快捷键 --- */
 on(document, 'keydown', e => {
   if (!(e.ctrlKey || e.metaKey)) return;
-  const cm = sourceEl._cm;
-  const focused = cm ? cm.hasFocus() : document.activeElement === sourceEl;
+  const cm = getEditor(sourceEl);
+  const focused = cm ? cm.view.hasFocus : document.activeElement === sourceEl;
   if (!focused) return;
   const k = e.key.toLowerCase();
   if (k === 'b')      { e.preventDefault(); insertAround('**'); renderPreview(); }
@@ -460,17 +566,21 @@ on(document, 'keydown', e => {
   else if (k === 'd') { e.preventDefault(); insertAround('~~'); renderPreview(); }
   else if (k === 'k') { e.preventDefault(); insertAround('`'); renderPreview(); }
   else if (k === 'l') { e.preventDefault(); openModal('link'); }
-  else if (k === 'h') { e.preventDefault(); cycleHeading(); renderPreview(); }
+  else if (k === 'h' && e.altKey) { e.preventDefault(); cycleHeading(); renderPreview(); }
   else if (k === 'q') { e.preventDefault(); insertLinePrefix('> '); renderPreview(); }
 });
 
-/* ============ 初始化 ============ */
 
-sourceEl.value = loadLocal() || EXAMPLE;
-lastContent = '';
+/* 初始内容保持空白；本地草稿只显示恢复入口，不主动灌入编辑器 */
+updateOutputControls();
 renderPreview();
+updateDraftNotice();
 
-createEditor(sourceEl, { mode: 'markdown' }).then(cm => {
-  cm.on('cursorActivity', updateCursor);
+createEditor(sourceEl, { language: 'markdown' }).then(cm => {
+  lastContent = '';
+  renderPreview();
+  sourceEl.addEventListener('editor:selection-change', updateCursor);
   updateCursor();
-});
+}).catch(()=>{});
+createEditor(htmlSource, { language: 'htmlmixed', readOnly: true }).catch(()=>{});
+receiveText(([file]) => readFile(file));

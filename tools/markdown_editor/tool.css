@@ -1,0 +1,116 @@
+/* Markdown 使用文档型平面工具栏；控件与图标提示沿公共实现。 */
+.md-editor-panel {
+  --md-editor-height: calc(5 * var(--space-20) + var(--space-5));
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.md-editor-panel.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  height: 100vh;
+  border: 0;
+  border-radius: 0;
+}
+
+.md-toolbar {
+  display: flex;
+  align-items: flex-start;
+  padding: var(--space-2) var(--space-2-5);
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.md-format-tools {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-1);
+  padding-block: calc(var(--space-0-5) + 1px);
+}
+.md-view-tools {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--space-2);
+}
+.md-view-switch .tab-btn { justify-content: center; }
+.md-view-switch {
+  padding: var(--space-0-5);
+  gap: var(--space-0-5);
+  border-radius: var(--radius-md);
+}
+.md-toolbar .tg { display: inline-flex; align-items: center; gap: var(--space-0-5); }
+
+.md-split {
+  display: flex;
+  gap: 0;
+}
+.md-pane {
+  flex: 1;
+  min-width: 0;
+}
+.md-pane.is-editor { border-right: 1px solid var(--border-subtle); }
+.md-pane-label {
+  padding: var(--space-1-5) var(--space-3-5);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+}
+.md-source {
+  resize: none;
+  font-size: var(--text-sm);
+  tab-size: 2;
+  line-height: var(--leading-content);
+  padding: var(--space-2-5) var(--space-3-5);
+}
+.md-status {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px var(--space-3-5);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+}
+.md-preview {
+  overflow: auto;
+  padding: var(--space-5);
+}
+
+.md-draft {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-2);
+}
+.md-draft[hidden] { display: none; }
+.md-draft-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--fg-base);
+}
+.md-draft-meta {
+  margin-top: var(--space-0-5);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+
+@media (max-width: 640px) {
+  .md-editor-panel { --md-editor-height: min(calc(4 * var(--space-20)), 45vh); }
+  .md-toolbar { flex-wrap: wrap; gap: var(--space-2); }
+  .md-format-tools { flex-basis: 100%; }
+  .md-view-tools { width: 100%; justify-content: space-between; }
+  .md-toolbar [data-view="split"] { display: none; }
+  .md-pane.is-editor { border-right: 0; }
+}

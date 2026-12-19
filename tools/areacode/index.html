@@ -3,14 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>行政区划 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>行政区划 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="按省市区查询地区、电话区号与邮编">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/areacode/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="行政区划 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="按省市区查询地区、电话区号与邮编">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/areacode/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"行政区划","url":"https://tools.jqnest.top/tools/areacode/","description":"按省市区查询地区、电话区号与邮编","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
-  <script src="../../public/vendor/areacode_data.js"></script>
+  <link rel="stylesheet" href="../../public/styles/browse.css">
+  <style>
+    .region-workspace .region-layout { --sidebar-w: max-content; }
+    .region-workspace [data-province-list] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: max-content; align-content: start; gap: var(--space-1); padding-inline-end: var(--space-4); border-inline-end: 1px solid var(--border-subtle); }
+    .region-workspace .list-item { width: 100%; white-space: nowrap; text-align: center; }
+    .region-workspace [data-region-context] { padding-block-end: var(--space-4); border-bottom: 1px solid var(--border-subtle); }
+    .region-workspace .region-card-fields { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: var(--space-2) var(--space-3); margin: auto 0 0; font-size: var(--text-sm); }
+    .region-workspace .region-card-fields dd { margin: 0; }
+    .region-workspace .data-table { white-space: nowrap; }
+    .region-workspace .data-table :is(th, td) { padding: var(--space-3) var(--space-4); vertical-align: top; }
+    .region-workspace :is(.data-table tr, .region-cards .card)[data-region-current] { background: var(--color-brand-soft); }
+    @media (max-width: 640px) {
+      .region-workspace [data-province-list] { width: 100%; padding-inline-end: 0; border-inline-end: 0; }
+    }
+  </style>
+  <script src="../../public/vendor/data/geo/cn-regions.js?v=20261121-geo2"></script>
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="areacode">
   <div class="page-shell"><main class="page-main"><div class="container">
@@ -18,29 +44,45 @@
       <header class="tool-header" data-tool-header></header>
       <div class="tool-body">
 
-        <!-- 搜索 -->
-        <div class="panel">
-          <div class="field" style="max-width:420px">
-            <div class="input-group">
-              <input class="input" type="text" data-search placeholder="搜索地区名称或邮编…">
-              <button class="btn is-primary" type="button" data-action="search">搜索</button>
-            </div>
+        <div class="panel region-workspace u-col u-gap-4">
+          <div class="browse-toolbar">
+            <label class="search-shell">
+              <i data-lucide="search" class="search-icon" aria-hidden="true"></i>
+              <input class="search-box" type="search" data-search placeholder="搜索地区、地区代码、电话区号或邮编…" autocomplete="off">
+            </label>
+          </div>
+          <div class="grid grid-sidebar region-layout">
+            <nav data-province-list aria-label="选择省份"></nav>
+            <section class="u-col u-gap-4" aria-label="地区信息">
+              <div class="u-col u-gap-3" tabindex="-1" data-region-context>
+                <div class="u-row u-between u-gap-4">
+                  <div class="u-row u-gap-2 u-text-sm" data-breadcrumb></div>
+                  <div class="u-row u-gap-4 u-text-sm" data-region-details></div>
+                  <button class="btn is-sm is-ghost" type="button" data-return-browse hidden>返回地区浏览</button>
+                </div>
+                <div class="opt-row" role="group" aria-label="选择市区" data-city-options hidden></div>
+              </div>
+              <div class="u-row u-between">
+                <div class="u-row u-gap-2">
+                  <h2 class="panel-title u-mb-0" data-result-title>下辖地区</h2>
+                  <span class="field-hint" role="status" data-status></span>
+                </div>
+                <div class="tabs" role="group" aria-label="显示方式" data-region-views>
+                  <button class="tab-btn is-active" type="button" data-region-view="cards" aria-pressed="true">卡片</button>
+                  <button class="tab-btn" type="button" data-region-view="list" aria-pressed="false">列表</button>
+                </div>
+              </div>
+              <div class="u-col u-gap-4" data-content></div>
+            </section>
           </div>
         </div>
 
-        <!-- 面包屑 + 内容 -->
-        <div class="panel">
-          <div class="u-row u-gap-2 u-mb-4" style="font-size:var(--text-sm)" data-breadcrumb></div>
-          <div class="grid grid-sidebar" style="min-height:400px">
-            <div class="grid-aside" data-province-list></div>
-            <div data-content></div>
-          </div>
-        </div>
+        <p class="field-hint u-muted" style="margin:0;text-align:center">大陆区划名称与代码来自<a href="https://dmfw.mca.gov.cn/XzqhVersionPublish.html" target="_blank" rel="noopener noreferrer">国家地名信息库</a>，邮编和电话区号来自本站整理的地区资料。</p>
 
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261205-table-model"></script>
 </body>
 </html>

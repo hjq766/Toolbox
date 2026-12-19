@@ -1,4 +1,4 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
 import { $, on } from '../../public/scripts/utils/dom.js';
 import { showToast } from '../../public/scripts/components/toast.js';
 
@@ -31,7 +31,7 @@ const qAgeEl     = $('[data-query-age]');
 
 /* ---------- wheel ---------- */
 wheelEl.innerHTML = NAMES.map((n, i) =>
-  `<div class="chip" data-zodiac="${n}" style="flex-direction:column;padding:8px 14px;gap:2px;text-align:center">
+  `<div class="chip" data-zodiac="${n}" style="flex-direction:column;padding:var(--space-2) var(--space-3-5);gap:var(--space-0-5);text-align:center">
     <span style="font-size:24px;line-height:1">${ICONS[i]}</span><span style="font-size:var(--text-xs)">${n}</span>
   </div>`
 ).join('');
@@ -95,7 +95,6 @@ on(ageEl, 'keydown', e => {
   if (e.key === 'Enter') $('[data-action="query-age"]').click();
 });
 
-/* ---------- init ---------- */
 const currentYear = new Date().getFullYear();
 yearEl.value = currentYear;
 doQuery(currentYear);

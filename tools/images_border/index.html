@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>图片圆角边框 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="添加圆角 + 边框 + 阴影 + 背景色/渐变底">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/images_border/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="图片圆角边框 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="添加圆角 + 边框 + 阴影 + 背景色/渐变底">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/images_border/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"图片圆角边框","url":"https://tools.jqnest.top/tools/images_border/","description":"添加圆角 + 边框 + 阴影 + 背景色/渐变底","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261220-color-picker">
+  <link rel="stylesheet" href="../_shared/image-preview.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="../_shared/image-handoff.css?v=20261205-handoff-repair">
+  <link rel="stylesheet" href="./tool.css?v=20261201-preview-unified">
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="images_border">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+
+        <div class="grid grid-rail-sidebar" style="--rail-w:220px;--sidebar-w:330px">
+          <aside class="panel ib-preset-rail">
+            <div class="u-row u-between u-mb-3">
+              <h3 class="u-strong u-text-sm u-mt-0 u-mb-0">预设样式</h3>
+              <span class="u-muted u-text-xs" data-preset-count>0 个</span>
+            </div>
+            <div class="preset-list" data-preset-opts></div>
+          </aside>
+
+          <section class="u-col u-gap-3">
+            <label class="panel u-col u-gap-2 upload-panel" data-drop>
+              <i data-lucide="upload"></i>
+              <div class="u-strong">点击或拖拽图片到此处</div>
+              <div class="u-muted u-text-xs">支持 JPG / PNG / WebP，也可直接粘贴图片</div>
+              <input type="file" accept="image/*" hidden data-file>
+            </label>
+
+            <div class="panel ib-preview-panel" data-preview hidden>
+              <div data-image-preview-header></div>
+              <div class="image-preview-stage">
+                <div class="image-preview-content" data-canvas-wrap>
+                  <div class="image-preview-empty" data-empty>
+                    <i data-lucide="image"></i>
+                    <span>上传图片后实时预览</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <aside>
+            <div class="panel">
+              <h3 class="panel-title">构图</h3>
+              <div class="u-col u-gap-3">
+                <div class="field">
+                  <span class="field-label">图片适配</span>
+                  <fieldset class="opt-row u-mt-0" data-fit aria-label="图片构图" data-choice>
+                    <label class="btn"><input type="radio" name="choice-images_border-fit" value="original" checked>原始尺寸</label>
+                    <label class="btn"><input type="radio" name="choice-images_border-fit" value="contain">完整放入</label>
+                    <label class="btn"><input type="radio" name="choice-images_border-fit" value="cover">填满裁切</label>
+                  </fieldset>
+                </div>
+                <div class="field">
+                  <span class="field-label">画布比例</span>
+                  <fieldset class="opt-row u-mt-0" data-ratio aria-label="画布比例" data-choice>
+                    <label class="btn"><input type="radio" name="choice-images_border-ratio" value="auto" checked>自适应</label>
+                    <label class="btn"><input type="radio" name="choice-images_border-ratio" value="1:1">1:1 方图</label>
+                    <label class="btn"><input type="radio" name="choice-images_border-ratio" value="4:3">4:3 横图</label>
+                    <label class="btn"><input type="radio" name="choice-images_border-ratio" value="16:9">16:9 横图</label>
+                    <label class="btn"><input type="radio" name="choice-images_border-ratio" value="3:4">3:4 竖图</label>
+                    <label class="btn"><input type="radio" name="choice-images_border-ratio" value="9:16">9:16 竖图</label>
+                  </fieldset>
+                </div>
+                <div class="opt-row" data-shape-opts>
+                  <button class="btn is-active" type="button" data-shape="rounded">圆角</button>
+                  <button class="btn" type="button" data-shape="circle">圆形</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3 class="panel-title">边框与空间</h3>
+              <div class="u-col u-gap-3">
+                <div class="range-row">
+                  <span class="field-label">圆角</span>
+                  <input type="range" min="0" max="240" value="16" data-radius>
+                  <span class="val" data-radius-val>16 px</span>
+                </div>
+                <div class="range-row">
+                  <span class="field-label">留白</span>
+                  <input type="range" min="0" max="160" value="24" data-padding>
+                  <span class="val" data-padding-val>24 px</span>
+                </div>
+                <div class="range-row">
+                  <span class="field-label">边框</span>
+                  <input type="range" min="0" max="48" value="0" data-border-w>
+                  <span class="val" data-border-w-val>0 px</span>
+                </div>
+                <div class="u-row u-gap-2" data-border-color-row>
+                  <span class="field-label">边框颜色</span>
+                  <input type="color" aria-label="边框颜色" data-border-color>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3 class="panel-title">阴影</h3>
+              <div class="u-col u-gap-3">
+                <div class="range-row">
+                  <span class="field-label">模糊</span>
+                  <input type="range" min="0" max="100" value="24" data-shadow-blur>
+                  <span class="val" data-shadow-blur-val>24 px</span>
+                </div>
+                <div class="range-row" data-shadow-x-row>
+                  <span class="field-label">X</span>
+                  <input type="range" min="-80" max="80" value="0" data-shadow-x>
+                  <span class="val" data-shadow-x-val>0 px</span>
+                </div>
+                <div class="range-row" data-shadow-y-row>
+                  <span class="field-label">Y</span>
+                  <input type="range" min="-80" max="80" value="18" data-shadow-y>
+                  <span class="val" data-shadow-y-val>18 px</span>
+                </div>
+                <div class="range-row">
+                  <span class="field-label">透明度</span>
+                  <input type="range" min="0" max="80" value="22" data-shadow-opacity>
+                  <span class="val" data-shadow-opacity-val>22%</span>
+                </div>
+                <div class="u-row u-gap-2" data-shadow-color-row>
+                  <span class="field-label">阴影颜色</span>
+                  <input type="color" aria-label="阴影颜色" data-shadow-color>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3 class="panel-title">背景</h3>
+              <div class="u-col u-gap-3">
+                <div class="opt-row" data-bg-mode-opts>
+                  <button class="btn is-active" type="button" data-bg-mode="solid">纯色</button>
+                  <button class="btn" type="button" data-bg-mode="gradient">渐变</button>
+                  <button class="btn" type="button" data-bg-mode="blur">模糊</button>
+                  <button class="btn" type="button" data-bg-mode="transparent">透明</button>
+                </div>
+                <div class="u-row u-gap-2" data-bg-color-row>
+                  <span class="field-label">背景</span>
+                  <input type="color" aria-label="背景颜色" data-bg-color>
+                </div>
+                <div class="u-row u-gap-2" data-gradient-row>
+                  <span class="field-label">渐变</span>
+                  <input type="color" aria-label="渐变起始色" data-gradient-from>
+                  <input type="color" aria-label="渐变结束色" data-gradient-to>
+                </div>
+                <div class="range-row" data-bg-blur-row>
+                  <span class="field-label">模糊强度</span>
+                  <input type="range" min="8" max="80" value="32" data-bg-blur>
+                  <span class="val" data-bg-blur-val>32 px</span>
+                </div>
+              </div>
+            </div>
+
+            <section class="panel u-col u-gap-4" data-image-export>
+              <h3 class="panel-title u-mb-0">导出</h3>
+              <div data-export-controls></div>
+              <div class="field"><span class="field-label">输出倍率</span><fieldset class="opt-row u-mt-0" data-scale aria-label="导出倍率" data-choice>
+                <label class="btn"><input type="radio" name="choice-images_border-scale" value="1" checked>1×</label>
+                <label class="btn"><input type="radio" name="choice-images_border-scale" value="2">2×</label>
+                <label class="btn"><input type="radio" name="choice-images_border-scale" value="3">3×</label>
+              </fieldset></div><div class="output-grid" data-output hidden></div>
+              <div class="u-col u-gap-2" data-output-actions>
+                <button class="btn is-primary is-block" type="button" data-action="download" disabled>下载图片</button>
+                <div class="grid grid-2 u-gap-2">
+                  <button class="btn is-block" type="button" data-action="copy" disabled>复制图片</button>
+                  <div data-image-actions hidden></div>
+                </div>
+              </div><button class="btn is-ghost" type="button" data-action="reset">重置</button>
+            </section>
+          </aside>
+        </div>
+
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261220-color-fields"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+.tool-picker-grid,
+.image-handoff-grid {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(10 * var(--text-xs))), 1fr));
+}
+
+:is(.tool-picker-tile, .image-handoff-tool).btn {
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: var(--space-16);
+  padding: var(--space-2) var(--space-1);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  white-space: normal;
+}
+
+:is(.tool-picker-tile, .image-handoff-tool).btn:hover,
+:is(.tool-picker-tile, .image-handoff-tool).btn[aria-pressed="true"] {
+  --tool-picker-tile-bg: var(--color-brand-soft);
+  background: var(--color-brand-soft);
+  border-color: var(--color-brand);
+  color: var(--fg-brand);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  :root:not([data-performance="low"]) .dock-picker {
+    background: color-mix(in srgb, var(--bg-elevated) var(--tool-picker-panel-opacity), transparent);
+    backdrop-filter: blur(var(--tool-picker-blur)) saturate(var(--tool-picker-saturation));
+    -webkit-backdrop-filter: blur(var(--tool-picker-blur)) saturate(var(--tool-picker-saturation));
+  }
+  :root:not([data-performance="low"]) :is(.tool-picker-tile, .image-handoff-tool).btn {
+    background: color-mix(in srgb, var(--tool-picker-tile-bg, var(--bg-surface)) var(--tool-picker-tile-opacity), transparent);
+    backdrop-filter: blur(var(--tool-picker-blur)) saturate(var(--tool-picker-saturation));
+    -webkit-backdrop-filter: blur(var(--tool-picker-blur)) saturate(var(--tool-picker-saturation));
+  }
+}

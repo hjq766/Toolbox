@@ -1,8 +1,11 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
 import { $, $$, on } from '../../public/scripts/utils/dom.js';
 import { copyText } from '../../public/scripts/utils/clipboard.js';
 import { showToast } from '../../public/scripts/components/toast.js';
-import { initUploadZone } from '../_shared/upload-zone.js';
+import { initUploadZone } from '../_shared/upload-zone.js?v=20261205-editor-fit-drop';
+import { formatImageFileSize } from '../_shared/image-export.js?v=20261201-workflows-r2';
+import { bindImageSend } from '../_shared/image-actions.js?v=20261212-wide-animation';
+import { inWorkbench, receiveImages } from '../_shared/image-handoff.js?v=20261212-wide-animation';
 
 mountToolHeader();
 
@@ -15,38 +18,42 @@ tabs.forEach(btn => on(btn, 'click', () => {
   panes.forEach(p => p.hidden = p.dataset.pane !== id);
 }));
 
-/* ---------- UTF-8 安全的 Base64 编解码 ---------- */
+/* ---------- UTF-8 安全的 Base64 编解码（修复栈溢出） ---------- */
 function utf8ToBase64(str) {
-  return btoa(String.fromCodePoint(...new TextEncoder().encode(str)));
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
 }
 function base64ToUtf8(b64) {
   const bin = atob(b64);
-  const bytes = Uint8Array.from(bin, c => c.codePointAt(0));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new TextDecoder().decode(bytes);
 }
 
-/* ========== 文本编码 ========== */
+/* ========== 文本编码（双向实时） ========== */
 const textIn  = $('[data-text-in]');
 const textOut = $('[data-text-out]');
+let _dir = '';  // 'encode' | 'decode' — 防止循环触发
 
-function encode() {
-  if (!textIn.value) { showToast('请输入文本', { type: 'warn' }); return; }
-  try {
-    textOut.value = utf8ToBase64(textIn.value);
-    showToast('编码成功', { type: 'success' });
-  } catch (e) { showToast('编码失败：' + e.message, { type: 'error' }); }
-}
-function decode() {
-  if (!textOut.value) { showToast('请在右侧输入 Base64', { type: 'warn' }); return; }
-  try {
-    textIn.value = base64ToUtf8(textOut.value.trim());
-    showToast('解码成功', { type: 'success' });
-  } catch (_) { showToast('解码失败：无效的 Base64', { type: 'error' }); }
-}
+on(textIn, 'input', () => {
+  if (_dir === 'decode') return;
+  _dir = 'encode';
+  try { textOut.value = textIn.value ? utf8ToBase64(textIn.value) : ''; }
+  catch { textOut.value = ''; }
+  _dir = '';
+});
 
-on($('[data-action="encode"]'),     'click', encode);
-on($('[data-action="decode"]'),     'click', decode);
-on($('[data-action="copy-text"]'),  'click', async () => {
+on(textOut, 'input', () => {
+  if (_dir === 'encode') return;
+  _dir = 'decode';
+  try { textIn.value = textOut.value ? base64ToUtf8(textOut.value.trim()) : ''; }
+  catch { /* 输入中的 Base64 可能不完整，静默 */ }
+  _dir = '';
+});
+
+on($('[data-action="copy-text"]'), 'click', async () => {
   if (!textOut.value) { showToast('结果为空', { type: 'warn' }); return; }
   const ok = await copyText(textOut.value);
   showToast(ok ? '已复制' : '复制失败', { type: ok ? 'success' : 'error' });
@@ -59,33 +66,49 @@ const previewHint = $('[data-preview-hint]');
 const imgInfo     = $('[data-img-info]');
 const imgOut      = $('[data-img-out]');
 
-function showPreview(src, info) {
-  previewImg.src = src;
-  previewImg.hidden = false;
-  previewHint.hidden = true;
-  if (info) imgInfo.textContent = info;
-}
-function hidePreview() {
+const sendButton = $('[data-send-image]');
+let result = null;
+let revision = 0;
+let timer;
+const invalidateMenu = bindImageSend(sendButton, () => result ? [result] : []);
+
+function resetPreview() {
+  revision++;
+  clearTimeout(timer);
+  invalidateMenu();
+  result = null;
+  sendButton.hidden = true;
   previewImg.hidden = true;
-  previewImg.src = '';
+  previewImg.removeAttribute('src');
   previewHint.hidden = false;
   imgInfo.textContent = '';
+  return revision;
 }
 
-function formatSize(bytes) {
-  if (bytes < 1024) return bytes + ' B';
-  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
-  return (bytes / 1048576).toFixed(2) + ' MB';
+async function showPreview(file, src, info, current) {
+  if (current !== revision) return;
+  previewImg.src = src;
+  try { await previewImg.decode(); }
+  catch { return; }
+  if (current !== revision) return;
+  imgInfo.textContent = info;
+  previewImg.hidden = false;
+  previewHint.hidden = true;
+  if (['image/png', 'image/jpeg', 'image/webp'].includes(file?.type)) {
+    result = { file, name: file.name };
+    sendButton.hidden = !inWorkbench();
+  }
 }
 
 function handleImageFile(file) {
-  if (!file || !file.type.startsWith('image/')) { showToast('请选择图片文件', { type: 'warn' }); return; }
+  if (!file?.type.startsWith('image/')) { showToast('请选择图片文件', { type: 'warn' }); return; }
+  const current = resetPreview();
+  imgOut.value = '';
   const reader = new FileReader();
-  reader.onload = (e) => {
-    const base64 = e.target.result;
-    showPreview(base64, `${file.name} · ${file.type} · ${formatSize(file.size)} · Base64 长度 ${base64.length.toLocaleString()}`);
-    imgOut.value = base64;
-    showToast('图片转换成功', { type: 'success' });
+  reader.onload = () => {
+    if (current !== revision) return;
+    imgOut.value = reader.result;
+    showPreview(file, reader.result, `${file.name} · ${file.type} · ${formatImageFileSize(file.size)} · Base64 长度 ${reader.result.length.toLocaleString()}`, current);
   };
   reader.readAsDataURL(file);
 }
@@ -98,20 +121,44 @@ initUploadZone({
   multiple: false,
 });
 
-on($('[data-action="decode-img"]'), 'click', () => {
-  const v = imgOut.value.trim();
-  if (!v) { showToast('请输入 Base64', { type: 'warn' }); return; }
-  const src = v.startsWith('data:') ? v : `data:image/png;base64,${v}`;
-  previewImg.onerror = () => { hidePreview(); showToast('无效的图片 Base64', { type: 'error' }); };
-  showPreview(src, `Base64 长度 ${v.length.toLocaleString()}`);
-  showToast('图片还原成功', { type: 'success' });
+/* 粘贴 Base64 到 textarea 自动还原预览 */
+on(imgOut, 'input', () => {
+  const current = resetPreview();
+  timer = setTimeout(() => {
+    const value = imgOut.value.trim();
+    if (!value) return;
+    const match = /^data:(image\/[\w.+-]+)(?:;[^,]*)?,/i.exec(value);
+    if (value.startsWith('data:') && !match) return;
+    try {
+      if (match && !/;base64,/i.test(match[0])) {
+        showPreview(null, value, '图片 Data URL', current);
+        return;
+      }
+      const binary = atob(match ? value.slice(match[0].length) : value);
+      const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+      let type = match?.[1].toLowerCase() || 'image/png';
+      if (binary.startsWith('\x89PNG\r\n\x1a\n')) type = 'image/png';
+      else if (binary.startsWith('\xff\xd8\xff')) type = 'image/jpeg';
+      else if (binary.startsWith('RIFF') && binary.slice(8, 12) === 'WEBP') type = 'image/webp';
+      else if (!match || ['image/png', 'image/jpeg', 'image/webp'].includes(type)) type = 'image/unknown';
+      const file = new File([bytes], 'decoded.' + (type === 'image/jpeg' ? 'jpg' : type.slice(6)), { type });
+      const src = match ? value : `data:${type};base64,${value}`;
+      showPreview(file, src, `Base64 长度 ${value.length.toLocaleString()}`, current);
+    } catch { /* 输入中的数据可能尚不完整 */ }
+  }, 250);
 });
+
 on($('[data-action="copy-img"]'), 'click', async () => {
   if (!imgOut.value) { showToast('结果为空', { type: 'warn' }); return; }
   const ok = await copyText(imgOut.value);
   showToast(ok ? '已复制' : '复制失败', { type: ok ? 'success' : 'error' });
 });
 on($('[data-action="clear-img"]'), 'click', () => {
-  hidePreview();
+  resetPreview();
   imgOut.value = '';
+  imgInfo.textContent = '';
+});
+receiveImages(([file]) => {
+  $('[data-tab="image"]').click();
+  handleImageFile(file);
 });

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>CSS 圆角生成 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="可视化生成 border-radius，支持统一/四角/椭圆三种模式，内置 8 种形状预设与 CSS 一键复制">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/css_border_radius/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="CSS 圆角生成 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="可视化生成 border-radius，支持统一/四角/椭圆三种模式，内置 8 种形状预设与 CSS 一键复制">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/css_border_radius/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CSS 圆角生成","url":"https://tools.jqnest.top/tools/css_border_radius/","description":"可视化生成 border-radius，支持统一/四角/椭圆三种模式，内置 8 种形状预设与 CSS 一键复制","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="./tool.css?v=20261219-br-presets">
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="css_border_radius">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+        <section class="u-col u-gap-4">
+          <section class="panel">
+            <div class="css-preview-head">
+              <div class="css-preview-head__meta">
+                <h3 class="panel-title">实时预览</h3>
+                <p class="hint">拖动滑块或点击预设，圆角实时更新。</p>
+              </div>
+              <div class="editor-toolbar" role="group" aria-label="圆角编辑工具">
+              <div class="opt-row is-sm u-mt-0" data-mode-tabs>
+                <button class="btn is-active is-sm is-icon" type="button" data-mode="uniform" aria-label="统一圆角"><svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/></svg><span class="sr-only">统一圆角</span></button>
+                <button class="btn is-sm is-icon" type="button" data-mode="corners" aria-label="独立四角"><svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><circle cx="5" cy="19" r="2"/></g></svg><span class="sr-only">独立四角</span></button>
+                <button class="btn is-sm is-icon" type="button" data-mode="ellipse" aria-label="椭圆圆角"><svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="8" ry="3"/></svg><span class="sr-only">椭圆圆角</span></button>
+              </div>
+              <div class="opt-row is-sm u-mt-0" data-unit-opts>
+                <button class="btn is-active" type="button" data-unit="px" aria-label="像素单位">px</button>
+                <button class="btn" type="button" data-unit="%" aria-label="百分比单位">%</button>
+              </div>
+              <div class="editor-toolbar-parameter">
+                <button class="btn is-sm is-ghost" type="button" popovertarget="br-presets-panel" aria-haspopup="dialog" aria-expanded="false">
+                  <span>预设</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="popover editor-toolbar-panel" id="br-presets-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="形状预设">
+                  <div class="br-preset-grid" data-presets></div>
+                </div>
+              </div>
+              <label class="field" data-panel="uniform"><span class="u-row u-between"><span class="field-label">半径</span><span class="u-muted u-text-xs" data-val="all">16px</span></span><input type="range" min="0" max="200" value="16" data-input="all"></label>
+              <div class="editor-toolbar-parameter" data-panel="corners" hidden>
+                <button class="btn is-sm is-ghost" type="button" popovertarget="br-corners-panel" aria-haspopup="dialog" aria-expanded="false">
+                  <span>四角</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="popover editor-toolbar-panel" id="br-corners-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="四角半径">
+                  <div class="u-col u-gap-3">
+                    <label class="field"><span class="u-row u-between"><span class="field-label">左上</span><span class="u-muted u-text-xs" data-val="tl">16px</span></span><input type="range" min="0" max="200" value="16" data-input="tl"></label>
+                    <label class="field"><span class="u-row u-between"><span class="field-label">右上</span><span class="u-muted u-text-xs" data-val="tr">16px</span></span><input type="range" min="0" max="200" value="16" data-input="tr"></label>
+                    <label class="field"><span class="u-row u-between"><span class="field-label">右下</span><span class="u-muted u-text-xs" data-val="br">16px</span></span><input type="range" min="0" max="200" value="16" data-input="br"></label>
+                    <label class="field"><span class="u-row u-between"><span class="field-label">左下</span><span class="u-muted u-text-xs" data-val="bl">16px</span></span><input type="range" min="0" max="200" value="16" data-input="bl"></label>
+                  </div>
+                </div>
+              </div>
+              <div class="editor-toolbar-parameter" data-panel="ellipse" hidden>
+                <button class="btn is-sm is-ghost" type="button" popovertarget="br-ellipse-panel" aria-haspopup="dialog" aria-expanded="false">
+                  <span>椭圆</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="popover editor-toolbar-panel" id="br-ellipse-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="椭圆半径">
+                  <div class="u-col u-gap-3">
+                    <p class="hint u-mt-0 u-mb-0">分别设置水平和垂直半径，生成 <code>X / Y</code> 语法的椭圆圆角。</p>
+                    <label class="field"><span class="u-row u-between"><span class="field-label">水平</span><span class="u-muted u-text-xs" data-val="h">50px</span></span><input type="range" min="0" max="200" value="50" data-input="h"></label>
+                    <label class="field"><span class="u-row u-between"><span class="field-label">垂直</span><span class="u-muted u-text-xs" data-val="v">25px</span></span><input type="range" min="0" max="200" value="25" data-input="v"></label>
+                  </div>
+                </div>
+              </div>
+              <div class="opt-row is-sm u-mt-0" data-color-opts>
+                <button class="btn is-active is-sm is-icon" type="button" data-color="brand" aria-label="主色预览"><span class="control-sample" style="background:var(--color-brand)" aria-hidden="true"></span><span class="sr-only">主色预览</span></button>
+                <button class="btn is-sm is-icon" type="button" data-color="gradient" aria-label="渐变预览"><span class="control-sample" style="background:linear-gradient(135deg,var(--color-brand),var(--demo-purple))" aria-hidden="true"></span><span class="sr-only">渐变预览</span></button>
+                <button class="btn is-sm is-icon" type="button" data-color="success" aria-label="绿色预览"><span class="control-sample" style="background:var(--color-success)" aria-hidden="true"></span><span class="sr-only">绿色预览</span></button>
+                <button class="btn is-sm is-icon" type="button" data-color="warm" aria-label="暖橙预览"><span class="control-sample" style="background:var(--color-warning)" aria-hidden="true"></span><span class="sr-only">暖橙预览</span></button>
+              </div>
+            </div>
+              <span class="badge css-preview-head__badge" data-mode-badge>统一</span>
+            </div>
+            <div class="br-stage editor-preview">
+              <div class="br-box" data-preview></div>
+            </div>
+          </section>
+          <section class="panel">
+            <h3 class="panel-title">CSS 输出</h3>
+            <pre class="u-text-sm u-mt-0 u-mb-0" data-css-output aria-label="CSS 输出"></pre>
+            <div class="btn-group u-mt-3">
+              <button class="btn is-primary" type="button" data-action="copy">复制 CSS</button>
+              <button type="button" class="btn" data-css-preview hidden>在 HTML 中预览</button>
+            </div>
+            <details class="tool-details u-mt-3">
+              <summary>HTML 示例</summary>
+              <pre class="u-text-sm u-mt-2 u-mb-0" data-html-output aria-label="HTML 示例"></pre>
+            </details>
+          </section>
+        </section>
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261219-br-presets"></script>
+  <script type="module" src="../_shared/editor-toolbar.js?v=20261219-toolbar-tooltips"></script>
+</body>
+</html>

@@ -5,7 +5,7 @@
  *       模式切换、位置网格、铺满参数、导出格式），统一收集 opts。
  *
  * 用法：
- *   import { initWatermarkUI } from '../_shared/watermark-ui.js';
+ *   import { initWatermarkUI } from '../_shared/watermark-ui.js?v=20261122-ui-controls';
  *   const wmUI = initWatermarkUI({ onChanged: () => refreshPreview() });
  *   // wmUI.getOpts(canvasW, canvasH)  → 获取当前水印参数
  *   // wmUI.clear()                    → 重置水印设置
@@ -16,7 +16,6 @@ import { $, $$, on, delegate, debounce } from '../../public/scripts/utils/dom.js
 import { showToast } from '../../public/scripts/components/toast.js';
 
 export function initWatermarkUI({ onChanged = () => {} } = {}) {
-  /* -------- 状态 -------- */
   let watermarkType = 'text';
   let watermarkMode = 'single';
   let selectedPosition = 'middle-center';
@@ -30,8 +29,8 @@ export function initWatermarkUI({ onChanged = () => {} } = {}) {
     const container = $(selector);
     if (!container) return;
     delegate(container, 'click', `[${dataAttr}]`, (e, btn) => {
-      $$('.btn', container).forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      $$(`[${dataAttr}]`, container).forEach(b => b.classList.remove('active', 'is-active'));
+      btn.classList.add('is-active');
       onChange(btn.getAttribute(dataAttr));
     });
   }

@@ -1,18 +1,12 @@
-// ── 0. 导入 ──────────────────────────────────────────────────
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
-import { $, on } from '../../public/scripts/utils/dom.js';
-import { showToast } from '../../public/scripts/components/toast.js';
-import { copyText } from '../../public/scripts/utils/clipboard.js';
+import { bindColorText } from '../_shared/picker.js?v=20261220-picker-history';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
+import { $, on, choiceValue, syncRangeFill } from '../../public/scripts/utils/dom.js?v=20261125-qr-cleanup';
+import { buildGradientCSS, DEFAULT_INTERPOLATION } from '../_shared/gradient-core.js?v=20261220-gradient-edit';
+import { hexToRgbArr as hexToRgb, rgbNumToHex as rgbToHex } from '../../public/scripts/utils/color.js?v=20261220-color-fields';
 
-// ── 1. 常量 / 工具函数 ──────────────────────────────────────
-function hexToRgb(hex) {
-  hex = hex.replace('#','');
-  if (hex.length===3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
-  return [parseInt(hex.slice(0,2),16), parseInt(hex.slice(2,4),16), parseInt(hex.slice(4,6),16)];
-}
-function rgbToHex(r,g,b) { return '#'+[r,g,b].map(x=>Math.round(x).toString(16).padStart(2,'0')).join('').toUpperCase(); }
+import { bindColorLink } from '../_shared/color-handoff.js';
+import { bindTextSend } from '../_shared/text-handoff.js?v=20261205-table-model';
 
-// ── 2. DOM 引用 ─────────────────────────────────────────────
 const pick1     = $('[data-picker="c1"]');
 const pick2     = $('[data-picker="c2"]');
 const text1     = $('[data-text="c1"]');
@@ -25,6 +19,12 @@ const gradType  = $('[data-grad-type]');
 const gradAngle = $('[data-grad-angle]');
 const angleVal  = $('[data-angle-val]');
 
+const linkToTool = bindColorLink($('[data-open-tool]'), 'color_tool');
+const linkToNames = bindColorLink($('[data-lookup-name]'), 'color_name');
+bindTextSend($('[data-edit-gradient]'), 'css_gradient', gradientCSS);
+const syncTextGradient = bindTextSend($('[data-text-gradient]'), 'css_text_gradient',
+  () => choiceValue(gradType) === 'linear' ? gradientCSS() : '');
+
 // ── 3. 业务逻辑 ─────────────────────────────────────────────
 function mixColors() {
   const c1 = hexToRgb(pick1.value);
@@ -34,10 +34,11 @@ function mixColors() {
 }
 
 function gradientCSS() {
-  const c1 = pick1.value, c2 = pick2.value, m = mixColors();
-  return gradType.value === 'linear'
-    ? `linear-gradient(${gradAngle.value}deg, ${c1}, ${m}, ${c2})`
-    : `radial-gradient(circle, ${c1}, ${m}, ${c2})`;
+  return buildGradientCSS({
+    type: choiceValue(gradType), angle: gradAngle.valueAsNumber,
+    shape: 'circle', posX: 50, posY: 50, interpolation: DEFAULT_INTERPOLATION,
+    stops: [pick1.value, mixColors(), pick2.value].map((color, i) => ({ color, position: i * 50 })),
+  });
 }
 
 function setBlock(key, hex) {
@@ -52,31 +53,34 @@ function setBlock(key, hex) {
 function updateAll() {
   setBlock('c1', pick1.value);
   setBlock('c2', pick2.value);
-  setBlock('mix', mixColors());
+  const mixed = mixColors().toUpperCase();
+  setBlock('mix', mixed);
+  linkToTool(mixed);
+  linkToNames(mixed);
+  $('[data-angle-field]').hidden = choiceValue(gradType) !== 'linear';
+  syncTextGradient();
   const css = gradientCSS();
   $('[data-gradient]').style.background = css;
-  $('[data-gradient-code]').value = `background: ${css};`;
+  const declaration = `background: ${css};`;
+  $('[data-gradient-code]').value = declaration;
+  $('[data-copy-gradient]').dataset.copy = declaration;
 }
 
-// ── 4. 事件绑定 + 初始化 ────────────────────────────────────
 mountToolHeader();
 
-on(pick1, 'input', () => { text1.value = pick1.value.toUpperCase(); updateAll(); });
-on(pick2, 'input', () => { text2.value = pick2.value.toUpperCase(); updateAll(); });
-on(text1, 'input', () => { try { const s = new Option().style; s.color = text1.value; if(s.color) { pick1.value = text1.value; updateAll(); } } catch{} });
-on(text2, 'input', () => { try { const s = new Option().style; s.color = text2.value; if(s.color) { pick2.value = text2.value; updateAll(); } } catch{} });
+bindColorText(pick1, text1, updateAll);
+bindColorText(pick2, text2, updateAll);
 
-on(w1, 'input', () => { wv1.textContent = w1.value+'%'; w2.value = 100-w1.value; wv2.textContent = w2.value+'%'; updateAll(); });
-on(w2, 'input', () => { wv2.textContent = w2.value+'%'; w1.value = 100-w2.value; wv1.textContent = w1.value+'%'; updateAll(); });
+function updateWeight(other, value) {
+  other.value = 100 - value;
+  syncRangeFill(other);
+  wv1.textContent = w1.value + '%';
+  wv2.textContent = w2.value + '%';
+  updateAll();
+}
+on(w1, 'input', () => updateWeight(w2, w1.valueAsNumber));
+on(w2, 'input', () => updateWeight(w1, w2.valueAsNumber));
 on(gradType, 'change', updateAll);
 on(gradAngle, 'input', () => { angleVal.textContent = gradAngle.value+'°'; updateAll(); });
-
-on(document, 'click', e => {
-  const b = e.target.closest('[data-copy]');
-  if (b && b.dataset.copy) { copyText(b.dataset.copy); showToast('已复制 ' + b.dataset.copy); }
-});
-on($('[data-action="copy-gradient"]'), 'click', () => {
-  copyText($('[data-gradient-code]').value); showToast('CSS 已复制');
-});
 
 updateAll();

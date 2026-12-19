@@ -19,4 +19,4 @@ body::before {
 }
 [data-performance="low"] body::before { display: none; }
 
-::selection { background: var(--color-brand); color: var(--fg-invert); }
+::selection { background: var(--color-brand); color: var(--fg-on-brand); }

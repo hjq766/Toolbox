@@ -1,0 +1,18 @@
+/* Shared editor surface; CodeMirror owns its internal layout and widgets. */
+.cm-editor {
+  font-family: var(--font-mono); font-size: var(--text-sm); line-height: var(--leading-content);
+  min-width: 0; max-width: 100%; max-height: 65vh;
+  min-height: min(var(--editor-min-height, var(--space-20)), 65vh);
+  border: 1px solid var(--border-base); border-radius: var(--radius-md);
+  background: var(--bg-surface); color: var(--fg-base);
+}
+.cm-editor.cm-focused { outline: none; border-color: var(--color-brand); box-shadow: var(--shadow-focus); }
+.cm-editor .cm-scroller { overflow: auto; font-family: inherit; }
+.cm-editor .cm-gutters { background: var(--bg-surface-2); color: var(--fg-muted); border-right: 1px solid var(--border-subtle); }
+.cm-editor .cm-lineNumbers { font-size: var(--text-2xs); }
+.cm-editor .cm-cursor { border-left-color: var(--fg-base); }
+.cm-editor .cm-selectionBackground, .cm-editor.cm-focused .cm-selectionBackground { background: color-mix(in srgb, var(--color-brand) 18%, transparent); }
+.cm-editor .cm-matchingBracket { background: var(--color-brand-soft); color: var(--fg-brand); }
+.cm-editor .cm-placeholder { color: var(--fg-muted); }
+.cm-editor .cm-tooltip { background: var(--bg-elevated); color: var(--fg-base); border-color: var(--border-base); }
+.cm-editor .cm-diagnostic-error { border-left-color: var(--color-danger); }

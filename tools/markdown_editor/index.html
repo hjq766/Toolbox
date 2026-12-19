@@ -3,17 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Markdown 编辑器 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>Markdown 编辑器 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="Markdown 编辑与实时预览，支持转 HTML、查看源码及 Markdown / HTML / PDF 导出">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/markdown_editor/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="Markdown 编辑器 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="Markdown 编辑与实时预览，支持转 HTML、查看源码及 Markdown / HTML / PDF 导出">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/markdown_editor/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Markdown 编辑器","url":"https://tools.jqnest.top/tools/markdown_editor/","description":"Markdown 编辑与实时预览，支持转 HTML、查看源码及 Markdown / HTML / PDF 导出","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
-  <link rel="stylesheet" href="../_shared/sidebar.css">
-  <script src="../../public/vendor/marked.min.js" defer></script>
-  <script src="../../public/vendor/purify.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="./tool.css?v=20261130-markdown-flat">
+  <script src="../../public/vendor/libs/marked.min.js?v=20261204-vendor-organize" defer></script>
+  <script src="../../public/vendor/libs/purify.min.js?v=20261204-vendor-organize" defer></script>
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="markdown_editor">
   <div class="page-shell"><main class="page-main"><div class="container">
@@ -22,150 +33,140 @@
       <div class="tool-body">
 
         <div class="grid grid-sidebar-r" style="--sidebar-w:260px">
-          <!-- 左：主编辑区 -->
           <div>
-            <!-- 工具栏 -->
-            <style>
-              .md-toolbar{display:flex;align-items:center;padding:8px 10px;gap:2px;flex-wrap:wrap}
-              .md-toolbar .t-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:none;background:none;border-radius:var(--radius-sm);color:var(--fg-muted);cursor:pointer;flex-shrink:0;font-size:16px;transition:background .15s,color .15s}
-              .md-toolbar .t-btn:hover{background:var(--bg-hover);color:var(--fg-base)}
-              .md-toolbar .t-btn.is-active{background:var(--bg-active);color:var(--color-primary)}
-              .md-toolbar .tg{display:inline-flex;gap:2px}
-              .md-toolbar .t-sep{width:1px;height:22px;background:var(--border-subtle);margin:0 6px;flex-shrink:0}
-              .md-toolbar .t-spacer{flex:1 1 0;min-width:8px}
-            </style>
-            <div class="panel" style="padding:0;display:flex;flex-direction:column;min-height:600px">
-              <!-- 工具栏 -->
-              <div class="md-toolbar" style="border-bottom:1px solid var(--border-subtle)">
-                <div class="tg">
-                  <button class="t-btn" type="button" data-action="undo" title="撤销 Ctrl+Z"><i data-lucide="arrow-left"></i></button>
-                  <button class="t-btn" type="button" data-action="redo" title="重做 Ctrl+Y"><i data-lucide="arrow-right"></i></button>
+            <div class="panel md-editor-panel">
+              <div class="md-toolbar">
+                <div class="md-format-tools" data-editor-commands role="group" aria-label="Markdown 排版工具">
+                  <button aria-label="撤销 Ctrl+Z" class="btn is-sm is-ghost is-icon" type="button" data-action="undo"><i class="icon-16" data-lucide="undo-2" aria-hidden="true"></i></button>
+                  <button aria-label="重做 Ctrl+Y" class="btn is-sm is-ghost is-icon" type="button" data-action="redo"><i class="icon-16" data-lucide="redo-2" aria-hidden="true"></i></button>
+                  <button aria-label="粗体 Ctrl+B" class="btn is-sm is-ghost is-icon" type="button" data-insert="bold"><i class="icon-16" data-lucide="bold" aria-hidden="true"></i></button>
+                  <button aria-label="斜体 Ctrl+I" class="btn is-sm is-ghost is-icon" type="button" data-insert="italic"><i class="icon-16" data-lucide="italic" aria-hidden="true"></i></button>
+                  <button aria-label="删除线" class="btn is-sm is-ghost is-icon" type="button" data-insert="strike"><i class="icon-16" data-lucide="strikethrough" aria-hidden="true"></i></button>
+                  <button aria-label="行内代码" class="btn is-sm is-ghost is-icon" type="button" data-insert="code"><i class="icon-16" data-lucide="code" aria-hidden="true"></i></button>
+                  <button aria-label="标题 Ctrl+Alt+H" class="btn is-sm is-ghost is-icon" type="button" data-insert="heading"><i class="icon-16" data-lucide="heading-1" aria-hidden="true"></i></button>
+                  <button aria-label="引用 Ctrl+Q" class="btn is-sm is-ghost is-icon" type="button" data-insert="quote"><i class="icon-16" data-lucide="text-quote" aria-hidden="true"></i></button>
+                  <button aria-label="分隔线" class="btn is-sm is-ghost is-icon" type="button" data-insert="hr"><i class="icon-16" data-lucide="minus" aria-hidden="true"></i></button>
+                  <button aria-label="无序列表" class="btn is-sm is-ghost is-icon" type="button" data-insert="ul"><i class="icon-16" data-lucide="list-checks" aria-hidden="true"></i></button>
+                  <button aria-label="有序列表" class="btn is-sm is-ghost is-icon" type="button" data-insert="ol"><i class="icon-16" data-lucide="list-ordered" aria-hidden="true"></i></button>
+                  <button aria-label="任务列表" class="btn is-sm is-ghost is-icon" type="button" data-insert="task"><i class="icon-16" data-lucide="check-circle" aria-hidden="true"></i></button>
+                  <button aria-label="链接 Ctrl+L" class="btn is-sm is-ghost is-icon" type="button" data-modal="link"><i class="icon-16" data-lucide="link" aria-hidden="true"></i></button>
+                  <button aria-label="图片" class="btn is-sm is-ghost is-icon" type="button" data-modal="image"><i class="icon-16" data-lucide="image" aria-hidden="true"></i></button>
+                  <button aria-label="表格" class="btn is-sm is-ghost is-icon" type="button" data-modal="table"><i class="icon-16" data-lucide="table" aria-hidden="true"></i></button>
+                  <button aria-label="代码块" class="btn is-sm is-ghost is-icon" type="button" data-modal="codeblock"><i class="icon-16" data-lucide="terminal" aria-hidden="true"></i></button>
                 </div>
-                <span class="t-sep"></span>
-                <div class="tg">
-                  <button class="t-btn" type="button" data-insert="bold" title="粗体 Ctrl+B"><i data-lucide="bold"></i></button>
-                  <button class="t-btn" type="button" data-insert="italic" title="斜体 Ctrl+I"><i data-lucide="italic"></i></button>
-                  <button class="t-btn" type="button" data-insert="strike" title="删除线"><i data-lucide="strikethrough"></i></button>
-                  <button class="t-btn" type="button" data-insert="code" title="行内代码"><i data-lucide="code"></i></button>
-                </div>
-                <span class="t-sep"></span>
-                <div class="tg">
-                  <button class="t-btn" type="button" data-insert="heading" title="标题 Ctrl+H"><i data-lucide="heading-1"></i></button>
-                  <button class="t-btn" type="button" data-insert="quote" title="引用 Ctrl+Q"><i data-lucide="text-quote"></i></button>
-                  <button class="t-btn" type="button" data-insert="hr" title="分隔线"><i data-lucide="minus"></i></button>
-                </div>
-                <span class="t-sep"></span>
-                <div class="tg">
-                  <button class="t-btn" type="button" data-insert="ul" title="无序列表"><i data-lucide="list-checks"></i></button>
-                  <button class="t-btn" type="button" data-insert="ol" title="有序列表"><i data-lucide="list-ordered"></i></button>
-                  <button class="t-btn" type="button" data-insert="task" title="任务列表"><i data-lucide="check-circle"></i></button>
-                </div>
-                <span class="t-sep"></span>
-                <div class="tg">
-                  <button class="t-btn" type="button" data-modal="link" title="链接 Ctrl+L"><i data-lucide="link"></i></button>
-                  <button class="t-btn" type="button" data-modal="image" title="图片"><i data-lucide="image"></i></button>
-                  <button class="t-btn" type="button" data-modal="table" title="表格"><i data-lucide="table"></i></button>
-                  <button class="t-btn" type="button" data-modal="codeblock" title="代码块"><i data-lucide="terminal"></i></button>
-                </div>
-                <span class="t-spacer"></span>
-                <div class="tg">
-                  <button class="t-btn" type="button" data-view="split" title="分栏模式"><i data-lucide="columns-2"></i></button>
-                  <button class="t-btn" type="button" data-view="edit" title="纯编辑模式"><i data-lucide="pencil"></i></button>
-                  <button class="t-btn" type="button" data-view="preview" title="预览模式"><i data-lucide="eye"></i></button>
-                  <button class="t-btn" type="button" data-action="fullscreen" title="全屏"><i data-lucide="maximize"></i></button>
-                  <button class="t-btn" type="button" data-action="clear" title="清空"><i data-lucide="trash-2"></i></button>
+                <div class="md-view-tools">
+                  <div class="tabs md-view-switch" role="group" aria-label="视图模式">
+                    <button class="tab-btn is-icon" type="button" data-view="split" title="分栏：编辑与预览" aria-label="分栏：编辑与预览"><i class="icon-16" data-lucide="columns-2" aria-hidden="true"></i></button>
+                    <button class="tab-btn is-icon" type="button" data-view="edit" title="编辑" aria-label="编辑"><i class="icon-16" data-lucide="square-pen" aria-hidden="true"></i></button>
+                    <button class="tab-btn is-icon" type="button" data-view="preview" title="预览" aria-label="预览"><i class="icon-16" data-lucide="eye" aria-hidden="true"></i></button>
+                    <button class="tab-btn is-icon" type="button" data-view="html" title="HTML 源码" aria-label="HTML 源码"><i class="icon-16" data-lucide="code-xml" aria-hidden="true"></i></button>
+                  </div>
+                  <div class="tg" role="group" aria-label="编辑器操作">
+                    <button class="btn is-sm is-ghost is-icon" type="button" data-action="fullscreen" title="全屏" aria-label="全屏" aria-pressed="false"><i class="icon-16" data-lucide="maximize" aria-hidden="true"></i></button>
+                    <button class="btn is-sm is-ghost is-icon" type="button" data-action="clear" title="清空" aria-label="清空"><i class="icon-16" data-lucide="trash-2" aria-hidden="true"></i></button>
+                  </div>
                 </div>
               </div>
-              <!-- 编辑 + 预览 -->
-              <div data-split style="display:flex;flex:1;min-height:0;overflow:hidden">
-                <div class="cm-embed" style="flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden">
-                  <div style="padding:6px 14px;font-size:12px;color:var(--fg-muted);border-bottom:1px solid var(--border-subtle);background:var(--bg-surface-2)">编辑区</div>
-                  <textarea class="textarea u-mono" data-source spellcheck="false"
+              <div class="md-split" data-split>
+                <div class="cm-embed md-pane is-editor">
+                  <div class="md-pane-label">编辑区</div>
+                  <textarea class="textarea u-mono md-source" data-source spellcheck="false" aria-label="Markdown 编辑区" style="min-height:var(--md-editor-height)"
                     placeholder="# 在此编写 Markdown&#10;&#10;支持 **粗体**、*斜体*、~~删除线~~、`代码`、列表、表格等 GFM 语法"
-                    style="flex:1;resize:none;border:none;border-radius:0;font-size:13px;tab-size:2;line-height:1.6;padding:10px 14px"></textarea>
-                  <div style="display:flex;justify-content:space-between;padding:5px 14px;font-size:12px;color:var(--fg-muted);border-top:1px solid var(--border-subtle);background:var(--bg-surface-2)">
+                  ></textarea>
+                  <div class="md-status">
                     <span data-stat-words>字数：0</span>
                     <span data-stat-cursor>行：1，列：1</span>
                   </div>
                 </div>
-                <div style="flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;border-left:1px solid var(--border-subtle)">
-                  <div style="padding:6px 14px;font-size:12px;color:var(--fg-muted);border-bottom:1px solid var(--border-subtle);background:var(--bg-surface-2)">预览区</div>
-                  <div data-preview style="flex:1;overflow:auto;padding:20px;line-height:1.7;font-size:14px"></div>
+                <div class="md-pane">
+                  <div class="md-pane-label" data-result-label>预览区</div>
+                  <div data-preview class="prose md-preview" style="min-height:var(--md-editor-height);max-height:65vh"></div>
+                  <div class="cm-embed" data-html-pane hidden>
+                    <textarea class="textarea u-mono md-source" data-html-source readonly spellcheck="false" aria-label="转换后的 HTML 片段" style="min-height:var(--md-editor-height)"></textarea>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 右：侧栏 -->
           <aside>
             <div class="panel">
-              <h3 class="panel-title">文件</h3>
-              <div class="act-group">
-                <label class="btn is-block" style="cursor:pointer;text-align:center">
-                  <i data-lucide="folder-open"></i> 打开 .md 文件
-                  <input type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden data-file>
-                </label>
+              <h3 class="panel-title" id="md-output-label">输出格式</h3>
+              <div class="opt-row" role="group" aria-labelledby="md-output-label" aria-describedby="md-output-hint" data-output-formats style="grid-template-columns:repeat(2,minmax(0,1fr))">
+                <button class="btn" type="button" data-output-format="md">Markdown</button>
+                <button class="btn" type="button" data-output-format="fragment">HTML 片段</button>
+                <button class="btn" type="button" data-output-format="html">网页文件</button>
+                <button class="btn" type="button" data-output-format="pdf">PDF 文档</button>
               </div>
-              <p class="hint">支持拖拽文件到编辑区域，内容自动保存至本地</p>
-            </div>
-
-            <div class="panel">
-              <h3 class="panel-title">导出</h3>
-              <div class="act-group">
-                <button class="btn" type="button" data-action="copy-md"><i data-lucide="copy"></i> 复制 Markdown</button>
-                <button class="btn" type="button" data-action="copy-html"><i data-lucide="copy"></i> 复制 HTML</button>
-                <div class="sep"></div>
-                <button class="btn is-primary" type="button" data-action="dl-md"><i data-lucide="download"></i> 下载 .md</button>
-                <button class="btn" type="button" data-action="dl-html"><i data-lucide="download"></i> 下载 .html</button>
-                <button class="btn" type="button" data-action="dl-pdf"><i data-lucide="file-text"></i> 下载 PDF</button>
+              <p class="hint u-mt-2" id="md-output-hint" data-output-hint></p>
+              <div class="act-group u-mt-4">
+                <button class="btn is-primary is-block" type="button" data-action="download" disabled><span data-download-label>下载 Markdown</span></button>
+                <button class="btn is-block" type="button" data-action="copy" disabled><span data-copy-label>复制 Markdown</span></button>
               </div>
             </div>
 
             <div class="panel">
+              <h3 class="panel-title">文档</h3>
               <div class="act-group">
-                <button class="btn is-ghost is-block" type="button" data-action="load-example"><i data-lucide="file-text"></i> 载入示例</button>
+                <div class="u-row u-gap-2">
+                  <button class="btn" type="button" data-drop>打开文件</button>
+                  <button class="btn is-ghost" type="button" data-action="load-example">载入示例</button>
+                </div>
+                <input type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden data-file aria-label="打开 Markdown 文档">
               </div>
+              <div class="md-draft" data-draft hidden>
+                <div>
+                  <div class="md-draft-title">发现上次草稿</div>
+                  <div class="md-draft-meta" data-draft-meta></div>
+                </div>
+                <div class="u-row u-gap-2">
+                  <button class="btn is-sm" type="button" data-action="restore-draft">恢复</button>
+                  <button class="btn is-sm is-ghost" type="button" data-action="delete-draft">删除</button>
+                </div>
+              </div>
+              <p class="hint">支持 .md / .txt，也可拖入文件。编辑内容自动保存为本地草稿。</p>
             </div>
           </aside>
         </div>
+
+        <p class="field-hint u-muted" style="margin:0;text-align:center">
+          编辑、解析与安全过滤分别由
+          <a href="https://codemirror.net/" target="_blank" rel="noopener noreferrer">CodeMirror</a>、
+          <a href="https://github.com/markedjs/marked" target="_blank" rel="noopener noreferrer">marked</a>
+          与
+          <a href="https://github.com/cure53/DOMPurify" target="_blank" rel="noopener noreferrer">DOMPurify</a>
+          提供。
+        </p>
 
       </div>
     </div>
   </div></main></div>
 
-  <!-- 链接弹窗 -->
-  <div class="modal-backdrop" data-modal-id="link" hidden>
-    <div class="modal-panel">
+  <dialog class="modal-panel" data-modal-id="link">
       <div class="modal-header"><h3>插入链接</h3></div>
       <div class="modal-body">
         <div class="field"><label class="field-label">链接文字</label><input class="input" data-link-text placeholder="显示的文字"></div>
-        <div class="field u-mt-3"><label class="field-label">链接地址</label><input class="input" data-link-url placeholder="https://"></div>
+        <div class="field u-mt-3"><label class="field-label">链接地址</label><input class="input" data-link-url aria-describedby="md-link-error" placeholder="https://"><p class="field-error u-mb-0" id="md-link-error" role="alert" hidden></p></div>
       </div>
       <div class="modal-footer">
-        <button class="btn is-ghost" type="button" data-modal-close>取消</button>
+        <button class="btn" type="button" data-modal-close>取消</button>
         <button class="btn is-primary" type="button" data-modal-ok="link">插入</button>
       </div>
-    </div>
-  </div>
+  </dialog>
 
-  <!-- 图片弹窗 -->
-  <div class="modal-backdrop" data-modal-id="image" hidden>
-    <div class="modal-panel">
+  <dialog class="modal-panel" data-modal-id="image">
       <div class="modal-header"><h3>插入图片</h3></div>
       <div class="modal-body">
         <div class="field"><label class="field-label">图片描述</label><input class="input" data-img-alt placeholder="图片的替代文字"></div>
-        <div class="field u-mt-3"><label class="field-label">图片地址</label><input class="input" data-img-url placeholder="https://"></div>
+        <div class="field u-mt-3"><label class="field-label">图片地址</label><input class="input" data-img-url aria-describedby="md-image-error" placeholder="https://"><p class="field-error u-mb-0" id="md-image-error" role="alert" hidden></p></div>
       </div>
       <div class="modal-footer">
-        <button class="btn is-ghost" type="button" data-modal-close>取消</button>
+        <button class="btn" type="button" data-modal-close>取消</button>
         <button class="btn is-primary" type="button" data-modal-ok="image">插入</button>
       </div>
-    </div>
-  </div>
+  </dialog>
 
-  <!-- 表格弹窗 -->
-  <div class="modal-backdrop" data-modal-id="table" hidden>
-    <div class="modal-panel">
+  <dialog class="modal-panel" data-modal-id="table">
       <div class="modal-header"><h3>插入表格</h3></div>
       <div class="modal-body">
         <div class="u-row u-gap-3">
@@ -178,22 +179,19 @@
         <div class="field u-mt-3">
           <label class="field-label">对齐方式</label>
           <div class="opt-row" data-tbl-align>
-            <button class="btn is-sm active" type="button" data-val="left">左对齐</button>
-            <button class="btn is-sm" type="button" data-val="center">居中</button>
-            <button class="btn is-sm" type="button" data-val="right">右对齐</button>
+            <button class="btn is-active" type="button" data-val="left">左对齐</button>
+            <button class="btn" type="button" data-val="center">居中</button>
+            <button class="btn" type="button" data-val="right">右对齐</button>
           </div>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn is-ghost" type="button" data-modal-close>取消</button>
+        <button class="btn" type="button" data-modal-close>取消</button>
         <button class="btn is-primary" type="button" data-modal-ok="table">插入</button>
       </div>
-    </div>
-  </div>
+  </dialog>
 
-  <!-- 代码块弹窗 -->
-  <div class="modal-backdrop" data-modal-id="codeblock" hidden>
-    <div class="modal-panel">
+  <dialog class="modal-panel" data-modal-id="codeblock">
       <div class="modal-header"><h3>插入代码块</h3></div>
       <div class="modal-body">
         <div class="field">
@@ -217,17 +215,17 @@
         </div>
         <div class="field u-mt-3">
           <label class="field-label">代码内容</label>
-          <textarea class="textarea u-mono" data-cb-code rows="6" placeholder="在此输入代码..." style="font-size:13px"></textarea>
+          <textarea class="textarea u-mono" data-cb-code rows="6" placeholder="在此输入代码..." style="font-size:var(--text-sm)"></textarea>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn is-ghost" type="button" data-modal-close>取消</button>
+        <button class="btn" type="button" data-modal-close>取消</button>
         <button class="btn is-primary" type="button" data-modal-ok="codeblock">插入</button>
       </div>
-    </div>
-  </div>
+  </dialog>
 
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261205-modal-unified"></script>
+  <script type="module" src="../_shared/editor-toolbar.js?v=20261219-toolbar-fields"></script>
 </body>
 </html>

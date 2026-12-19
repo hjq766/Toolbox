@@ -1,0 +1,129 @@
+/* 预览在左、整批控制台在右，队列横跨下一行。公共左右栏做不到这一行跨列。 */
+[data-image-workspace] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--space-20) * 4);
+  grid-template-areas:
+    "stage settings"
+    "queue queue";
+  align-items: start;
+  gap: var(--space-4);
+}
+[data-stage-column] { grid-area: stage; min-width: 0; }
+[data-batch-rail] { grid-area: settings; min-width: 0; }
+[data-image-queue] { grid-area: queue; }
+
+[data-process-preview] {
+  --image-preview-background: var(--bg-surface-2);
+  --image-preview-height: clamp(calc(var(--space-20) * 4), 52dvh, calc(var(--space-20) * 8));
+}
+
+@media (max-width: 640px) {
+  [data-image-workspace] {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "stage"
+      "settings"
+      "queue";
+  }
+}
+
+/* 弹层宽度与纵向表单；格式/尺寸用 grid，避免 opt-row 在条带规则下挤成一行纯文字。 */
+.editor-toolbar :is(#process-format-panel, #process-size-panel, #process-volume-panel) {
+  width: calc(var(--space-20) * 3);
+  padding: var(--space-3);
+  overflow-x: hidden;
+}
+.editor-toolbar #process-format-panel [data-process-format-choice] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.editor-toolbar #process-format-panel [data-process-format-choice] > .btn {
+  width: 100%;
+  min-width: 0;
+}
+.editor-toolbar #process-format-panel [data-process-format-choice] > .btn:first-child {
+  grid-column: 1 / -1;
+}
+.editor-toolbar #process-format-panel [data-animation-mode] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.editor-toolbar #process-size-panel [data-process-size-choice] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.editor-toolbar #process-size-panel [data-process-size-choice] > .btn {
+  width: 100%;
+  min-width: 0;
+}
+.editor-toolbar #process-size-panel [data-process-size-choice] > .btn:first-child {
+  grid-column: 1 / -1;
+}
+.editor-toolbar #process-size-panel [data-output-scale] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.editor-toolbar #process-size-panel [data-output-scale] > .btn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.editor-toolbar [data-quality-control] .range-row { width: 100%; }
+
+.compression-frame { position: relative; flex: none; }
+.compression-frame > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--image-preview-background);
+}
+.compression-frame[data-comparing] {
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+.compression-frame[data-comparing] [data-comparison-before] {
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+.compression-divider { position: absolute; inset: 0; pointer-events: none; }
+.compression-divider::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: var(--split);
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+}
+.compression-handle {
+  position: absolute;
+  left: clamp(var(--space-4), var(--split), calc(100% - var(--space-4)));
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  color: var(--fg-strong);
+  box-shadow: var(--shadow-sm);
+  pointer-events: auto;
+}
+.compression-frame:has(input:focus-visible) .compression-handle { box-shadow: var(--shadow-focus); }
+.compression-labels {
+  position: absolute;
+  inset: var(--space-1) var(--space-1) auto;
+  pointer-events: none;
+}
+
+[data-image-queue] { --preview-thumbnail-height: calc(var(--space-20) - var(--space-2)); }
+[data-image-queue] [data-image-batch-header] { margin-top: 0; }
+[data-image-workspace] .preview-item:has([aria-current="true"]) { border-color: var(--color-brand); }

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>饼图 / 圆环图 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="实心饼图或圆环图，可叠加玫瑰图效果；圆环内径、玫瑰映射方式可调，支持自定义配色，导出 PNG / SVG">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/chart_pie/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="饼图 / 圆环图 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="实心饼图或圆环图，可叠加玫瑰图效果；圆环内径、玫瑰映射方式可调，支持自定义配色，导出 PNG / SVG">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/chart_pie/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"饼图 / 圆环图","url":"https://tools.jqnest.top/tools/chart_pie/","description":"实心饼图或圆环图，可叠加玫瑰图效果；圆环内径、玫瑰映射方式可调，支持自定义配色，导出 PNG / SVG","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261220-color-picker">
+  <link rel="stylesheet" href="../_shared/image-handoff.css?v=20261205-handoff-repair">
+  <link rel="stylesheet" href="../_shared/chart.css?v=20261220-color-picker">
+  <script src="../../public/vendor/libs/echarts.min.js?v=20261204-vendor-organize" defer></script>
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="chart_pie">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+
+        <div class="chart-studio">
+
+          <div class="chart-stage">
+            <div class="chart-canvas" data-chart></div>
+            <div class="panel u-col u-gap-4"><div class="section-title u-mb-0">数据编辑</div><div data-editor></div></div>
+          </div>
+
+          <div class="chart-controls">
+            <div class="panel">
+              <div data-chart-layout></div>
+
+              <details class="cs-section" data-section="palette">
+                <summary class="cs-header">配色方案</summary>
+                <div class="cs-body">
+                  <div class="palette-grid u-mb-2" data-palette></div>
+                  <div class="custom-colors-area" data-custom-colors hidden>
+                    <div class="opt-row is-sm u-mt-0 u-mb-2" data-color-mode>
+                      <button class="btn active" data-val="pick">逐个配色</button>
+                      <button class="btn" data-val="gradient">渐变生成</button>
+                    </div>
+                    <div data-mode-pick>
+                      <div class="color-pickers-row" data-color-pickers></div>
+                    </div>
+                    <div data-mode-gradient hidden>
+                      <div class="gradient-row">
+                        <input type="color" value="#165DFF" aria-label="渐变起始色" data-grad-start>
+                        <div class="gradient-preview" data-grad-preview></div>
+                        <input type="color" value="#00B42A" aria-label="渐变结束色" data-grad-end>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <details class="cs-section" data-section="options">
+                <summary class="cs-header">图表选项</summary>
+                <div class="cs-body">
+                  <div class="u-col u-gap-3">
+                    <div class="co-row">
+                      <span class="co-label">形态</span>
+                      <div class="opt-row is-sm u-grow u-mt-0" data-shape>
+                        <button class="btn active" data-val="pie">实心</button>
+                        <button class="btn" data-val="donut">圆环</button>
+                      </div>
+                    </div>
+                    <div data-donut-opts hidden>
+                      <div class="range-row">
+                        <label class="field-label" for="chart-chart_pie-inner-radius">内半径</label>
+                        <input id="chart-chart_pie-inner-radius" type="range" min="15" max="65" value="40" data-opt="inner-radius">
+                        <span class="val" data-val-inner>40%</span>
+                      </div>
+                      <p class="field-hint u-mb-0">内半径越大，圆环越细；建议 30%–55%</p>
+                    </div>
+                    <div class="co-sep"></div>
+                    <div class="co-row">
+                      <label class="checkbox">
+                        <input type="checkbox" data-opt="rose">
+
+                        玫瑰图
+                      </label>
+                    </div>
+                    <div data-rose-opts hidden>
+                      <p class="field-hint u-mb-2">扇区大小按数值映射，数值差异越大效果越明显</p>
+                      <div class="co-row">
+                        <span class="co-label">映射</span>
+                        <div class="opt-row is-sm u-grow u-mt-0" data-rose-mode>
+                          <button class="btn active" data-val="area">面积</button>
+                          <button class="btn" data-val="radius">半径</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="co-row">
+                      <span class="co-label">标签</span>
+                      <div class="opt-row is-sm u-grow u-mt-0" data-label-pos>
+                        <button class="btn active" data-val="outside">外侧</button>
+                        <button class="btn" data-val="inside">内侧</button>
+                        <button class="btn" data-val="none">隐藏</button>
+                      </div>
+                    </div>
+                    <div class="co-sep"></div>
+                    <div class="co-row">
+                      <label class="checkbox">
+                        <input type="checkbox" data-opt="legend" checked>
+
+                        图例
+                      </label>
+                      <div class="opt-row is-sm u-grow u-mt-0" data-legend-pos>
+                        <button class="btn" data-val="left">左</button>
+                        <button class="btn active" data-val="center">中</button>
+                        <button class="btn" data-val="right">右</button>
+                        <button class="btn" data-val="bottom">底部</button>
+                      </div>
+                    </div>
+                    <div class="co-sep"></div>
+                    <div class="range-row">
+                      <label class="field-label" for="chart-chart_pie-radius">圆角</label>
+                      <input id="chart-chart_pie-radius" type="range" min="0" max="20" value="0" data-opt="radius">
+                      <span class="val" data-val-radius>0</span>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+            </div>
+
+            <div class="panel u-col u-gap-4 u-mt-0" data-chart-export>
+              <div class="u-row u-gap-2">
+                      <div class="field" style="flex:1">
+                        <label class="field-label" for="chart-chart_pie-width">导出宽度</label>
+                        <input id="chart-chart_pie-width" class="input is-sm" type="number" aria-label="导出宽度" data-opt="width" value="800" min="400" max="2000" step="10">
+                      </div>
+                      <div class="field" style="flex:1">
+                        <label class="field-label" for="chart-chart_pie-height">导出高度</label>
+                        <input id="chart-chart_pie-height" class="input is-sm" type="number" aria-label="导出高度" data-opt="height" value="480" min="200" max="1200" step="10">
+                      </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <p class="field-hint u-muted" style="margin:0;text-align:center">
+          图表渲染由开源项目
+          <a href="https://github.com/apache/echarts" target="_blank" rel="noopener noreferrer">Apache ECharts</a>
+          （Apache-2.0）提供。
+        </p>
+
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261212-wide-animation"></script>
+</body>
+</html>

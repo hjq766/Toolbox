@@ -3,19 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>颜色混合 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>颜色混合 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="两色按权重混合 + 渐变预览 + CSS 导出">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/color_mixing/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="颜色混合 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="两色按权重混合 + 渐变预览 + CSS 导出">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/color_mixing/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"颜色混合","url":"https://tools.jqnest.top/tools/color_mixing/","description":"两色按权重混合 + 渐变预览 + CSS 导出","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
-  <link rel="stylesheet" href="../_shared/sidebar.css">
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261220-color-picker">
   <style>
-    .cm-color-pick{width:40px;height:32px;border:1px solid var(--border-base);border-radius:var(--radius-sm);cursor:pointer;padding:0}
-    .color-block{height:100px;border-radius:var(--radius-md);cursor:pointer;display:flex;align-items:flex-end;padding:var(--space-2);transition:box-shadow .15s}
+    .color-block{height:100px;border-radius:var(--radius-md);cursor:pointer;display:flex;align-items:flex-end;padding:var(--space-2);transition:box-shadow var(--dur-base)}
     .color-block:hover{box-shadow:0 0 0 3px var(--color-brand)}
-    .gradient-box{height:140px;border-radius:var(--radius-md);transition:background .2s}
+    .gradient-box{height:140px;border-radius:var(--radius-md);transition:background var(--dur-base)}
   </style>
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="color_mixing">
@@ -25,10 +35,8 @@
       <div class="tool-body">
 
         <div class="grid grid-sidebar-r" style="--sidebar-w:300px">
-          <!-- 左：预览 -->
           <div>
-            <!-- 三色块 -->
-            <div class="grid grid-3 u-mb-4" style="gap:var(--space-3)">
+            <div class="grid grid-3 u-mb-3" style="gap:var(--space-3)">
               <div>
                 <div class="color-block" data-preview="c1" data-copy></div>
                 <div class="u-text-center u-mt-2 u-text-sm" data-hex="c1"></div>
@@ -38,6 +46,10 @@
                 <div class="color-block" data-preview="mix" data-copy></div>
                 <div class="u-text-center u-mt-2 u-strong u-text-sm" data-hex="mix"></div>
                 <div class="u-text-center u-muted u-text-xs" data-rgb="mix"></div>
+                <div class="u-row u-center u-gap-2 u-mt-2">
+                  <a class="btn is-sm" data-open-tool>继续调色</a>
+                  <a class="btn is-sm" data-lookup-name>查颜色名称</a>
+                </div>
               </div>
               <div>
                 <div class="color-block" data-preview="c2" data-copy></div>
@@ -46,24 +58,26 @@
               </div>
             </div>
 
-            <!-- 渐变预览 -->
             <div class="panel">
               <h3 class="panel-title">渐变预览</h3>
               <div class="gradient-box" data-gradient></div>
               <div class="field u-mt-3">
-                <textarea class="input u-mono u-text-xs" data-gradient-code rows="2" readonly></textarea>
+                <textarea class="input u-mono u-text-xs" data-gradient-code aria-label="渐变 CSS" rows="2" readonly></textarea>
               </div>
-              <button class="btn is-sm u-mt-2" data-action="copy-gradient"><i data-lucide="copy"></i> 复制 CSS</button>
+              <div class="btn-group u-mt-3">
+                <button class="btn is-primary" data-copy-gradient data-copy>复制 CSS</button>
+                <button class="btn" data-edit-gradient hidden>编辑渐变</button>
+                <button class="btn" data-text-gradient hidden>用于文字</button>
+              </div>
             </div>
           </div>
 
-          <!-- 右：设置 -->
           <aside>
             <div class="panel">
               <h3 class="panel-title">颜色 1</h3>
               <div class="u-row u-gap-2 u-center">
-                <input type="color" class="cm-color-pick" data-picker="c1" value="#FF6B6B">
-                <input class="input" data-text="c1" value="#FF6B6B" style="flex:1">
+                <input type="color" aria-label="选择第一种颜色" data-picker="c1" value="#FF6B6B">
+                <input class="input" data-text="c1" aria-label="第一种颜色代码" value="#FF6B6B" style="flex:1">
               </div>
               <div class="field u-mt-2">
                 <label class="field-label">权重</label>
@@ -77,8 +91,8 @@
             <div class="panel">
               <h3 class="panel-title">颜色 2</h3>
               <div class="u-row u-gap-2 u-center">
-                <input type="color" class="cm-color-pick" data-picker="c2" value="#4ECDC4">
-                <input class="input" data-text="c2" value="#4ECDC4" style="flex:1">
+                <input type="color" aria-label="选择第二种颜色" data-picker="c2" value="#4ECDC4">
+                <input class="input" data-text="c2" aria-label="第二种颜色代码" value="#4ECDC4" style="flex:1">
               </div>
               <div class="field u-mt-2">
                 <label class="field-label">权重</label>
@@ -93,15 +107,15 @@
               <h3 class="panel-title">渐变设置</h3>
               <div class="field">
                 <label class="field-label">类型</label>
-                <select class="input" data-grad-type>
-                  <option value="linear">线性</option>
-                  <option value="radial">径向</option>
-                </select>
+                <fieldset class="opt-row u-mt-0" data-grad-type aria-label="渐变类型" data-choice>
+                  <label class="btn"><input type="radio" name="choice-color_mixing-grad-type" value="linear" checked>线性</label>
+                  <label class="btn"><input type="radio" name="choice-color_mixing-grad-type" value="radial">径向</label>
+                </fieldset>
               </div>
-              <div class="field u-mt-2">
-                <label class="field-label">角度</label>
+              <div class="field u-mt-2" data-angle-field>
+                <label class="field-label" for="grad-angle">角度</label>
                 <div class="range-row">
-                  <input type="range" data-grad-angle min="0" max="360" value="90">
+                  <input type="range" id="grad-angle" data-grad-angle min="0" max="360" value="90">
                   <span class="val" data-angle-val>90°</span>
                 </div>
               </div>
@@ -112,7 +126,7 @@
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261220-gradient-edit"></script>
 </body>
 </html>

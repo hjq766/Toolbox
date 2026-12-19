@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>工时计算器 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="计算净工时与加班时长，支持跨夜班次、自定义补贴和打车报销时间">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/work_hours/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="工时计算器 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="计算净工时与加班时长，支持跨夜班次、自定义补贴和打车报销时间">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/work_hours/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"工时计算器","url":"https://tools.jqnest.top/tools/work_hours/","description":"计算净工时与加班时长，支持跨夜班次、自定义补贴和打车报销时间","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="../_shared/picker.css?v=20261205-modal-unified">
+  <link rel="stylesheet" href="./tool.css">
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="work_hours">
+  <div class="page-shell">
+    <main class="page-main">
+      <div class="container">
+        <div class="tool-layout">
+          <header class="tool-header" data-tool-header></header>
+          <div class="tool-body grid u-gap-3" data-work-hours>
+            <div class="grid grid-2">
+              <section class="panel" aria-labelledby="wh-shift">
+                <h2 class="panel-title" id="wh-shift">上下班时间</h2>
+                <div class="btn-group u-mb-3" aria-label="班次预设" role="group">
+                  <button class="btn is-sm" type="button" data-shift="day">09:00 日班</button>
+                  <button class="btn is-sm" type="button" data-shift="early">09:30 弹性</button>
+                  <button class="btn is-sm" type="button" data-shift="late">10:00 弹性</button>
+                  <button class="btn is-sm" type="button" data-shift="night">22:00–06:00 夜班</button>
+                </div>
+                <div class="grid grid-2 u-gap-3">
+                  <div class="field">
+                    <label class="field-label" for="wh-start">上班时间</label>
+                    <input class="input u-mono" id="wh-start" type="text" inputmode="numeric" data-input="start" value="09:00" placeholder="如 0930">
+                  </div>
+                  <div class="field">
+                    <div class="u-row u-between u-gap-2">
+                      <label class="field-label" for="wh-end" data-output="end-label">预计下班</label>
+                      <button class="btn is-sm is-ghost" type="button" data-action="auto-end" hidden>自动算</button>
+                    </div>
+                    <input class="input u-mono" id="wh-end" type="text" inputmode="numeric" data-input="end" value="18:30" placeholder="如 1900" aria-describedby="wh-overnight">
+                  </div>
+                  <label class="field">
+                    <span class="field-label">休息时长</span>
+                    <span class="input-group">
+                      <input class="input u-mono" type="number" min="0" max="1440" step="1" data-input="rest" value="90">
+                      <span class="addon u-no-shrink u-nowrap">分钟</span>
+                    </span>
+                  </label>
+                  <label class="field">
+                    <span class="field-label">每天应工作（不含休息）</span>
+                    <span class="input-group">
+                      <input class="input u-mono" type="number" min="0.25" max="24" step="0.25" data-input="standard" value="8">
+                      <span class="addon u-no-shrink u-nowrap">小时</span>
+                    </span>
+                  </label>
+                </div>
+                <p class="field-hint u-mt-3 u-mb-0" id="wh-overnight" data-output="overnight">预计下班会随上班时间和休息时长更新。下班后可直接改成打卡时间。</p>
+              </section>
+
+              <section class="panel" aria-labelledby="wh-result">
+                <h2 class="panel-title" id="wh-result">单日工时</h2>
+                <div class="stat" aria-live="polite" aria-atomic="true">
+                  <div class="stat-label" data-output="net-label">预计工作时间</div>
+                  <strong class="stat-value" data-output="net">—</strong>
+                </div>
+                <div class="u-mt-2">
+                  <div class="result-row"><span class="u-muted">从上班到下班</span><strong data-output="gross">—</strong></div>
+                  <div class="result-row"><span class="u-muted">加班时长</span><strong data-output="overtime">—</strong></div>
+                </div>
+                <p class="field-hint u-mt-2 u-mb-0" data-output="basis">加班按超出标准净工时的部分计算。</p>
+                <p class="field-error u-mt-2 u-mb-0" data-output="shift-error" role="status" hidden></p>
+              </section>
+            </div>
+
+            <section class="panel wh-company" aria-labelledby="wh-company">
+              <div class="u-row u-between u-mb-3">
+                <h2 class="panel-title u-mb-0" id="wh-company">加班补贴与打车</h2>
+                <div class="btn-group">
+                  <button class="btn is-sm" type="button" data-action="example">试试弹性班示例</button>
+                  <button class="btn is-sm" type="button" data-action="load" hidden>载入我的规则</button>
+                </div>
+              </div>
+
+              <div class="grid wh-company-layout">
+                <div class="wh-rule-list">
+                  <section class="wh-rule" aria-labelledby="wh-start-rule">
+                    <h3 class="u-text-sm u-mb-0" id="wh-start-rule">加班起算</h3>
+                    <div class="u-col u-gap-2">
+                      <fieldset class="opt-row u-mt-0" data-input="mode" aria-labelledby="wh-start-rule" data-choice>
+                        <label class="btn"><input type="radio" name="choice-work_hours-mode" value="standard" checked>标准工时后</label>
+                        <label class="btn"><input type="radio" name="choice-work_hours-mode" value="fixed">固定时间后</label>
+                        <label class="btn"><input type="radio" name="choice-work_hours-mode" value="rolling">工作满时长</label>
+                      </fieldset>
+                      <label class="field" data-rolling hidden>
+                        <span class="field-label">正常班次几小时（含休息）</span>
+                        <input class="input u-mono" type="number" min="0.25" max="24" step="0.25" data-input="span" value="9">
+                      </label>
+                      <div class="u-col u-gap-2" data-fixed hidden>
+                        <div class="field">
+                          <label class="field-label" for="wh-fixed">几点开始算加班</label>
+                          <input class="input u-mono" id="wh-fixed" type="text" inputmode="numeric" data-input="fixed" value="18:00" placeholder="如 1800">
+                        </div>
+                        <label class="checkbox"><input type="checkbox" data-input="fixedNext"> 起算时间在次日</label>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="wh-rule" aria-labelledby="wh-subsidy-rule">
+                    <h3 class="u-text-sm u-mb-0" id="wh-subsidy-rule">加班补贴</h3>
+                    <div class="u-col u-gap-2">
+                      <label class="input-group">
+                        <span class="sr-only">每小时补贴金额</span>
+                        <input class="input u-mono u-min-0" type="number" min="0" max="1000000" step="0.01" data-input="rate" placeholder="选填">
+                        <span class="addon u-no-shrink u-nowrap" aria-hidden="true">元 / 小时</span>
+                      </label>
+                      <div class="u-col u-gap-2" data-subsidy-options hidden>
+                        <label class="field">
+                          <span class="field-label">最多补贴几小时</span>
+                          <input class="input u-mono" type="number" min="0.5" max="24" step="0.5" data-input="cap" placeholder="留空不限">
+                        </label>
+                        <label class="checkbox"><input type="checkbox" data-input="rounding"> 不足一小时按分钟算</label>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="wh-rule" aria-labelledby="wh-taxi-rule">
+                    <div class="u-col u-gap-2">
+                      <h3 class="u-text-sm u-mb-0" id="wh-taxi-rule">打车报销</h3>
+                      <span class="field-hint">填写最早可报销的时间</span>
+                    </div>
+                    <div class="u-col u-gap-2">
+                      <input class="input u-mono" id="wh-taxi" type="text" inputmode="numeric" data-input="taxi" placeholder="选填，如 22 或 2230" aria-label="最早可报销的时间（选填）">
+                      <div class="u-col u-gap-2" data-taxi-options hidden>
+                        <label class="checkbox"><input type="checkbox" data-input="taxiComparison" checked> 刚好到点也算</label>
+                        <label class="checkbox"><input type="checkbox" data-input="taxiNext"> 报销时间在次日</label>
+                      </div>
+                    </div>
+                  </section>
+
+                  <p class="field-error u-mt-2 u-mb-0" data-output="rule-error" role="status" hidden></p>
+                  <div class="u-mt-2" data-save-controls hidden>
+                    <button class="btn is-sm" type="button" data-action="save">保存我的规则</button>
+                  </div>
+                </div>
+
+                <section class="wh-company-summary" aria-labelledby="wh-company-summary" aria-live="polite">
+                  <h3 class="panel-title" id="wh-company-summary">补贴与报销结果</h3>
+                  <p class="field-hint u-mt-0 u-mb-0" data-company-empty>填入补贴金额或报销时间，这里会显示结果。</p>
+                  <div data-company-results hidden>
+                    <div class="u-mb-3" data-subsidy-total hidden>
+                      <div class="stat-label" data-output="subsidy-label">预计加班补贴</div>
+                      <strong class="stat-value" data-output="subsidy">—</strong>
+                    </div>
+                    <div class="result-row" hidden><span class="u-muted">开始有补贴</span><strong data-output="first-pay">—</strong></div>
+                    <div class="result-row" hidden><span class="u-muted">拿满补贴</span><strong data-output="full-pay">—</strong></div>
+                    <div class="result-row" hidden><span class="u-muted">打车报销</span><strong data-output="taxi-result">—</strong></div>
+                  </div>
+                </section>
+              </div>
+            </section>
+
+            <div class="grid grid-2">
+              <section class="panel" aria-labelledby="wh-period">
+                <h2 class="panel-title" id="wh-period">每周和每月工时</h2>
+                <p class="field-hint u-mt-0 u-mb-3">按每天相同的工时推算，自动扣除放假并计入调休补班。</p>
+                <div class="grid grid-2 u-gap-3">
+                  <div class="field">
+                    <span class="field-label">平时哪几天上班</span>
+                    <fieldset class="opt-row u-mt-0" data-input="roster" aria-label="每周排班" data-choice>
+                      <label class="btn"><input type="radio" name="choice-work_hours-roster" value="five" checked>双休</label>
+                      <label class="btn"><input type="radio" name="choice-work_hours-roster" value="six">单休</label>
+                      <label class="btn"><input type="radio" name="choice-work_hours-roster" value="custom">自选上班日</label>
+                    </fieldset>
+                  </div>
+                  <div class="field">
+                    <span class="field-label" id="wh-month-label">选择月份</span>
+                    <input class="input u-mono" type="month" min="1900-01" max="2099-12" placeholder="年-月（如 2026-11）" data-input="month" aria-labelledby="wh-month-label">
+                    <div class="u-row u-gap-2" data-month-pickers role="group" aria-labelledby="wh-month-label" hidden>
+                      <div class="pk" data-pick-year></div>
+                      <div class="pk" data-pick-month></div>
+                      <button class="btn is-sm is-ghost" type="button" data-action="current-month">本月</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="u-row u-gap-2 u-mt-2" data-roster-days role="group" aria-label="每周上班日" hidden>
+                  <label class="checkbox"><input type="checkbox" data-weekday="1" checked> 周一</label>
+                  <label class="checkbox"><input type="checkbox" data-weekday="2" checked> 周二</label>
+                  <label class="checkbox"><input type="checkbox" data-weekday="3" checked> 周三</label>
+                  <label class="checkbox"><input type="checkbox" data-weekday="4" checked> 周四</label>
+                  <label class="checkbox"><input type="checkbox" data-weekday="5" checked> 周五</label>
+                  <label class="checkbox"><input type="checkbox" data-weekday="6"> 周六</label>
+                  <label class="checkbox"><input type="checkbox" data-weekday="0"> 周日</label>
+                </div>
+                <p class="field-hint u-mt-2 u-mb-0" data-output="calendar-note" role="status" hidden></p>
+                <div class="grid grid-2 u-gap-3 u-mt-3" aria-live="polite">
+                  <div>
+                    <div class="result-row"><span class="u-muted">本周应上班</span><strong data-output="week-days">—</strong></div>
+                    <div class="result-row"><span class="u-muted">本周工时</span><strong data-output="week-net">—</strong></div>
+                    <div class="result-row" hidden><span class="u-muted">其中加班</span><strong data-output="week-overtime">—</strong></div>
+                  </div>
+                  <div>
+                    <div class="result-row"><span class="u-muted">所选月应上班</span><strong data-output="month-days">—</strong></div>
+                    <div class="result-row"><span class="u-muted">所选月工时</span><strong data-output="month-net">—</strong></div>
+                    <div class="result-row" hidden><span class="u-muted">其中加班</span><strong data-output="month-overtime">—</strong></div>
+                  </div>
+                </div>
+                <p class="field-hint u-mt-2 u-mb-0"><a data-calendar-source target="_blank" rel="noopener noreferrer" hidden>查看最新放假调休通知</a></p>
+              </section>
+
+              <section class="panel" aria-labelledby="wh-pay">
+                <h2 class="panel-title" id="wh-pay">薪资估算</h2>
+                <p class="field-hint u-mt-0 u-mb-3">填入月薪即可自动估算日薪和时薪。</p>
+                <div class="grid grid-2 u-gap-3">
+                  <label class="field">
+                    <span class="field-label">月薪（元）</span>
+                    <input class="input u-mono" type="number" min="0" max="1000000000" step="0.01" data-input="salary" placeholder="例如 8000">
+                  </label>
+                  <div class="field">
+                    <span class="field-label">日薪按几天折算</span>
+                    <fieldset class="opt-row u-mt-0" data-input="payBasis" aria-label="月薪折算天数" data-choice>
+                      <label class="btn"><input type="radio" name="choice-work_hours-payBasis" value="standard" checked>21.75 天</label>
+                      <label class="btn"><input type="radio" name="choice-work_hours-payBasis" value="month">按排班天数</label>
+                      <label class="btn"><input type="radio" name="choice-work_hours-payBasis" value="custom">自填天数</label>
+                    </fieldset>
+                  </div>
+                </div>
+                <label class="field u-mt-2" data-custom-pay-days hidden>
+                  <span class="field-label">公司使用的计薪天数</span>
+                  <input class="input u-mono" type="number" min="0.01" max="31" step="0.01" data-input="payDays" placeholder="输入天数">
+                </label>
+                <p class="field-hint u-mt-2 u-mb-0" data-output="pay-note">按 21.75 天、每天 8 小时折算。</p>
+                <a class="field-hint u-mt-1" data-pay-source href="https://www.cnjx.gov.cn/Jczwgk/show/3609151.html" target="_blank" rel="noopener noreferrer">人社部工资折算通知</a>
+                <div class="u-col u-gap-2 u-mt-2" data-salary-results hidden>
+                  <div class="grid grid-2 u-gap-3">
+                    <div class="result-row"><span class="u-muted">日薪</span><strong data-output="daily-pay">—</strong></div>
+                    <div class="result-row"><span class="u-muted">时薪</span><strong data-output="hourly-pay">—</strong></div>
+                  </div>
+                  <div class="result-row" hidden><span class="u-muted">加班补贴</span><strong data-output="overtime-pay">—</strong></div>
+                  <div class="result-row" hidden><span class="u-muted">当天估算合计</span><strong data-output="total-pay">—</strong></div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261205-modal-unified"></script>
+</body>
+</html>

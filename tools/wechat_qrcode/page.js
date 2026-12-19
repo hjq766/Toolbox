@@ -1,13 +1,11 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
 import { $, on } from '../../public/scripts/utils/dom.js';
 import { showToast } from '../../public/scripts/components/toast.js';
 
 mountToolHeader();
 
-/* ========== state ========== */
 let currentUrl = '';
 
-/* ========== DOM ========== */
 const idInput     = $('[data-wechat-id]');
 const placeholder = $('[data-placeholder]');
 const loadingEl   = $('[data-loading]');
@@ -17,7 +15,6 @@ const resultEl    = $('[data-result]');
 const qrImg       = $('[data-qr-img]');
 const exportPanel = $('[data-export]');
 
-/* ========== helpers ========== */
 function showState(state) {
   placeholder.hidden = state !== 'idle';
   loadingEl.hidden   = state !== 'loading';
@@ -25,7 +22,6 @@ function showState(state) {
   resultEl.hidden    = state !== 'result';
 }
 
-/* ========== generate ========== */
 on($('[data-action="generate"]'), 'click', generate);
 on(idInput, 'keydown', e => { if (e.key === 'Enter') generate(); });
 
@@ -60,7 +56,6 @@ async function generate() {
   }
 }
 
-/* ========== download ========== */
 on($('[data-action="download"]'), 'click', () => {
   if (!currentUrl) return showToast('请先生成二维码');
   const id = idInput.value.trim();
@@ -71,7 +66,6 @@ on($('[data-action="download"]'), 'click', () => {
   showToast('开始下载');
 });
 
-/* ========== clear ========== */
 on($('[data-action="clear"]'), 'click', () => {
   idInput.value = '';
   currentUrl = '';

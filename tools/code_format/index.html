@@ -3,16 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>代码格式化 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>代码格式化 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="HTML/CSS/JS/TS/Python/SQL/XML/JSON/JSONL/YAML 格式化与校验，支持压缩、格式转换及继续处理">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/code_format/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="代码格式化 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="HTML/CSS/JS/TS/Python/SQL/XML/JSON/JSONL/YAML 格式化与校验，支持压缩、格式转换及继续处理">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/code_format/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"代码格式化","url":"https://tools.jqnest.top/tools/code_format/","description":"HTML/CSS/JS/TS/Python/SQL/XML/JSON/JSONL/YAML 格式化与校验，支持压缩、格式转换及继续处理","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
-  <script src="../../public/vendor/beautify.min.js" defer></script>
-  <script src="../../public/vendor/beautify-css.min.js" defer></script>
-  <script src="../../public/vendor/beautify-html.min.js" defer></script>
+  <link rel="stylesheet" href="../_shared/image-handoff.css?v=20261205-handoff-repair">
+  <style>
+    [data-code-workspace] { --code-editor-height: 65vh; }
+    [data-code-workspace] :is(.cm-editor, [data-editor]) {
+      height: var(--code-editor-height);
+      min-height: var(--code-editor-height);
+      max-height: var(--code-editor-height);
+    }
+    .code-editor-head { display: grid; grid-template-columns: minmax(var(--space-12), 1fr) minmax(0, auto) minmax(var(--space-12), 1fr); align-items: center; gap: var(--space-3); padding-block: var(--space-1) var(--space-3); }
+    .code-editor-head > .editor-toolbar-shell { padding: 0; }
+    .code-editor-head .code-file-details { text-align: right; }
+    [data-code-workspace] .editor-toolbar-history.is-first { border-inline-start: 0; padding-inline-start: 0; }
+    .code-csv-dialog [data-table-preview] { max-height: calc(var(--space-20) * 3); overflow: auto; }
+    .code-csv-dialog .data-table { width: max-content; min-width: 100%; white-space: nowrap; }
+    [data-continue-trigger] > :disabled { pointer-events: none; }
+  </style>
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="code_format">
   <div class="page-shell"><main class="page-main"><div class="container">
@@ -20,56 +44,67 @@
       <header class="tool-header" data-tool-header></header>
       <div class="tool-body">
 
-        <div class="panel">
-          <!-- 工具栏第一行：语言 -->
-          <div class="u-row u-gap-3 u-mb-4" style="flex-wrap:wrap;justify-content:space-between;align-items:center">
-            <div class="tabs" role="tablist">
-              <button class="tab-btn is-active" data-lang="auto">自动</button>
-              <button class="tab-btn" data-lang="javascript">JS</button>
-              <button class="tab-btn" data-lang="css">CSS</button>
-              <button class="tab-btn" data-lang="html">HTML</button>
-              <button class="tab-btn" data-lang="python">PY</button>
-              <button class="tab-btn" data-lang="sql">SQL</button>
-            </div>
-            <div class="u-row u-gap-3" style="align-items:center">
-              <div class="tabs" role="tablist">
-                <button class="tab-btn is-active" data-style="default">默认</button>
-                <button class="tab-btn" data-style="compact">紧凑</button>
+        <div class="grid grid-sidebar u-items-start" style="--sidebar-w:calc(var(--space-20) * 2)">
+          <section class="panel u-col u-gap-3" aria-label="代码语言选择">
+            <label class="panel upload-panel is-inner is-compact u-col u-gap-2" data-upload><i class="icon-20" data-lucide="upload" aria-hidden="true"></i><span class="u-text-xs">导入文件</span><input type="file" aria-label="导入代码文件" hidden data-file></label>
+            <h3 class="panel-title u-mb-0">语言</h3>
+            <fieldset class="opt-row is-grid is-sm u-mt-0" data-language data-choice aria-label="代码语言"><label class="btn"><input type="radio" name="format-language" value="auto" checked>自动</label><label class="btn"><input type="radio" name="format-language" value="javascript">JS</label><label class="btn"><input type="radio" name="format-language" value="typescript">TS</label><label class="btn"><input type="radio" name="format-language" value="jsx">JSX</label><label class="btn"><input type="radio" name="format-language" value="tsx">TSX</label><label class="btn"><input type="radio" name="format-language" value="css">CSS</label><label class="btn"><input type="radio" name="format-language" value="html">HTML</label><label class="btn"><input type="radio" name="format-language" value="xml">XML</label><label class="btn"><input type="radio" name="format-language" value="json">JSON</label><label class="btn"><input type="radio" name="format-language" value="jsonl">JSONL</label><label class="btn"><input type="radio" name="format-language" value="yaml">YAML</label><label class="btn"><input type="radio" name="format-language" value="python">Python</label><label class="btn"><input type="radio" name="format-language" value="sql">SQL</label><label class="btn"><input type="radio" name="format-language" value="text">纯文本</label></fieldset>
+            <div class="field u-mb-0" data-dialect-field hidden><span class="field-label u-mb-0">SQL 方言</span><fieldset class="opt-row is-grid is-sm u-mt-0" data-dialect data-choice aria-label="SQL 方言"><label class="btn"><input type="radio" name="format-dialect" value="standard" checked>标准 SQL</label><label class="btn"><input type="radio" name="format-dialect" value="mysql">MySQL</label><label class="btn"><input type="radio" name="format-dialect" value="postgresql">PostgreSQL</label><label class="btn"><input type="radio" name="format-dialect" value="sqlite">SQLite</label></fieldset><label class="checkbox u-text-xs u-mt-2"><input type="checkbox" data-uppercase checked>关键字大写</label></div>
+          </section>
+          <section class="panel u-col u-gap-3" data-code-workspace>
+          <div>
+            <div class="code-editor-head">
+            <span class="u-muted u-text-xs u-truncate" data-file-name></span>
+            <div class="editor-toolbar" role="group" aria-label="代码编辑工具">
+              <button class="btn is-sm is-ghost" type="button" data-action="compress">紧凑化</button>
+              <button class="btn is-sm is-ghost" type="button" data-action="remove-comments">去注释</button>
+              <button class="btn is-sm is-ghost" type="button" data-action="validate" hidden>仅校验</button>
+              <button class="btn is-sm is-ghost" type="button" data-action="to-json" hidden>转为 JSON</button>
+              <button class="btn is-sm is-ghost" type="button" data-action="to-yaml" hidden>转为 YAML</button>
+              <button class="btn is-sm is-ghost" type="button" data-action="to-jsonl" hidden>转为 JSONL</button>
+              <div class="editor-toolbar-parameter" data-indent-field>
+                <button class="btn is-sm is-ghost" type="button" popovertarget="code-format-indent-panel" aria-expanded="false" aria-haspopup="dialog">缩进 <span data-indent-summary>4 空格</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i></button>
+                <div class="popover editor-toolbar-panel" id="code-format-indent-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="排版缩进">
+                  <fieldset class="opt-row is-sm u-mt-0" data-indent data-choice aria-label="排版缩进"><label class="btn"><input type="radio" name="format-indent" value="2">2 空格</label><label class="btn"><input type="radio" name="format-indent" value="4" checked>4 空格</label></fieldset>
+                </div>
               </div>
-              <label class="btn is-sm" style="cursor:pointer">
-                <i data-lucide="upload"></i> 导入
-                <input type="file" accept=".js,.css,.html,.htm,.py,.sql,.php,.java,.cpp,.c,.rb,.ts,.jsx,.tsx" hidden data-file>
-              </label>
-            </div>
-          </div>
-
-          <!-- 编辑器 -->
-          <textarea class="textarea u-mono" data-editor style="min-height:460px;font-size:var(--text-sm)" placeholder="粘贴代码，或拖拽文件到此处…"></textarea>
-
-          <!-- 底部：操作 + 统计 -->
-          <div class="u-row u-gap-3 u-mt-4" style="flex-wrap:wrap;justify-content:space-between;align-items:center">
-            <div class="btn-group">
-              <button class="btn is-primary" type="button" data-action="format">格式化</button>
-              <button class="btn" type="button" data-action="compress">压缩</button>
-              <button class="btn" type="button" data-action="remove-comments">移除注释</button>
-            </div>
-            <div class="u-row u-gap-3" style="align-items:center">
-              <span class="u-muted" style="font-size:var(--text-sm)">
-                <span data-stat="lang">-</span> · <span data-stat="lines">0 行</span> · <span data-stat="size">0 B</span>
-              </span>
-              <div class="btn-group">
-                <button class="btn" type="button" data-action="copy">复制</button>
-                <button class="btn" type="button" data-action="download">导出</button>
-                <button class="btn is-ghost" type="button" data-action="clear">清空</button>
+              <label class="field u-mb-0" data-width-field><span class="field-label">行宽</span><input class="input is-sm" type="number" value="80" min="40" max="240" step="1" required aria-label="换行参考宽度" data-print-width></label>
+              <div class="editor-toolbar-parameter">
+                <button class="btn is-sm is-ghost is-icon" type="button" data-find-trigger popovertarget="code-format-find-panel" aria-haspopup="dialog" aria-expanded="false" aria-label="查找"><i class="icon-16" data-lucide="search" aria-hidden="true"></i></button>
+                <div class="popover editor-toolbar-panel" id="code-format-find-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="查找">
+                  <div class="u-col u-gap-2">
+                    <label class="field u-mb-0"><span class="field-label">查找</span><input class="input is-sm" type="search" data-find-input placeholder="关键字" autocomplete="off" enterkeyhint="search"></label>
+                    <label class="checkbox u-text-xs u-mb-0"><input type="checkbox" data-find-case>区分大小写</label>
+                    <div class="btn-group u-mt-0">
+                      <button class="btn is-sm" type="button" data-find-prev>上一个</button>
+                      <button class="btn is-sm is-primary" type="button" data-find-next>下一个</button>
+                    </div>
+                  </div>
+                </div>
               </div>
+              <div class="u-row editor-toolbar-history" role="group" aria-label="撤销与重做">
+                <button class="btn is-sm is-ghost is-icon" type="button" data-command="undo" aria-label="撤销" disabled><i class="icon-16" data-lucide="undo-2" aria-hidden="true"></i></button>
+                <button class="btn is-sm is-ghost is-icon" type="button" data-command="redo" aria-label="重做" disabled><i class="icon-16" data-lucide="redo-2" aria-hidden="true"></i></button>
+              </div>
+              <label class="checkbox u-text-xs"><input type="checkbox" checked data-wrap>自动换行</label>
             </div>
+            <div class="code-file-details u-muted u-text-xs u-truncate"><span data-size>0 B</span><span aria-hidden="true"> · </span><span data-language-hint></span></div>
+            </div>
+            <textarea class="textarea u-mono" data-editor aria-label="待处理代码" placeholder="粘贴代码，或拖拽文件导入…"></textarea>
           </div>
+          <div class="u-row u-gap-2" data-feedback hidden><p class="field-error u-mb-0" data-message role="alert"></p><button class="btn is-sm" type="button" data-action="locate-error" hidden>定位错误</button></div>
+          <div class="u-row u-between u-gap-2">
+            <div class="btn-group"><button class="btn is-primary" type="button" data-action="format" disabled>格式化代码</button><button class="btn" type="button" data-action="copy" disabled>复制代码</button><button class="btn" type="button" data-action="download" disabled>下载代码</button><button class="btn" type="button" data-action="csv" hidden>导出 CSV</button><span class="u-row" data-continue-trigger aria-describedby="code-continue-hint"><button class="btn" type="button" data-action="continue" disabled>继续处理</button></span><button class="btn is-ghost" type="button" data-action="clear" disabled>清空</button></div>
+            <div class="u-row u-gap-2 u-muted u-text-xs"><span data-stats>0 行</span><span data-cursor title="第 1 行，第 1 列" aria-label="第 1 行，第 1 列">第 1 行，第 1 列</span></div>
+          </div>
+          <span class="sr-only" id="code-continue-hint" data-continue-hint>输入代码后可继续处理。</span>
+          </section>
         </div>
-
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261218-find-popover"></script>
+  <script type="module" src="../_shared/editor-toolbar.js?v=20261219-toolbar-fields"></script>
 </body>
 </html>

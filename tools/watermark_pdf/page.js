@@ -1,26 +1,26 @@
-/* 0. 导入 */
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
+import { openPdfDocument } from '../_shared/tool-dependencies.js?v=20261212-wide-animation';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
 import { $, $$, on, delegate, debounce } from '../../public/scripts/utils/dom.js';
 import { showToast } from '../../public/scripts/components/toast.js';
 import { downloadBlob } from '../../public/scripts/utils/download.js';
 import { drawTextWatermark, drawImageWatermark } from '../_shared/watermark-core.js';
-import { initUploadZone } from '../_shared/upload-zone.js';
-import { initWatermarkUI } from '../_shared/watermark-ui.js';
+import { initUploadZone } from '../_shared/upload-zone.js?v=20261205-editor-fit-drop';
+import { initWatermarkUI } from '../_shared/watermark-ui.js?v=20261122-ui-controls';
+import { receivePdfs } from '../_shared/pdf-handoff.js?v=20261119-pdf-flow';
+import { bindPdfSend } from '../_shared/pdf-actions.js?v=20261212-wide-animation';
 
 mountToolHeader();
 
-/* 1. 常量 */
-const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-/* 2. 状态 */
 let pdfDoc        = null;
 let pdfFileBytes  = null;
 let currentPage   = 1;
 let selectedPages = [];
+let busy = false;
 
-/* 3. DOM 引用 */
 const dropEl    = $('[data-drop]');
 const fileEl    = $('[data-file]');
+const asideEl   = $('aside');
 const previewEl = $('[data-preview]');
 const canvasEl  = $('[data-canvas]');
 const ctx       = canvasEl.getContext('2d');
@@ -28,23 +28,33 @@ const pageInfo  = $('[data-page-info]');
 const prevBtn   = $('[data-nav="prev"]');
 const nextBtn   = $('[data-nav="next"]');
 const dlBtn     = $('[data-action="download"]');
+const sendBtn   = $('[data-action="send-pdf"]');
 const clearBtn  = $('[data-action="clear"]');
 const progEl    = $('[data-progress]');
 const barEl     = $('[data-bar]');
 const progText  = $('[data-progress-text]');
+const invalidateSend = bindPdfSend(sendBtn, async () => [await createPdfResult()]);
 
-/* 4. 共享水印 UI */
 const debouncedRender = debounce(() => renderPage(currentPage), 200);
 const wmUI = initWatermarkUI({ onChanged: debouncedRender });
+on(asideEl, 'input', invalidateSend);
+on(asideEl, 'change', invalidateSend);
+on(asideEl, 'click', event => {
+  if (!event.target.closest('[data-action="send-pdf"]')) invalidateSend();
+});
 
-/* 5. 工具函数 */
-
-function initPdfJs() {
-  const lib = window['pdfjs-dist/build/pdf'];
-  if (!lib) { showToast('pdf.js 尚未加载，请稍后重试', { type: 'warn' }); return null; }
-  lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
-  return lib;
+function setBusy(value) {
+  busy = value;
+  fileEl.disabled = busy;
+  dlBtn.disabled = sendBtn.disabled = busy || !pdfFileBytes;
+  clearBtn.disabled = busy || !pdfDoc;
+  asideEl.inert = busy || !pdfDoc;
+  asideEl.classList.toggle('is-inactive', !pdfDoc);
+  previewEl.hidden = !pdfDoc;
+  dropEl.hidden = Boolean(pdfDoc);
+  progEl.hidden = !busy || !pdfDoc;
 }
+
 
 async function renderPage(num) {
   if (!pdfDoc) return;
@@ -67,6 +77,7 @@ async function renderPage(num) {
   } catch (err) { console.error(err); showToast('页面渲染失败', { type: 'error' }); }
 }
 
+
 function updatePageNav() {
   if (!pdfDoc) return;
   pageInfo.textContent = `第 ${currentPage} 页，共 ${pdfDoc.numPages} 页`;
@@ -79,51 +90,62 @@ function updatePageRange() {
   const rangeType = $('[data-range-type] .active')?.dataset.range;
   if (rangeType === 'all') {
     selectedPages = Array.from({ length: pdfDoc.numPages }, (_, i) => i + 1);
-    return;
-  }
-  const raw = $('[data-page-range]')?.value.trim() || '';
-  selectedPages = [];
-  if (!raw) { selectedPages = Array.from({ length: pdfDoc.numPages }, (_, i) => i + 1); return; }
-  raw.split(',').forEach(part => {
-    const sp = part.trim().split('-');
-    if (sp.length === 1) {
-      const p = parseInt(sp[0]);
-      if (p > 0 && p <= pdfDoc.numPages) selectedPages.push(p);
-    } else if (sp.length === 2) {
-      const a = parseInt(sp[0]), b = parseInt(sp[1]);
-      if (a > 0 && b >= a) for (let i = a; i <= b && i <= pdfDoc.numPages; i++) selectedPages.push(i);
+  } else {
+    const raw = $('[data-page-range]')?.value.trim() || '';
+    selectedPages = [];
+    if (!raw) {
+      selectedPages = Array.from({ length: pdfDoc.numPages }, (_, i) => i + 1);
+    } else {
+      raw.split(',').forEach(part => {
+        const sp = part.trim().split('-');
+        if (sp.length === 1) {
+          const p = parseInt(sp[0]);
+          if (p > 0 && p <= pdfDoc.numPages) selectedPages.push(p);
+        } else if (sp.length === 2) {
+          const a = parseInt(sp[0]), b = parseInt(sp[1]);
+          if (a > 0 && b >= a) for (let i = a; i <= b && i <= pdfDoc.numPages; i++) selectedPages.push(i);
+        }
+      });
+      selectedPages = [...new Set(selectedPages)].sort((a, b) => a - b);
     }
-  });
-  selectedPages = [...new Set(selectedPages)].sort((a, b) => a - b);
+  }
+  const hintEl = $('[data-range-hint]');
+  if (hintEl) {
+    hintEl.hidden = rangeType !== 'custom';
+    if (rangeType === 'custom') hintEl.textContent = `已选择 ${selectedPages.length} / ${pdfDoc.numPages} 页`;
+  }
 }
 
 async function loadPdf(file) {
+  if (busy) return showToast('正在处理 PDF，请稍候', { type: 'warn' });
   if (!file || file.type !== 'application/pdf') { showToast('请选择有效的 PDF 文件', { type: 'warn' }); return; }
-  const pdfjsLib = initPdfJs();
-  if (!pdfjsLib) return;
+  invalidateSend();
+  pdfDoc?.loadingTask.destroy().catch(() => {});
+  pdfDoc = null;
+  pdfFileBytes = null;
+  setBusy(true);
   try {
-    if (pdfDoc) pdfDoc.destroy();
     const rawBytes = await file.arrayBuffer();
-    pdfFileBytes = rawBytes.slice(0);
-    pdfDoc = await pdfjsLib.getDocument({ data: rawBytes }).promise;
+    const savedBytes = rawBytes.slice(0);
+    pdfDoc = await openPdfDocument(rawBytes);
+    pdfFileBytes = savedBytes;
     currentPage = 1;
     updatePageRange();
-    dropEl.hidden = true;
-    previewEl.hidden = false;
-    dlBtn.disabled = false;
-    clearBtn.disabled = false;
     updatePageNav();
     renderPage(1);
-  } catch (err) { console.error(err); showToast('PDF 加载失败', { type: 'error' }); }
+  } catch (err) {
+    console.error(err);
+    showToast('PDF 加载失败', { type: 'error' });
+  } finally {
+    setBusy(false);
+  }
 }
 
-/* 6. 事件绑定 */
 initUploadZone({ dropEl, fileEl, onFiles: files => loadPdf(files[0]), accept: 'pdf' });
 
 on(prevBtn, 'click', () => { if (currentPage > 1) { currentPage--; updatePageNav(); renderPage(currentPage); } });
 on(nextBtn, 'click', () => { if (pdfDoc && currentPage < pdfDoc.numPages) { currentPage++; updatePageNav(); renderPage(currentPage); } });
 
-/* 页面范围 */
 delegate($('[data-range-type]'), 'click', '[data-range]', (e, btn) => {
   $$('.btn', $('[data-range-type]')).forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
@@ -146,9 +168,8 @@ delegate(document.body, 'click', '[data-quick]', (e, btn) => {
   updatePageRange();
 });
 
-/* 下载 PDF */
-on(dlBtn, 'click', async () => {
-  if (!pdfDoc || !pdfFileBytes) return;
+async function createPdfResult() {
+  if (busy || !pdfDoc || !pdfFileBytes) return;
   if (typeof PDFLib === 'undefined') { showToast('pdf-lib 尚未加载，请稍后重试', { type: 'warn' }); return; }
   updatePageRange();
   if (!selectedPages.length) { showToast('请选择要添加水印的页面', { type: 'warn' }); return; }
@@ -156,18 +177,20 @@ on(dlBtn, 'click', async () => {
   if (wmUI.type === 'text' && !opts.text.trim()) { showToast('请输入水印文字', { type: 'warn' }); return; }
   if (wmUI.type === 'image' && !wmUI.image) { showToast('请上传水印图片', { type: 'warn' }); return; }
 
-  dlBtn.disabled = true;
-  progEl.hidden = false;
+  setBusy(true);
   barEl.style.width = '0%';
 
   try {
     const existingPdf = await PDFLib.PDFDocument.load(pdfFileBytes);
     const newPdf      = await PDFLib.PDFDocument.create();
 
+    const totalPages = existingPdf.getPageCount();
+    const copiedPages = await newPdf.copyPages(existingPdf, Array.from({ length: totalPages }, (_, i) => i));
+    copiedPages.forEach(p => newPdf.addPage(p));
+
     for (let i = 0; i < selectedPages.length; i++) {
       const pageNum = selectedPages[i];
-      const [page]  = await newPdf.copyPages(existingPdf, [pageNum - 1]);
-      newPdf.addPage(page);
+      const page = newPdf.getPage(pageNum - 1);
       const { width, height } = page.getSize();
 
       const tmp = document.createElement('canvas');
@@ -178,7 +201,7 @@ on(dlBtn, 'click', async () => {
       if (wmUI.type === 'text')       drawTextWatermark(tCtx, pageOpts);
       else if (wmUI.type === 'image') drawImageWatermark(tCtx, pageOpts);
 
-      const wmBytes = await fetch(tmp.toDataURL('image/png')).then(r => r.arrayBuffer());
+      const wmBytes = await new Promise(res => tmp.toBlob(async b => res(await b.arrayBuffer()), 'image/png'));
       const wmImg   = await newPdf.embedPng(wmBytes);
       page.drawImage(wmImg, { x: 0, y: 0, width, height });
 
@@ -188,13 +211,21 @@ on(dlBtn, 'click', async () => {
     }
 
     const pdfBytes = await newPdf.save();
-    downloadBlob(pdfBytes, 'watermarked.pdf', 'application/pdf');
-    showToast('PDF 导出成功');
+    return { file: new Blob([pdfBytes], { type: 'application/pdf' }), name: 'watermarked.pdf' };
   } catch (err) { console.error(err); showToast('PDF 导出失败', { type: 'error' }); }
-  finally { dlBtn.disabled = false; progEl.hidden = true; }
-});
+  finally {
+    setBusy(false);
+  }
+}
 
-/* 清空水印 */
+on(dlBtn, 'click', async () => {
+  const result = await createPdfResult();
+  if (!result) return;
+  downloadBlob(result.file, result.name);
+  showToast('PDF 导出成功');
+});
+receivePdfs(([file]) => loadPdf(file));
+
 on(clearBtn, 'click', () => {
   wmUI.clear();
   debouncedRender();

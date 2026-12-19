@@ -3,18 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>世界时间 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>世界时间 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="实时查看世界各地当前时间">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/worldtime/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="世界时间 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="实时查看世界各地当前时间">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/worldtime/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"世界时间","url":"https://tools.jqnest.top/tools/worldtime/","description":"实时查看世界各地当前时间","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css">
   <style>
     .wt-hero {
       background: linear-gradient(135deg, var(--color-brand), hsl(200 90% 55%));
-      color: #fff; border-radius: var(--radius-lg); padding: var(--space-6) var(--space-4);
+      color: var(--fg-on-brand); border-radius: var(--radius-lg); padding: var(--space-6) var(--space-4);
       text-align: center;
     }
     .wt-hero-time { font-size: var(--text-4xl); font-weight: 700; font-feature-settings: 'tnum'; letter-spacing: .04em; }
@@ -23,6 +34,7 @@
     .wt-card .card-body { padding: var(--space-3); }
     .wt-card-time { font-size: var(--text-xl); font-weight: 700; font-feature-settings: 'tnum'; }
   </style>
+  <script src="../../public/vendor/data/geo/world.js?v=20261121-geo2"></script>
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="worldtime">
   <div class="page-shell"><main class="page-main"><div class="container">
@@ -30,20 +42,20 @@
       <header class="tool-header" data-tool-header></header>
       <div class="tool-body">
 
-        <!-- 北京时间 -->
         <div class="wt-hero">
           <div style="font-size:var(--text-sm);opacity:.75;margin-bottom:var(--space-1)">北京时间 (UTC+8)</div>
           <div class="wt-hero-time" data-bj-time>--:--:--</div>
           <div style="font-size:var(--text-sm);opacity:.7;margin-top:var(--space-1)" data-bj-date>----年--月--日</div>
         </div>
 
-        <!-- 世界城市 -->
         <div class="grid grid-auto-sm" data-grid></div>
+
+        <p class="field-hint u-muted" style="margin:0;text-align:center">时区采用 <a href="https://www.iana.org/time-zones" target="_blank" rel="noopener noreferrer">IANA 时区数据库</a>，由浏览器计算当地时间。</p>
 
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261205-table-model"></script>
 </body>
 </html>

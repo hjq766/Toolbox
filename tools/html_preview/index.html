@@ -3,16 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HTML 实时预览 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>HTML 实时预览 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="在线编辑 HTML/CSS/JS 并实时预览，支持多设备与导出">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/html_preview/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="HTML 实时预览 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="在线编辑 HTML/CSS/JS 并实时预览，支持多设备与导出">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/html_preview/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"HTML 实时预览","url":"https://tools.jqnest.top/tools/html_preview/","description":"在线编辑 HTML/CSS/JS 并实时预览，支持多设备与导出","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
-  <link rel="stylesheet" href="./tool.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <link rel="stylesheet" href="./tool.css?v=20261204-cm6">
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="html_preview">
   <div class="page-shell"><main class="page-main"><div class="container">
@@ -21,11 +30,11 @@
       <div class="tool-body">
 
         <div class="panel u-row u-between" style="flex-wrap:wrap;gap:var(--space-3)">
-          <div class="tabs" role="tablist" aria-label="设备切换">
-            <button class="tab-btn is-active" data-device="desktop" type="button">桌面</button>
-            <button class="tab-btn" data-device="laptop" type="button">笔电</button>
-            <button class="tab-btn" data-device="tablet" type="button">平板</button>
-            <button class="tab-btn" data-device="mobile" type="button">手机</button>
+          <div class="opt-row" role="group" aria-label="设备切换">
+            <button class="btn is-active" data-device="desktop" type="button">桌面</button>
+            <button class="btn" data-device="laptop" type="button">笔电</button>
+            <button class="btn" data-device="tablet" type="button">平板</button>
+            <button class="btn" data-device="mobile" type="button">手机</button>
           </div>
           <div class="btn-group">
             <button class="btn is-sm" type="button" data-export="html">导出 HTML</button>
@@ -34,17 +43,21 @@
           </div>
         </div>
 
-        <div class="hp-split">
+        <div class="tabs hp-view-tabs" data-preview-views role="group" aria-label="工作区视图">
+          <button class="tab-btn is-active" type="button" data-pane="edit" aria-pressed="true">编辑代码</button>
+          <button class="tab-btn" type="button" data-pane="preview" aria-pressed="false">实时预览</button>
+        </div>
+        <div class="hp-split" data-active-pane="edit">
           <div class="hp-editors">
-            <div class="panel hp-editor cm-embed">
+            <div class="panel hp-editor cm-embed cm-fill">
               <div class="hp-editor-head"><span class="hp-dot" style="background:#e44d26"></span>HTML</div>
               <textarea class="hp-textarea" data-editor="html" spellcheck="false" placeholder="<!-- HTML -->"></textarea>
             </div>
-            <div class="panel hp-editor cm-embed">
+            <div class="panel hp-editor cm-embed cm-fill">
               <div class="hp-editor-head"><span class="hp-dot" style="background:#1572b6"></span>CSS</div>
               <textarea class="hp-textarea" data-editor="css" spellcheck="false" placeholder="/* CSS */"></textarea>
             </div>
-            <div class="panel hp-editor cm-embed">
+            <div class="panel hp-editor cm-embed cm-fill">
               <div class="hp-editor-head"><span class="hp-dot" style="background:#f0db4f"></span>JavaScript</div>
               <textarea class="hp-textarea" data-editor="js" spellcheck="false" placeholder="// JavaScript"></textarea>
             </div>
@@ -55,11 +68,12 @@
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
           </div>
         </div>
+        <p class="field-hint" data-runtime-error role="status" hidden></p>
 
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261212-wide-animation"></script>
 </body>
 </html>

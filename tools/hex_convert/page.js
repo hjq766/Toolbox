@@ -1,4 +1,4 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
 import { $, $$, on } from '../../public/scripts/utils/dom.js';
 import { copyText } from '../../public/scripts/utils/clipboard.js';
 import { showToast } from '../../public/scripts/components/toast.js';
@@ -6,6 +6,7 @@ import { showToast } from '../../public/scripts/components/toast.js';
 mountToolHeader();
 
 const inputs = $$('input[data-base]');
+const standardError = $('[data-standard-error]');
 
 function parseVal(str, base) {
   const s = String(str).trim();
@@ -27,18 +28,15 @@ function parseVal(str, base) {
 function updateFromSource(source) {
   const base = Number(source.dataset.base);
   const raw = source.value.trim();
-  // 清除所有错误态
-  inputs.forEach(i => i.classList.remove('is-error'));
-  if (!raw) { inputs.forEach(i => { if (i !== source) i.value = ''; }); return; }
   const n = parseVal(raw, base);
-  if (Number.isNaN(n)) {
-    source.classList.add('is-error');
-    return;
-  }
+  const invalid = Number.isNaN(n);
+  standardError.hidden = !invalid;
   for (const el of inputs) {
+    if (el === source && invalid) el.setAttribute('aria-invalid', 'true');
+    else el.removeAttribute('aria-invalid');
     if (el === source) continue;
     const b = Number(el.dataset.base);
-    el.value = (n < 0 ? '-' : '') + Math.abs(n).toString(b).toUpperCase();
+    el.value = !raw || invalid ? '' : (n < 0 ? '-' : '') + Math.abs(n).toString(b).toUpperCase();
   }
 }
 
@@ -49,16 +47,17 @@ const dec = inputs.find(i => i.dataset.base === '10');
 dec.value = '255';
 updateFromSource(dec);
 
-// 自定义进制
 const cVal  = $('[data-custom-value]');
 const cFrom = $('[data-custom-from]');
 const cTo   = $('[data-custom-to]');
 const cOut  = $('[data-custom-result]');
+const cCopy = $('[data-copy-custom]');
 
 function updateCustom() {
   const from = Math.max(2, Math.min(36, Number(cFrom.value) || 10));
   const to   = Math.max(2, Math.min(36, Number(cTo.value)   || 16));
   const n = parseVal(cVal.value, from);
+  cCopy.disabled = n == null || Number.isNaN(n);
   if (n == null) { cOut.textContent = '—'; return; }
   if (Number.isNaN(n)) { cOut.textContent = '输入不符合源进制'; return; }
   cOut.textContent = (n < 0 ? '-' : '') + Math.abs(n).toString(to).toUpperCase();
@@ -66,12 +65,7 @@ function updateCustom() {
 [cVal, cFrom, cTo].forEach(el => on(el, 'input', updateCustom));
 updateCustom();
 
-on($('[data-copy-custom]'), 'click', async () => {
+on(cCopy, 'click', async () => {
   const ok = await copyText(cOut.textContent);
   showToast(ok ? '已复制结果' : '复制失败', { type: ok ? 'success' : 'error' });
 });
-
-/* 错误态最小样式（注入一次） */
-const style = document.createElement('style');
-style.textContent = `.input.is-error{border-color:var(--color-danger);box-shadow:0 0 0 3px hsl(0 78% 58%/.18)}`;
-document.head.appendChild(style);

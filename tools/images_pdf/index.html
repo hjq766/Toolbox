@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>图片转 PDF · 极趣导航-在线工具箱</title>
+  <meta name="description" content="多张 JPG、PNG、WebP 按顺序合成 PDF，一图一页，支持 A4 与图片比例">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/images_pdf/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="图片转 PDF · 极趣导航-在线工具箱">
+  <meta property="og:description" content="多张 JPG、PNG、WebP 按顺序合成 PDF，一图一页，支持 A4 与图片比例">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/images_pdf/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"图片转 PDF","url":"https://tools.jqnest.top/tools/images_pdf/","description":"多张 JPG、PNG、WebP 按顺序合成 PDF，一图一页，支持 A4 与图片比例","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="../_shared/image-handoff.css?v=20261205-handoff-repair">
+  <link rel="stylesheet" href="../_shared/pdf-page-viewer.css?v=20261118-pdf-cleanup">
+  <script src="../../public/vendor/libs/pdf-lib.min.js?v=20261204-vendor-organize" defer></script>
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="images_pdf">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+        <div class="grid grid-sidebar-r" style="--sidebar-w:calc(4 * var(--space-20))">
+          <div class="u-col u-gap-3">
+            <label class="panel u-col u-gap-2 upload-panel" data-drop>
+              <i data-lucide="upload" aria-hidden="true"></i>
+              <span class="u-strong">点击或拖拽图片到此处</span>
+              <span class="field-hint">支持 JPG / PNG / WebP，可多选、拖拽或粘贴</span>
+              <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple hidden data-file>
+            </label>
+
+            <section class="panel" aria-label="PDF 页序" data-pages-panel hidden>
+              <div class="u-row u-between u-mb-2">
+                <button class="btn is-sm" type="button" data-action="add">添加图片</button>
+                <div class="u-row u-gap-2">
+                  <div class="field">
+                    <div class="btn-group" role="group" aria-label="按文件名排序" data-sort-actions>
+                      <button class="btn is-sm" type="button" data-sort="asc">文件名升序</button>
+                      <button class="btn is-sm" type="button" data-sort="desc">文件名降序</button>
+                    </div>
+                  </div>
+                  <button class="btn is-sm is-ghost" type="button" data-action="clear">清空</button>
+                </div>
+              </div>
+              <div data-page-viewer></div>
+              <form class="u-row u-gap-2 u-mt-3" data-move-form>
+                <label class="u-row u-gap-1 u-text-sm">当前图片移至第
+                  <input class="input pdf-page-number" type="number" min="1" step="1" value="1" aria-label="移动目标页码" data-move-page>
+                  页
+                </label>
+                <button class="btn is-sm" type="submit">移动</button>
+              </form>
+            </section>
+          </div>
+
+          <aside aria-label="PDF 设置">
+            <div class="panel">
+              <h2 class="panel-title">页面设置</h2>
+              <div class="field">
+                <span class="field-label">页面尺寸</span>
+                <fieldset class="opt-row u-mt-0" data-page-size aria-label="页面尺寸" data-choice>
+                  <label class="btn"><input type="radio" name="choice-images_pdf-page-size" value="a4" checked>A4 纸张</label>
+                  <label class="btn"><input type="radio" name="choice-images_pdf-page-size" value="image">按图片比例</label>
+                </fieldset>
+              </div>
+              <p class="field-hint u-mt-2 u-mb-0" data-page-hint>A4 随图片自动横竖排，等比居中。</p>
+              <div class="field u-mt-3">
+                <span class="field-label">图片质量</span>
+                <fieldset class="opt-row is-grid u-mt-0" data-image-quality aria-label="图片质量" data-choice>
+                  <label class="btn"><input type="radio" name="choice-images_pdf-image-quality" value="original" checked>原画质</label>
+                  <label class="btn is-stack"><input type="radio" name="choice-images_pdf-image-quality" value="balanced"><span>均衡</span><small>长边最多 2560px</small></label>
+                  <label class="btn is-stack"><input type="radio" name="choice-images_pdf-image-quality" value="compact"><span>小体积</span><small>长边最多 1600px</small></label>
+                </fieldset>
+              </div>
+              <p class="field-hint u-mt-2 u-mb-0">均衡和小体积会压缩图片，透明背景保留。文字截图建议使用原画质。</p>
+            </div>
+
+            <div class="panel">
+              <div class="result-row">
+                <span class="u-muted">PDF 页数</span>
+                <strong data-page-count>0 页</strong>
+              </div>
+              <div class="act-group u-mt-3">
+                <button class="btn is-primary is-block" type="button" data-action="download" disabled>下载 PDF</button>
+                <button class="btn is-block" type="button" data-action="send-pdf" disabled>继续处理 PDF</button>
+              </div>
+              <p class="field-hint u-mt-2 u-mb-0">图片在当前浏览器转换，无需上传。</p>
+              <div class="u-mt-3" role="status" aria-live="polite" data-progress hidden>
+                <div class="progress"><div class="progress-bar" data-progress-bar></div></div>
+                <div class="field-hint u-mt-1" data-progress-text></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <p class="field-hint u-mt-0 u-mb-0 u-text-center">
+          PDF 处理由开源项目
+          <a href="https://github.com/Hopding/pdf-lib" target="_blank" rel="noopener noreferrer">pdf-lib</a>
+          （MIT）提供。
+        </p>
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261212-wide-animation"></script>
+</body>
+</html>

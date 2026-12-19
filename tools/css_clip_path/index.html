@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>CSS 裁剪形状 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="可视化生成 clip-path 裁剪形状，支持预设、多边形拖点、圆形/椭圆/内缩与 CSS 导出">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/css_clip_path/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="CSS 裁剪形状 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="可视化生成 clip-path 裁剪形状，支持预设、多边形拖点、圆形/椭圆/内缩与 CSS 导出">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/css_clip_path/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CSS 裁剪形状","url":"https://tools.jqnest.top/tools/css_clip_path/","description":"可视化生成 clip-path 裁剪形状，支持预设、多边形拖点、圆形/椭圆/内缩与 CSS 导出","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="./tool.css?v=20261122-ui-controls">
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="css_clip_path">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+        <div class="grid grid-sidebar-r" style="--sidebar-w:330px;align-items:start">
+          <section class="u-col u-gap-4">
+            <section class="panel">
+              <div class="css-preview-head">
+                <div class="css-preview-head__meta">
+                  <h3 class="panel-title">实时预览</h3>
+                  <p class="hint">布局盒子保持矩形，视觉区域由 clip-path 裁剪。</p>
+                </div>
+                <div class="editor-toolbar" role="group" aria-label="裁剪形状编辑工具">
+                <div class="opt-row is-sm u-mt-0" data-type-tabs>
+                  <button class="btn is-active is-sm is-icon" type="button" data-type="polygon" aria-label="多边形"><svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 9 18 21H6L2 9Z"/></svg><span class="sr-only">多边形</span></button>
+                  <button class="btn is-sm is-icon" type="button" data-type="circle" aria-label="圆形"><svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><span class="sr-only">圆形</span></button>
+                  <button class="btn is-sm is-icon" type="button" data-type="ellipse" aria-label="椭圆"><svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="6"/></svg><span class="sr-only">椭圆</span></button>
+                  <button class="btn is-sm is-icon" type="button" data-type="inset" aria-label="内缩"><svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="2" opacity=".35"/><rect x="6" y="6" width="12" height="12" rx="1"/></svg><span class="sr-only">内缩</span></button>
+                </div>
+                <button class="btn is-sm is-icon is-ghost" type="button" data-action="add-point" data-polygon-action aria-label="添加顶点"><i class="icon-16" data-lucide="plus" aria-hidden="true"></i><span class="sr-only">添加顶点</span></button>
+                <button class="btn is-sm is-icon is-ghost" type="button" data-action="delete-point" data-polygon-action aria-label="删除选中顶点"><i class="icon-16" data-lucide="minus" aria-hidden="true"></i><span class="sr-only">删除选中顶点</span></button>
+                <button class="btn is-ghost is-sm is-icon" type="button" data-action="center-points" data-polygon-action aria-label="居中多边形"><i class="icon-16" data-lucide="crosshair" aria-hidden="true"></i><span class="sr-only">居中多边形</span></button>
+                <button class="btn is-ghost is-sm is-icon" type="button" data-action="reset-polygon" data-polygon-action aria-label="重置多边形"><i class="icon-16" data-lucide="rotate-ccw" aria-hidden="true"></i><span class="sr-only">重置多边形</span></button>
+                <label class="field"><span class="u-row u-between"><span class="field-label">预览尺寸</span><span class="u-muted u-text-xs" data-val="preview-size">72%</span></span><input type="range" min="42" max="96" value="72" data-preview-size></label>
+                <div class="editor-toolbar-parameter" data-panel="circle" hidden>
+                  <button class="btn is-sm is-ghost" type="button" popovertarget="cp-circle-panel" aria-haspopup="dialog" aria-expanded="false">
+                    <span>圆形</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <div class="popover editor-toolbar-panel" id="cp-circle-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="圆形参数">
+                    <div class="u-col u-gap-3">
+                      <label class="field"><span class="u-row u-between"><span class="field-label">半径</span><span class="u-muted u-text-xs" data-val="circle-radius">42%</span></span><input type="range" min="5" max="80" value="42" data-circle="radius"></label>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">中心 X</span><span class="u-muted u-text-xs" data-val="circle-x">50%</span></span><input type="range" min="0" max="100" value="50" data-circle="x"></label>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">中心 Y</span><span class="u-muted u-text-xs" data-val="circle-y">50%</span></span><input type="range" min="0" max="100" value="50" data-circle="y"></label>
+                    </div>
+                  </div>
+                </div>
+                <div class="editor-toolbar-parameter" data-panel="ellipse" hidden>
+                  <button class="btn is-sm is-ghost" type="button" popovertarget="cp-ellipse-panel" aria-haspopup="dialog" aria-expanded="false">
+                    <span>椭圆</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <div class="popover editor-toolbar-panel" id="cp-ellipse-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="椭圆参数">
+                    <div class="u-col u-gap-3">
+                      <label class="field"><span class="u-row u-between"><span class="field-label">横向半径</span><span class="u-muted u-text-xs" data-val="ellipse-rx">48%</span></span><input type="range" min="5" max="90" value="48" data-ellipse="rx"></label>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">纵向半径</span><span class="u-muted u-text-xs" data-val="ellipse-ry">34%</span></span><input type="range" min="5" max="90" value="34" data-ellipse="ry"></label>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">中心 X</span><span class="u-muted u-text-xs" data-val="ellipse-x">50%</span></span><input type="range" min="0" max="100" value="50" data-ellipse="x"></label>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">中心 Y</span><span class="u-muted u-text-xs" data-val="ellipse-y">50%</span></span><input type="range" min="0" max="100" value="50" data-ellipse="y"></label>
+                    </div>
+                  </div>
+                </div>
+                <div class="editor-toolbar-parameter" data-panel="inset" hidden>
+                  <button class="btn is-sm is-ghost" type="button" popovertarget="cp-inset-panel" aria-haspopup="dialog" aria-expanded="false">
+                    <span>内缩</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <div class="popover editor-toolbar-panel" id="cp-inset-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="内缩参数">
+                    <div class="u-col u-gap-3">
+                      <label class="field"><span class="u-row u-between"><span class="field-label">上</span><span class="u-muted u-text-xs" data-val="inset-top">8%</span></span><input type="range" min="0" max="45" value="8" data-inset="top"></label>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">右</span><span class="u-muted u-text-xs" data-val="inset-right">8%</span></span><input type="range" min="0" max="45" value="8" data-inset="right"></label>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">下</span><span class="u-muted u-text-xs" data-val="inset-bottom">8%</span></span><input type="range" min="0" max="45" value="8" data-inset="bottom"></label>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">左</span><span class="u-muted u-text-xs" data-val="inset-left">8%</span></span><input type="range" min="0" max="45" value="8" data-inset="left"></label>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">圆角</span><span class="u-muted u-text-xs" data-val="inset-radius">24px</span></span><input type="range" min="0" max="80" value="24" data-inset="radius"></label>
+                    </div>
+                  </div>
+                </div>
+                <div class="editor-toolbar-parameter">
+                  <button class="btn is-sm is-ghost" type="button" popovertarget="cp-appearance-panel" aria-haspopup="dialog" aria-expanded="false">
+                    <span>外观</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <div class="popover editor-toolbar-panel" id="cp-appearance-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="预览外观">
+                    <fieldset class="opt-row is-sm u-mt-0" data-demo-style aria-label="预览外观" data-choice>
+                      <label class="btn"><input type="radio" name="choice-css_clip_path-demo-style" value="gradient" checked>渐变卡片</label>
+                      <label class="btn"><input type="radio" name="choice-css_clip_path-demo-style" value="photo">图片感背景</label>
+                      <label class="btn"><input type="radio" name="choice-css_clip_path-demo-style" value="solid">纯色块</label>
+                      <label class="btn"><input type="radio" name="choice-css_clip_path-demo-style" value="label">标签按钮</label>
+                    </fieldset>
+                  </div>
+                </div>
+              </div>
+                <span class="badge css-preview-head__badge" data-type-badge>polygon</span>
+              </div>
+              <div class="cp-canvas editor-preview" data-canvas>
+                <div class="cp-demo-wrap" data-demo-wrap>
+                  <div class="cp-demo" data-demo>
+                    <div class="cp-demo-inner">
+                      <span class="cp-demo-kicker">CSS</span>
+                      <strong>Clip-path</strong>
+                      <span>Shape preview</span>
+                    </div>
+                  </div>
+                </div>
+                <svg class="cp-lines" data-lines viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+                <div class="cp-handles" data-handles></div>
+              </div>
+              <div class="summary-grid u-mt-4">
+                <div class="summary-item">
+                  <div class="val" data-point-count>6</div>
+                  <div class="label">控制点</div>
+                </div>
+                <div class="summary-item">
+                  <div class="val" data-shape-label>多边形</div>
+                  <div class="label">形状类型</div>
+                </div>
+              </div>
+            </section>
+            <section class="panel">
+              <h3 class="panel-title">CSS 输出</h3>
+              <pre class="u-text-sm u-mt-0 u-mb-0" data-css-output aria-label="CSS 输出"></pre>
+              <div class="btn-group u-mt-3">
+                <button class="btn is-primary" type="button" data-action="copy-css">复制 CSS</button>
+                <button type="button" class="btn" data-css-preview hidden>在 HTML 中预览</button>
+                <button class="btn" type="button" data-action="copy-html">复制 HTML</button>
+              </div>
+              <div class="u-mt-3">
+                <label class="switch-item"><input type="checkbox" checked data-drop-shadow><span>导出 drop-shadow 包裹层</span></label>
+              </div>
+              <details class="tool-details u-mt-3">
+                <summary>HTML 示例</summary>
+                <pre class="u-text-sm u-mt-2 u-mb-0" data-html-output aria-label="HTML 示例"></pre>
+              </details>
+            </section>
+          </section>
+          <aside class="u-col u-gap-4">
+            <div class="panel" data-panel="polygon">
+              <h3 class="panel-title">预设与控制点</h3>
+              <div class="cp-preset-grid" data-preset-grid></div>
+              <div class="cp-point-list u-mt-3" data-point-list></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261220-color-fields"></script>
+  <script type="module" src="../_shared/editor-toolbar.js?v=20261219-toolbar-tooltips"></script>
+</body>
+</html>

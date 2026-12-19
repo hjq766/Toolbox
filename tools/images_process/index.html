@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>图片转换与压缩 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="批量转 JPG、PNG、WebP，支持 HEIC 导入、调整尺寸、指定大小和前后对比">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/images_process/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="图片转换与压缩 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="批量转 JPG、PNG、WebP，支持 HEIC 导入、调整尺寸、指定大小和前后对比">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/images_process/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"图片转换与压缩","url":"https://tools.jqnest.top/tools/images_process/","description":"批量转 JPG、PNG、WebP，支持 HEIC 导入、调整尺寸、指定大小和前后对比","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="../_shared/image-preview.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="../_shared/preview-grid.css?v=20261212-preview-thumb-height">
+  <link rel="stylesheet" href="../_shared/image-handoff.css?v=20261205-handoff-repair">
+  <link rel="stylesheet" href="./tool.css?v=20261217-toolbar-panel">
+  <script src="../../public/vendor/libs/jszip.min.js?v=20261204-vendor-organize" defer></script>
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="images_process">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+
+        <div data-image-workspace>
+          <div class="u-col u-gap-3" data-stage-column>
+            <div data-image-upload-main>
+              <label class="panel u-col u-gap-2 upload-panel is-inner is-comfortable" data-drop>
+                <i data-lucide="upload"></i>
+                <div>
+                  <div class="u-strong">添加图片</div>
+                  <div class="u-muted u-text-xs">支持静图、GIF／APNG／动态 WebP 和 HEIC／HEIF</div>
+                </div>
+                <input type="file" accept="image/*,.heic,.heif" multiple hidden data-file aria-label="添加图片">
+                <input type="file" accept="image/*,.heic,.heif" multiple webkitdirectory hidden data-file-dir>
+                <button class="btn is-sm is-ghost" type="button" data-pick-dir title="选择文件夹，自动递归导入所有图片">选择文件夹</button>
+              </label>
+            </div>
+
+            <section class="panel" data-process-preview aria-label="当前图片预览" hidden>
+              <div data-image-preview-header></div>
+              <div class="image-preview-stage">
+                <div class="editor-toolbar" role="group" aria-label="图片处理工具" data-preview-toolbar>
+                  <div class="u-row" data-image-navigation hidden>
+                    <button class="btn is-sm is-ghost is-icon" type="button" data-image-step="-1" aria-label="上一张"><i class="icon-16" data-lucide="chevron-left" aria-hidden="true"></i></button>
+                    <span class="zoom-label" data-image-position aria-live="polite"></span>
+                    <button class="btn is-sm is-ghost is-icon" type="button" data-image-step="1" aria-label="下一张"><i class="icon-16" data-lucide="chevron-right" aria-hidden="true"></i></button>
+                  </div>
+                  <div class="u-row editor-toolbar-modes" role="group" aria-label="预览模式">
+                    <button class="btn is-sm is-ghost" type="button" data-view="original" aria-pressed="true">原图</button>
+                    <button class="btn is-sm is-ghost" type="button" data-view="compare" aria-pressed="false" hidden>对比</button>
+                    <button class="btn is-sm is-ghost" type="button" data-view="result" aria-pressed="false" hidden>成品</button>
+                  </div>
+                  <div class="editor-toolbar-parameter">
+                    <button class="btn is-sm is-ghost" type="button" popovertarget="process-format-panel" aria-haspopup="dialog" aria-expanded="false">
+                      <span>格式</span><span class="editor-toolbar-value" data-format-value>原格式</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="popover editor-toolbar-panel" id="process-format-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="输出格式">
+                      <div class="u-col u-gap-2">
+                        <fieldset class="opt-row u-mt-0" aria-label="输出格式" data-output-format data-process-format-choice data-choice>
+                          <label class="btn"><input type="radio" name="image-output-format" value="original" checked>保留原格式</label>
+                          <label class="btn"><input type="radio" name="image-output-format" value="jpg">JPG</label>
+                          <label class="btn"><input type="radio" name="image-output-format" value="png">PNG</label>
+                          <label class="btn"><input type="radio" name="image-output-format" value="webp">WebP</label>
+                          <label class="btn" data-animated-format hidden><input type="radio" name="image-output-format" value="gif">GIF</label>
+                          <label class="btn" data-animated-format hidden><input type="radio" name="image-output-format" value="apng">APNG</label>
+                        </fieldset>
+                        <p class="hint u-mt-0 u-mb-0" data-jpg-hint hidden>透明区域会填充为白色。</p>
+                        <label class="checkbox" data-alpha-option hidden><input type="checkbox" data-preserve-alpha checked>保留透明度</label>
+                        <div class="u-col u-gap-2" data-animation-settings hidden>
+                          <div class="field-label">动画输出</div>
+                          <fieldset class="opt-row u-mt-0" data-animation-mode data-choice aria-label="动画输出方式">
+                            <label class="btn"><input type="radio" name="image-animation-mode" value="preserve" checked>保留动画</label>
+                            <label class="btn"><input type="radio" name="image-animation-mode" value="frame">导出静态帧</label>
+                          </fieldset>
+                          <p class="hint u-mt-0 u-mb-0" data-animation-output-hint>保留每帧时长和循环次数。</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="editor-toolbar-parameter">
+                    <button class="btn is-sm is-ghost" type="button" popovertarget="process-size-panel" aria-haspopup="dialog" aria-expanded="false">
+                      <span>尺寸</span><span class="editor-toolbar-value" data-size-value>原尺寸</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="popover editor-toolbar-panel" id="process-size-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="输出尺寸">
+                      <div class="u-col u-gap-2">
+                        <fieldset class="opt-row u-mt-0" aria-label="输出尺寸" data-output-size data-process-size-choice data-choice>
+                          <label class="btn"><input type="radio" name="image-output-size" value="original" checked>原尺寸</label>
+                          <label class="btn"><input type="radio" name="image-output-size" value="scale">比例</label>
+                          <label class="btn"><input type="radio" name="image-output-size" value="maxside">限制长边</label>
+                          <label class="btn"><input type="radio" name="image-output-size" value="custom">自定义</label>
+                          <label class="btn"><input type="radio" name="image-output-size" value="square">方形</label>
+                        </fieldset>
+                        <div data-scale-option hidden>
+                          <fieldset class="opt-row is-sm u-mt-0" data-output-scale data-choice aria-label="缩放比例">
+                            <label class="btn"><input type="radio" name="image-output-scale" value="0.5" checked>0.5×</label>
+                            <label class="btn"><input type="radio" name="image-output-scale" value="0.75">0.75×</label>
+                            <label class="btn"><input type="radio" name="image-output-scale" value="2">2×</label>
+                          </fieldset>
+                        </div>
+                        <div class="input-group" data-long-edge-option hidden>
+                          <input class="input" type="number" min="1" step="1" placeholder="如 1920" aria-label="长边上限" data-long-edge>
+                          <span class="addon">px</span>
+                        </div>
+                        <div class="u-col u-gap-2" data-custom-size hidden>
+                          <div class="grid grid-2 u-gap-2">
+                            <div class="input-group"><input class="input" type="number" min="1" step="1" placeholder="宽" aria-label="输出宽度" data-width><span class="addon">px</span></div>
+                            <div class="input-group"><input class="input" type="number" min="1" step="1" placeholder="高" aria-label="输出高度" data-height><span class="addon">px</span></div>
+                          </div>
+                          <label class="checkbox"><input type="checkbox" data-lock-aspect checked>保持每张图片的比例</label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="editor-toolbar-parameter">
+                    <button class="btn is-sm is-ghost" type="button" popovertarget="process-volume-panel" aria-haspopup="dialog" aria-expanded="false">
+                      <span data-volume-name>画质</span><span class="editor-toolbar-value" data-volume-value>80%</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="popover editor-toolbar-panel" id="process-volume-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="体积">
+                      <div class="u-col u-gap-2">
+                        <label class="opt-card"><input type="radio" name="image-compression-method" value="none" data-compression-method><span>清晰优先</span></label>
+                        <label class="opt-card"><input type="radio" name="image-compression-method" value="quality" data-compression-method checked><span>自定义画质</span></label>
+                        <div class="u-col u-gap-2" data-quality-control>
+                          <label class="field-label u-mb-0" for="image-encoding-quality">编码质量</label>
+                          <div class="range-row">
+                            <input id="image-encoding-quality" type="range" data-quality min="10" max="100" value="80">
+                            <span class="val" data-quality-val>80%</span>
+                          </div>
+                        </div>
+                        <p class="hint u-mt-0 u-mb-0" data-mixed-quality-hint hidden>画质用于 JPG 和 WebP，PNG 会单独做无损优化。</p>
+                        <label class="opt-card"><input type="radio" name="image-compression-method" value="target" data-compression-method><span>指定大小</span></label>
+                        <div data-target-size hidden>
+                          <label class="field-label" for="image-target-size">目标大小（每张图片）</label>
+                          <div class="u-row u-gap-2 u-mt-1">
+                            <div class="input-group" style="flex:1"><input class="input" type="number" id="image-target-size" data-target-val min="1" step="any" value="200" placeholder="200"></div>
+                            <fieldset class="opt-row u-mt-0" data-target-unit aria-label="目标大小单位" data-choice>
+                              <label class="btn"><input type="radio" name="choice-images_process-target-unit" value="kb" checked>KB</label>
+                              <label class="btn"><input type="radio" name="choice-images_process-target-unit" value="mb">MB</label>
+                            </fieldset>
+                          </div>
+                          <label class="opt-card u-mt-2"><input type="checkbox" data-allow-resize><span>允许降低分辨率</span></label>
+                        </div>
+                        <label class="opt-card"><input type="radio" name="image-compression-method" id="mode-tinypng" value="tinypng" data-compression-method><span>TinyPNG</span></label>
+                        <p class="hint u-mb-0" data-tinypng-hint hidden>需要保留原格式和原始尺寸。</p>
+                      </div>
+                    </div>
+                  </div>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-animation-play aria-label="播放动画" hidden><i class="icon-16" data-lucide="play" aria-hidden="true"></i></button>
+                  <div class="u-row" role="group" aria-label="预览缩放">
+                    <button class="btn is-sm is-ghost is-icon" type="button" data-zoom="out" aria-label="缩小"><i class="icon-16" data-lucide="zoom-out" aria-hidden="true"></i></button>
+                    <button class="btn is-sm is-ghost" type="button" data-actual-size aria-label="按原始像素查看"><span class="zoom-label" data-zoom-label>100%</span></button>
+                    <button class="btn is-sm is-ghost is-icon" type="button" data-zoom="in" aria-label="放大"><i class="icon-16" data-lucide="zoom-in" aria-hidden="true"></i></button>
+                    <button class="btn is-sm is-ghost is-icon" type="button" data-zoom="fit" aria-label="适应窗口"><i class="icon-16" data-lucide="maximize" aria-hidden="true"></i></button>
+                    <button class="btn is-sm is-ghost is-icon" type="button" data-enlarge aria-label="放大当前画面"><i class="icon-16" data-lucide="maximize-2" aria-hidden="true"></i></button>
+                  </div>
+                </div>
+                <div class="image-preview-content" data-comparison-content>
+                  <div class="compression-frame preview-inner" data-comparison-frame hidden>
+                    <canvas data-comparison-after aria-label="成品" hidden></canvas>
+                    <canvas data-comparison-before aria-label="原图" hidden></canvas>
+                    <div class="compression-divider" data-comparison-divider aria-hidden="true" hidden>
+                      <span class="compression-handle"><i class="icon-16" data-lucide="arrow-left-right"></i></span>
+                    </div>
+                    <input class="sr-only" type="range" min="0" max="100" value="50" aria-label="前后对比分隔线" data-comparison-split hidden>
+                  </div>
+                  <div class="compression-labels u-row u-between u-gap-2" data-comparison-labels hidden>
+                    <span class="badge" data-comparison-before-label>原图</span><span class="badge" data-comparison-after-label>成品</span>
+                  </div>
+                  <p class="u-text-xs u-muted u-mb-0" data-comparison-message hidden></p>
+                </div>
+              </div>
+              <div class="u-row u-gap-2 u-mt-2" data-animation-timeline data-editor-commands hidden>
+                <button class="btn is-sm is-ghost is-icon" type="button" data-frame-step="-1" aria-label="上一帧"><i class="icon-16" data-lucide="skip-back" aria-hidden="true"></i></button>
+                <input class="u-grow u-min-0" type="range" min="0" max="1" step="1" value="0" data-animation-time aria-label="动画播放位置">
+                <button class="btn is-sm is-ghost is-icon" type="button" data-frame-step="1" aria-label="下一帧"><i class="icon-16" data-lucide="skip-forward" aria-hidden="true"></i></button>
+                <span class="u-muted u-text-xs u-nowrap" data-animation-clock></span>
+              </div>
+              <p class="hint u-mt-1 u-mb-0" data-animation-status role="status" hidden></p>
+              <p class="u-text-xs u-muted u-mt-2 u-mb-0" data-comparison-summary hidden></p>
+              <p class="hint u-mt-1 u-mb-0" data-pan-hint hidden>按住空格拖动查看细节，Ctrl／⌘ + 滚轮缩放</p>
+            </section>
+          </div>
+
+          <aside class="u-col u-gap-3" data-batch-rail>
+            <div data-image-upload-sidebar hidden></div>
+            <div class="u-col u-gap-3" data-image-settings>
+              <section class="panel u-col u-gap-3">
+                <h3 class="panel-title u-mb-0">当前配方</h3>
+                <p class="u-mb-0" data-recipe>保留原格式 · 原尺寸 · 画质 80%</p>
+                <p class="hint u-mb-0" data-limit-hint hidden></p>
+              </section>
+              <section class="panel u-col u-gap-3">
+                <div class="u-row u-between u-gap-2">
+                  <h3 class="panel-title u-mb-0">TinyPNG</h3>
+                  <span class="badge is-xs" data-tinypng-status>未链接</span>
+                </div>
+                <p class="hint u-mb-0">在工具条的体积里选择 TinyPNG。需要保留原格式和原始尺寸。</p>
+                <div class="popover-anchor" data-tinypng-row>
+                  <button type="button" class="btn is-sm" data-tinypng-setup aria-controls="tinypng-settings" aria-expanded="false">配置 Key</button>
+                  <div class="popover" id="tinypng-settings" data-tinypng-popover role="dialog" aria-label="TinyPNG API Key 设置" hidden>
+                    <div class="u-strong u-text-sm u-mb-2">TinyPNG API Key</div>
+                    <div class="u-row u-gap-1" style="align-items:center">
+                      <input class="input" type="password" data-tinypng-key placeholder="粘贴 API Key" style="flex:1">
+                      <button aria-label="显示或隐藏 Key" class="btn is-sm is-ghost" type="button" data-tinypng-show title="显示或隐藏 Key"><i data-lucide="eye"></i></button>
+                    </div>
+                    <div class="hint u-mt-1">用量请在 TinyPNG 开发者后台查看 · <a href="https://tinify.com/developers" target="_blank" rel="noopener">获取 Key</a></div>
+                    <div class="u-row u-gap-2 u-mt-2">
+                      <button class="btn is-sm is-primary" type="button" data-tinypng-verify>验证并保存</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <details class="tool-details" data-image-naming>
+                <summary>文件命名</summary>
+                <div class="u-mt-2" data-image-naming-panel></div>
+              </details>
+            </div>
+            <section class="panel u-col u-gap-4 image-processing-actions" data-image-export data-processing-actions data-processing-state="editing" aria-label="处理与导出" hidden>
+              <h3 class="panel-title u-mb-0">处理与导出</h3>
+              <p class="u-text-xs u-muted u-mb-0" data-summary role="status" hidden></p>
+              <div data-progress hidden class="u-row u-gap-2">
+                <div class="progress u-grow" role="progressbar" aria-label="图片处理进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress-value>
+                  <div class="progress-bar" data-bar></div>
+                </div>
+                <div class="u-muted u-text-xs" data-progress-text></div>
+              </div>
+              <button class="btn is-primary is-block" type="button" data-action="download" hidden>下载图片</button>
+              <button class="btn is-block" type="button" data-action="cancel-processing" hidden>取消处理</button>
+              <div class="u-col u-gap-2" data-processing-secondary>
+                <button class="btn is-primary is-block" type="button" data-action="process" disabled>处理全部</button>
+                <button class="btn is-ghost is-block" type="button" data-action="process-active" hidden disabled>处理当前图片</button>
+                <button class="btn is-block" type="button" data-action="send-images" title="选择处理结果，带入其他工具" hidden>继续处理</button>
+              </div>
+            </section>
+          </aside>
+
+          <section aria-label="批量图片" data-image-queue hidden>
+            <div class="u-row u-between u-gap-2">
+              <div data-image-batch-header hidden></div>
+              <button class="btn is-sm is-ghost u-no-shrink" type="button" data-action="clear" aria-label="清空图片队列">清空</button>
+            </div>
+            <div class="preview-grid" data-grid></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261217-preview-modes"></script>
+  <script type="module" src="../_shared/editor-toolbar.js?v=20261219-toolbar-fields"></script>
+</body>
+</html>

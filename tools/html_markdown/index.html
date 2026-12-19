@@ -3,16 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HTML 转 Markdown · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>HTML 转 Markdown · 极趣导航-在线工具箱</title>
+  <meta name="description" content="HTML 代码转 Markdown 格式，实时预览">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/html_markdown/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="HTML 转 Markdown · 极趣导航-在线工具箱">
+  <meta property="og:description" content="HTML 代码转 Markdown 格式，实时预览">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/html_markdown/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"HTML 转 Markdown","url":"https://tools.jqnest.top/tools/html_markdown/","description":"HTML 代码转 Markdown 格式，实时预览","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
-  <script src="../../public/vendor/turndown.js" defer></script>
-  <script src="../../public/vendor/marked.min.js" defer></script>
-  <script src="../../public/vendor/purify.min.js" defer></script>
+  <script src="../../public/vendor/libs/marked.min.js?v=20261204-vendor-organize" defer></script>
+  <script src="../../public/vendor/libs/purify.min.js?v=20261204-vendor-organize" defer></script>
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="html_markdown">
   <div class="page-shell"><main class="page-main"><div class="container">
@@ -22,7 +32,6 @@
 
         <div class="panel">
           <div class="grid grid-2" style="grid-template-rows:auto 1fr">
-            <!-- 行 1：标签（同一 grid 行，自动等高） -->
             <div class="u-row" style="align-items:center">
               <label class="field-label" style="margin:0">HTML 源码</label>
             </div>
@@ -33,7 +42,6 @@
                 <button class="tab-btn" type="button" data-view="preview">渲染预览</button>
               </div>
             </div>
-            <!-- 行 2：编辑器（同一 grid 行，顶部完全对齐） -->
             <div class="cm-embed">
               <textarea class="textarea u-mono" data-input="src" style="min-height:420px"
                 placeholder="<h1>Hello</h1>&#10;<p><strong>bold</strong> <em>italic</em></p>"></textarea>
@@ -42,12 +50,13 @@
               <div data-pane="code" class="cm-embed">
                 <textarea class="textarea u-mono" data-output readonly style="min-height:420px"></textarea>
               </div>
-              <div data-pane="preview" hidden style="min-height:420px;max-height:65vh;padding:var(--space-3);border:1px solid var(--border-base);border-radius:var(--radius-md);overflow:auto;line-height:1.7;font-size:var(--text-sm)"></div>
+              <div data-pane="preview" class="prose" hidden style="min-height:420px;max-height:65vh;padding:var(--space-3);border:1px solid var(--border-base);border-radius:var(--radius-md);overflow:auto"></div>
             </div>
           </div>
           <div class="u-row u-gap-3 u-mt-4">
-            <button class="btn is-primary" type="button" data-action="copy"><i data-lucide="copy"></i> 复制 Markdown</button>
-            <button class="btn" type="button" data-action="download"><i data-lucide="download"></i> 导出 .md</button>
+            <button class="btn is-primary" type="button" data-action="copy">复制 Markdown</button>
+            <button class="btn" type="button" data-action="download">导出 .md</button>
+            <button class="btn" type="button" data-action="edit-markdown" hidden>在 Markdown 编辑器中继续</button>
             <button class="btn is-ghost" type="button" data-action="clear">清空</button>
           </div>
         </div>
@@ -55,7 +64,7 @@
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261212-wide-animation"></script>
 </body>
 </html>

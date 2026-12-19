@@ -3,158 +3,245 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SVG 代码编辑 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>SVG 代码编辑 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="SVG 代码编辑、实时预览、元素可视化编辑、裁剪、优化与多格式导出">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/svg_code_editor/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="SVG 代码编辑 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="SVG 代码编辑、实时预览、元素可视化编辑、裁剪、优化与多格式导出">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/svg_code_editor/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SVG 代码编辑","url":"https://tools.jqnest.top/tools/svg_code_editor/","description":"SVG 代码编辑、实时预览、元素可视化编辑、裁剪、优化与多格式导出","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
-  <link rel="stylesheet" href="../_shared/sidebar.css">
-  <style>
-    .editor-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:var(--space-3);height:clamp(500px,70vh,900px)}
-    .editor-grid>.cm-embed{display:flex;flex-direction:column;overflow:hidden;min-height:0}
-    .preview-box{position:relative;background:var(--bg-surface-2);border:1px solid var(--border-base);border-radius:var(--radius-md);overflow:auto;display:flex;align-items:center;justify-content:center;min-height:0}
-    .preview-box svg{max-width:100%;max-height:100%}
-    .checker-bg{position:absolute;inset:0;opacity:.12;background:repeating-conic-gradient(var(--border-base) 0% 25%,transparent 0% 50%) 0 0/20px 20px;pointer-events:none}
-    .bg-bar{position:absolute;top:var(--space-2);right:var(--space-2);z-index:2;display:flex;gap:2px;background:var(--bg-surface);border-radius:var(--radius-sm);padding:2px;border:1px solid var(--border-subtle);opacity:.55;transition:opacity var(--dur-fast)}
-    .bg-bar:hover{opacity:1}
-    .bg-bar button{border:0;background:none;padding:2px 8px;font-size:11px;cursor:pointer;border-radius:3px;color:var(--fg-muted);transition:all var(--dur-fast)}
-    .bg-bar button.active{background:var(--color-brand-soft);color:var(--color-brand)}
-    .stat-strip{display:flex;gap:var(--space-4);padding:var(--space-2) 0;font-size:var(--text-xs);color:var(--fg-muted)}
-    .el-prop{display:flex;align-items:center;gap:var(--space-2)}
-    .el-prop label{font-size:var(--text-xs);min-width:36px;color:var(--fg-muted)}
-    .el-prop .val{font-size:var(--text-xs);min-width:32px;text-align:right;color:var(--fg-muted)}
-    .color-pick{width:28px;height:22px;border:1px solid var(--border-base);cursor:pointer;border-radius:var(--radius-sm);padding:0}
-    @media(max-width:768px){.editor-grid{grid-template-columns:1fr;height:auto}.editor-grid>.cm-embed,.preview-box{min-height:300px;max-height:50vh}}
-  </style>
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261220-color-picker">
+  <link rel="stylesheet" href="../_shared/image-preview.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../_shared/image-handoff.css?v=20261205-popover-glass">
+  <link rel="stylesheet" href="./tool.css?v=20261220-svg-sidebar">
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="svg_code_editor">
   <div class="page-shell"><main class="page-main"><div class="container">
     <div class="tool-layout">
       <header class="tool-header" data-tool-header></header>
       <div class="tool-body">
-
-        <div class="grid grid-sidebar-r" style="--sidebar-w:280px">
-          <!-- 左：编辑器 + 预览 -->
-          <div data-main>
-            <div class="editor-grid">
-              <div class="cm-embed">
-                <textarea class="textarea" data-code spellcheck="false" placeholder="在此粘贴或编写 SVG 代码…"
-                  style="font-family:'SF Mono',Menlo,Monaco,Consolas,monospace;font-size:13px;tab-size:2"></textarea>
-              </div>
-              <div class="preview-box" data-preview>
-                <div class="bg-bar" data-bg-row>
-                  <button class="active" type="button" data-bg="checker" title="棋盘格">棋盘</button>
-                  <button type="button" data-bg="white" title="白色">白</button>
-                  <button type="button" data-bg="dark" title="深色">暗</button>
-                  <button type="button" data-bg="none" title="无">无</button>
+        <div class="grid grid-sidebar-r u-items-start sce-layout">
+          <section class="panel" aria-label="SVG 代码与实时预览">
+            <div data-image-preview-header></div>
+            <div class="editor-toolbar" role="group" aria-label="SVG 编辑工具" data-toolbar>
+              <button type="button" class="btn is-sm is-ghost" data-process="format">格式化</button>
+              <div class="editor-toolbar-parameter">
+                <button type="button" class="btn is-sm is-ghost" popovertarget="sce-optimize" aria-label="优化" aria-haspopup="dialog" aria-expanded="false">优化<i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i></button>
+                <div class="popover editor-toolbar-panel" id="sce-optimize" data-toolbar-panel popover="auto" role="dialog" aria-label="优化">
+                  <div class="u-col u-gap-3">
+                    <button type="button" class="btn" data-process="compact">紧凑化代码</button>
+                    <span class="field-hint">精简会移除注释、元数据和空分组。清理会移除脚本、事件属性及嵌入的 HTML。</span>
+                    <button type="button" class="btn" data-process="optimize">精简 SVG</button>
+                    <button type="button" class="btn" data-process="sanitize">清理脚本与嵌入内容</button>
+                  </div>
                 </div>
-                <div class="checker-bg" data-bg-layer></div>
-                <div style="position:relative;z-index:1;width:100%;height:100%;display:flex;align-items:center;justify-content:center" data-preview-inner></div>
+              </div>
+              <div class="editor-toolbar-parameter">
+                <button type="button" class="btn is-sm is-ghost is-icon" popovertarget="sce-find" aria-label="查找" aria-haspopup="dialog" aria-expanded="false"><i class="icon-16" data-lucide="search" aria-hidden="true"></i></button>
+                <div class="popover editor-toolbar-panel" id="sce-find" data-toolbar-panel popover="auto" role="dialog" aria-label="查找">
+                  <div class="u-col u-gap-3">
+                    <input class="input" type="search" data-search aria-label="查找内容" placeholder="查找代码" autofocus>
+                    <label class="checkbox"><input type="checkbox" data-case>区分大小写</label>
+                    <div class="btn-group"><button class="btn is-sm" type="button" data-find="-1">上一个</button><button class="btn is-sm is-primary" type="button" data-find="1">下一个</button></div>
+                  </div>
+                </div>
+              </div>
+              <div class="u-row editor-toolbar-history" role="group" aria-label="编辑历史与清空">
+                <button type="button" class="btn is-sm is-icon is-ghost" data-command="undo" aria-label="撤销"><i class="icon-16" data-lucide="undo-2" aria-hidden="true"></i></button>
+                <button type="button" class="btn is-sm is-icon is-ghost" data-command="redo" aria-label="重做"><i class="icon-16" data-lucide="redo-2" aria-hidden="true"></i></button>
+                <button type="button" class="btn is-sm is-icon is-ghost" data-reset aria-label="恢复原文"><i class="icon-16" data-lucide="rotate-ccw" aria-hidden="true"></i></button>
+                <button type="button" class="btn is-sm is-icon is-ghost" data-clear aria-label="清空代码"><i class="icon-16" data-lucide="eraser" aria-hidden="true"></i></button>
+              </div>
+              <div class="editor-toolbar-parameter">
+                <button type="button" class="btn is-sm is-ghost" popovertarget="sce-size" aria-label="尺寸" aria-haspopup="dialog" aria-expanded="false">尺寸<i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i></button>
+                <div class="popover editor-toolbar-panel" id="sce-size" data-size-panel data-toolbar-panel popover="auto" role="dialog" aria-label="尺寸">
+                  <div class="u-col u-gap-3">
+                    <div class="grid grid-2">
+                      <label class="field"><span class="field-label">宽度</span><input class="input is-sm" data-width placeholder="自动"></label>
+                      <label class="field"><span class="field-label">高度</span><input class="input is-sm" data-height placeholder="自动"></label>
+                    </div>
+                    <div class="u-row u-between">
+                      <label class="checkbox"><input type="checkbox" data-lock checked>保持比例</label>
+                      <button type="button" class="btn is-sm is-icon is-ghost" data-swap aria-label="交换宽高"><i class="icon-16" data-lucide="arrow-left-right" aria-hidden="true"></i></button>
+                    </div>
+                    <details class="tool-details"><summary>画布范围 · viewBox</summary>
+                      <input class="input is-sm u-mt-2" aria-label="画布范围" data-viewbox placeholder="0 0 200 200">
+                      <button type="button" class="btn is-sm u-mt-2" data-from-box>取画布宽高</button>
+                    </details>
+                    <button class="btn is-primary" type="button" data-size-apply>应用尺寸</button>
+                  </div>
+                </div>
+              </div>
+              <div class="editor-toolbar-parameter">
+                <button type="button" class="btn is-sm is-ghost" popovertarget="sce-crop" aria-label="裁剪" aria-haspopup="dialog" aria-expanded="false">裁剪<i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i></button>
+                <div class="popover editor-toolbar-panel" id="sce-crop" data-crop-panel data-toolbar-panel popover="auto" role="dialog" aria-label="裁剪">
+                  <div class="u-col u-gap-3">
+                    <span class="field-label">裁掉空白后每边保留</span>
+                    <fieldset class="opt-row u-mt-0 is-sm" data-choice data-padding aria-label="每边留白">
+                      <label class="btn"><input type="radio" name="padding" value="0" checked>无</label>
+                      <label class="btn"><input type="radio" name="padding" value="5">5%</label>
+                      <label class="btn"><input type="radio" name="padding" value="10">10%</label>
+                      <label class="btn"><input type="radio" name="padding" value="custom">自定义</label>
+                    </fieldset>
+                    <input class="input" aria-label="自定义留白百分比" type="number" value="15" min="0" max="100" data-margin hidden>
+                    <label class="checkbox"><input type="checkbox" checked data-resize>同步调整宽高</label>
+                    <span class="field-hint" data-crop-info></span>
+                    <span class="field-hint">虚线为估算边界，阴影和滤镜可能超出范围。</span>
+                    <button type="button" class="btn is-primary" data-trim>应用裁剪</button>
+                  </div>
+                </div>
+              </div>
+              <div class="editor-toolbar-parameter">
+                <button type="button" class="btn is-sm is-ghost" popovertarget="sce-bg" aria-label="预览背景" aria-haspopup="dialog" aria-expanded="false"><span class="control-sample" data-bg-sample></span>背景<i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i></button>
+                <div class="popover editor-toolbar-panel" id="sce-bg" data-toolbar-panel popover="auto" role="dialog" aria-label="预览背景">
+                  <div class="u-col u-gap-3">
+                    <span class="field-label">预览背景</span>
+                    <fieldset class="opt-row u-mt-0 is-sm" data-choice data-bg aria-label="预览背景">
+                      <label class="btn"><input type="radio" name="bg" value="transparent" checked>棋盘</label>
+                      <label class="btn"><input type="radio" name="bg" value="white">白色</label>
+                      <label class="btn"><input type="radio" name="bg" value="dark">深色</label>
+                      <label class="btn"><input type="radio" name="bg" value="custom">自定义</label>
+                    </fieldset>
+                    <input type="color" data-custom-bg aria-label="预览自定义颜色" hidden>
+                    <span class="field-hint">仅用于预览，不影响导出。</span>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="btn is-sm is-icon is-ghost" data-zoom="out" aria-label="缩小"><i class="icon-16" data-lucide="zoom-out" aria-hidden="true"></i></button>
+              <button class="btn is-sm is-ghost" type="button" data-actual-size aria-label="按原始像素查看"><span class="zoom-label" data-zoom-label>100%</span></button>
+              <button type="button" class="btn is-sm is-icon is-ghost" data-zoom="in" aria-label="放大"><i class="icon-16" data-lucide="zoom-in" aria-hidden="true"></i></button>
+              <button type="button" class="btn is-sm is-icon is-ghost" data-zoom="fit" aria-label="适应窗口"><i class="icon-16" data-lucide="maximize" aria-hidden="true"></i></button>
+              <button class="btn is-sm is-ghost is-icon" type="button" data-enlarge aria-label="放大预览"><i class="icon-16" data-lucide="maximize-2" aria-hidden="true"></i></button>
+            </div>
+            <div class="u-flex u-gap-4" data-workspace>
+              <div class="cm-embed cm-fill u-grow u-min-0"><textarea class="textarea u-mono" data-code aria-label="SVG 源码" spellcheck="false" placeholder="粘贴或编写 SVG 代码…"></textarea></div>
+              <div class="u-flex u-grow u-min-0">
+                <div class="image-preview-stage u-grow" data-stage>
+                  <div class="image-preview-content" data-canvas tabindex="0" aria-label="图形预览，放大后可用方向键平移">
+                    <iframe title="SVG 图形" tabindex="-1" sandbox="allow-same-origin" data-frame></iframe>
+                    <div data-marks aria-hidden="true"></div>
+                    <span class="image-preview-empty" data-empty></span>
+                  </div>
+                </div>
               </div>
             </div>
-            <!-- 统计条 -->
-            <div class="stat-strip">
-              <span data-stat-chars></span>
-              <span data-stat-lines></span>
-              <span data-stat-size></span>
-              <span data-stat-dim></span>
+            <div class="u-row u-between u-muted u-text-xs u-mt-3">
+              <div class="u-row u-gap-2">
+                <span data-stats></span>
+                <span data-cursor></span>
+                <label class="checkbox u-text-xs"><input type="checkbox" data-wrap checked>自动换行</label>
+              </div>
+              <span class="preview-hint" data-preview-hint></span>
             </div>
-          </div>
-
-          <!-- 右：侧栏 -->
-          <aside>
-            <!-- 文件 + 操作 -->
-            <div class="panel">
-              <h3 class="panel-title">文件</h3>
-              <label class="btn is-block" style="cursor:pointer;text-align:center" data-drop>
-                <i data-lucide="folder-open"></i> 打开 SVG
-                <input type="file" accept=".svg,image/svg+xml" hidden data-file>
+            <div class="u-row u-mt-2" data-error hidden><span class="field-error" role="alert" data-message></span><button class="btn is-sm" type="button" data-locate>定位错误</button></div>
+            <div class="btn-group u-mt-3">
+              <button class="btn" type="button" data-copy-as="source">复制代码</button>
+              <button class="btn" type="button" data-copy-as="uri">复制 Data URI</button>
+              <button class="btn" type="button" data-copy-as="css">复制 CSS 背景</button>
+              <button class="btn is-ghost" type="button" data-example>加载示例</button>
+            </div>
+          </section>
+          <aside class="grid" aria-label="SVG 设置与导出">
+            <section class="panel u-col u-gap-3">
+              <label class="panel upload-panel is-inner is-compact u-col u-gap-2" data-drop>
+                <i class="icon-20" data-lucide="upload" aria-hidden="true"></i>
+                <span class="u-strong">点击或拖拽 SVG 文件到此处</span>
+                <span class="u-muted u-text-xs">也可直接在编辑器中粘贴代码</span>
+                <input type="file" accept=".svg,image/svg+xml" aria-label="导入 SVG 文件" hidden data-file>
               </label>
-              <div class="opt-row">
-                <button class="btn is-sm is-ghost" type="button" data-action="load-example"><i data-lucide="code"></i> 示例</button>
-                <button class="btn is-sm is-ghost" type="button" data-action="reset"><i data-lucide="undo-2"></i> 恢复</button>
-                <button class="btn is-sm is-ghost" type="button" data-action="clear"><i data-lucide="trash-2"></i> 清空</button>
-              </div>
-              <p class="hint">支持拖拽或粘贴 SVG 文件</p>
-            </div>
-
-            <!-- 代码处理 -->
-            <div class="panel">
-              <h3 class="panel-title">代码处理</h3>
-              <div class="opt-row">
-                <button class="btn is-sm" type="button" data-action="format">格式化</button>
-                <button class="btn is-sm" type="button" data-action="minify">压缩</button>
-              </div>
-              <div class="opt-row">
-                <button class="btn is-sm" type="button" data-action="trim">精确裁剪</button>
-                <button class="btn is-sm" type="button" data-action="trim-safe">安全裁剪</button>
-              </div>
-              <p class="hint">精确裁剪贴合内容，安全裁剪保留 10% 边距</p>
-            </div>
-
-            <!-- 导出 -->
-            <div class="panel">
-              <h3 class="panel-title">导出</h3>
-              <div class="u-row u-gap-2">
-                <button class="btn is-primary" type="button" data-action="dl-svg" style="flex:1"><i data-lucide="download"></i> 下载 SVG</button>
-                <button class="btn is-ghost" type="button" data-action="copy"><i data-lucide="copy"></i> 复制</button>
-              </div>
-              <div class="sep"></div>
-              <div class="u-row u-gap-2">
-                <button class="btn is-block" type="button" data-action="dl-png" style="flex:1"><i data-lucide="image"></i> 导出 PNG</button>
-                <select class="select" data-png-scale style="width:56px">
-                  <option value="1">1x</option>
-                  <option value="2" selected>2x</option>
-                  <option value="3">3x</option>
-                  <option value="4">4x</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- 元素编辑（点击 SVG 元素后显示） -->
-            <div class="panel" data-el-panel hidden>
-              <div class="u-row u-between" style="align-items:center">
-                <h3 class="panel-title" style="margin:0;padding:0;border:0"><span data-el-title></span></h3>
-                <button class="btn is-sm is-ghost" type="button" data-el-close><i data-lucide="x"></i></button>
-              </div>
-              <div class="u-col u-gap-2 u-mt-2">
-                <div class="el-prop">
-                  <label>填充</label>
-                  <input type="color" class="color-pick" data-el-fill value="#000000">
-                  <input class="input" data-el-fill-text value="#000000" style="flex:1;font-size:var(--text-xs)">
+              <h2 class="panel-title u-mb-0">图形编辑</h2>
+              <span class="field-hint" data-tip>点击预览中的图形，或从列表选择。</span>
+              <select class="select u-min-0" data-object aria-label="选择图形"></select>
+              <div class="u-col u-gap-3" data-element hidden>
+                <div class="u-row u-between">
+                  <button class="btn is-sm" type="button" data-jump>定位到代码</button>
+                  <button class="btn is-sm is-ghost" type="button" data-deselect>取消选中</button>
                 </div>
-                <div class="el-prop">
-                  <label>透明</label>
-                  <input type="range" data-el-fill-opacity min="0" max="100" value="100" style="flex:1">
-                  <span class="val" data-el-fill-opacity-val>100%</span>
-                </div>
-                <div class="el-prop">
-                  <label>描边</label>
-                  <input type="color" class="color-pick" data-el-stroke value="#000000">
-                  <input class="input" data-el-stroke-text value="none" style="flex:1;font-size:var(--text-xs)">
-                </div>
-                <div class="el-prop">
-                  <label>线宽</label>
-                  <input type="range" data-el-stroke-w min="0" max="20" value="1" step="0.5" style="flex:1">
-                  <span class="val" data-el-stroke-w-val>1</span>
-                </div>
-                <div class="el-prop">
-                  <label>线透</label>
-                  <input type="range" data-el-stroke-opacity min="0" max="100" value="100" style="flex:1">
-                  <span class="val" data-el-stroke-opacity-val>100%</span>
+                <div data-properties class="u-col u-gap-3"></div>
+              </div>
+              <div data-colors class="u-col u-gap-2">
+                <div class="u-row u-between"><strong class="field-label">图形颜色</strong><span class="u-muted u-text-xs" data-count></span></div>
+                <div class="u-row u-gap-2" data-palette role="group" aria-label="选择要替换的颜色"></div>
+                <span class="field-hint" data-color-note></span>
+                <div class="u-col u-gap-2" data-replace hidden>
+                  <span class="field-label">替换为</span>
+                  <div class="u-flex u-items-center u-gap-2"><input type="color" data-new-picker aria-label="选择新颜色"><input class="input u-grow u-min-0 u-mono" data-new-text data-color-alpha aria-label="新颜色色值" spellcheck="false"></div>
+                  <details class="tool-details"><summary>高级选项</summary>
+                    <label class="checkbox u-mt-2"><input type="checkbox" data-follow>跟随文字颜色</label>
+                    <p class="field-hint u-mb-0">使用 currentColor，实际颜色取决于所在位置的 color 属性。</p>
+                  </details>
                 </div>
               </div>
-              <p class="hint u-mt-2">点击预览区中的 SVG 图形元素进行编辑</p>
-            </div>
+              <div data-edit-actions class="u-col u-gap-2" hidden>
+                <span data-edit-note role="status" class="field-hint"></span>
+                <div class="btn-group">
+                  <button type="button" class="btn is-primary u-grow" data-apply>应用修改</button>
+                  <button type="button" class="btn" data-cancel>取消</button>
+                </div>
+              </div>
+              <details class="tool-details" data-description>
+                <summary>图形说明</summary>
+                <div class="u-col u-gap-3 u-mt-3">
+                  <label class="field"><span class="field-label">图形标题</span><input class="input" data-title></label>
+                  <label class="field"><span class="field-label">无障碍名称</span><input class="input" data-label></label>
+                  <label class="field"><span class="field-label">图形描述</span><textarea class="textarea" data-desc></textarea></label>
+                  <div class="btn-group"><button class="btn" type="button" data-meta>应用说明</button><button type="button" class="btn is-ghost" data-meta-clear>清除说明</button></div>
+                </div>
+              </details>
+            </section>
+            <section class="panel" data-image-export>
+              <h2 class="panel-title">导出</h2>
+              <div class="u-col u-gap-3">
+                <fieldset class="opt-row u-mt-0" data-choice data-format aria-label="输出格式">
+                  <label class="btn"><input type="radio" name="format" value="svg" checked>SVG</label>
+                  <label class="btn"><input type="radio" name="format" value="png">PNG</label>
+                </fieldset>
+                <div data-png hidden class="u-col u-gap-3">
+                  <span class="field-label">导出倍率</span>
+                  <fieldset class="opt-row u-mt-0" data-choice data-scale aria-label="导出倍率">
+                    <label class="btn"><input type="radio" name="scale" value="1">1×</label>
+                    <label class="btn"><input type="radio" name="scale" value="2" checked>2×</label>
+                    <label class="btn"><input type="radio" name="scale" value="3">3×</label>
+                    <label class="btn"><input type="radio" name="scale" value="4">4×</label>
+                  </fieldset>
+                  <span class="field-label">导出背景</span>
+                  <fieldset class="opt-row u-mt-0" data-choice data-png-bg aria-label="导出背景">
+                    <label class="btn"><input type="radio" name="png-bg" value="transparent" checked>透明</label>
+                    <label class="btn"><input type="radio" name="png-bg" value="white">白色</label>
+                    <label class="btn"><input type="radio" name="png-bg" value="dark">深色</label>
+                    <label class="btn"><input type="radio" name="png-bg" value="custom">自定义</label>
+                  </fieldset>
+                  <div data-custom-png hidden><div class="u-flex u-items-center u-gap-2"><input type="color" data-png-picker aria-label="选择背景"><input class="input u-grow u-min-0 u-mono" data-png-text data-color-alpha aria-label="背景色值" spellcheck="false"></div></div>
+                </div>
+                <span data-output class="field-hint u-break" role="status"></span>
+                <div class="act-group">
+                  <button type="button" class="btn is-primary" data-download>下载 SVG</button>
+                  <button type="button" class="btn" data-compress>发送到 SVG 压缩</button>
+                  <div class="u-row u-gap-2" data-png-actions hidden>
+                    <button type="button" class="btn" data-copy-image>复制图片</button>
+                    <button type="button" class="btn" data-send>继续处理</button>
+                  </div>
+                </div>
+              </div>
+            </section>
           </aside>
         </div>
-
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261220-color-picker"></script>
+  <script type="module" src="../_shared/editor-toolbar.js?v=20261219-toolbar-fields"></script>
 </body>
 </html>

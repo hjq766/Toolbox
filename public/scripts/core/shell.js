@@ -1,9 +1,7 @@
 // 注入统一的 header / footer。所有页面共用，避免每页维护一份。
 import { on, throttle } from '../utils/dom.js';
-import { getTheme, toggleTheme } from './theme.js';
 
 export function mountShell({ basePath = './', page = 'home' } = {}) {
-  // Header
   if (!document.querySelector('.site-header')) {
     const header = document.createElement('header');
     header.className = 'site-header';
@@ -19,7 +17,7 @@ export function mountShell({ basePath = './', page = 'home' } = {}) {
           </div>
           <div class="nav-right">
             ${page !== 'home' ? `<a class="nav-icon-btn" href="${basePath}index.html" title="返回首页" aria-label="返回首页"><i data-lucide="home"></i></a>` : ''}
-            <button class="nav-icon-btn" type="button" data-theme-toggle aria-label="切换主题"><i data-lucide="${getTheme() === 'dark' ? 'sun' : 'moon'}"></i></button>
+            <button class="nav-icon-btn" type="button" data-appearance title="外观" aria-label="外观"><i data-lucide="palette" aria-hidden="true"></i></button>
           </div>
         </div>
       </div>
@@ -31,24 +29,8 @@ export function mountShell({ basePath = './', page = 'home' } = {}) {
     }, 100);
     on(window, 'scroll', onScroll, { passive: true });
     onScroll();
-
-    // 主题切换
-    const themeToggle = header.querySelector('[data-theme-toggle]');
-    if (themeToggle) {
-      on(themeToggle, 'click', () => {
-        toggleTheme();
-        const icon = themeToggle.querySelector('i, svg');
-        if (icon) {
-          const newI = document.createElement('i');
-          newI.dataset.lucide = getTheme() === 'dark' ? 'sun' : 'moon';
-          icon.replaceWith(newI);
-          if (window.refreshIcons) window.refreshIcons(themeToggle);
-        }
-      });
-    }
   }
 
-  // Footer
   if (!document.querySelector('.site-footer')) {
     const footer = document.createElement('footer');
     footer.className = 'site-footer';

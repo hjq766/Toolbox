@@ -1,0 +1,40 @@
+/* 仅定义二维码工作区布局与生成内容尺寸；控件沿用公共组件。 */
+[data-tool-slug="qrcode"] .qr-workspace {
+  align-items: start;
+  grid-template-areas: "content result" "settings result";
+}
+[data-tool-slug="qrcode"] .qr-content { grid-area: content; }
+[data-tool-slug="qrcode"] .qr-settings { grid-area: settings; gap: var(--space-6); }
+[data-tool-slug="qrcode"] .qr-settings .grid { align-items: start; }
+[data-tool-slug="qrcode"] .qr-result { grid-area: result; }
+[data-tool-slug="qrcode"] .qr-setting-group {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-6);
+}
+[data-tool-slug="qrcode"] .qr-sample-choices { grid-template-columns: repeat(auto-fill, var(--control-h)); }
+[data-tool-slug="qrcode"] .qr-palette { position: relative; }
+[data-tool-slug="qrcode"] .qr-palette-check {
+  position: absolute;
+  right: calc(-1 * var(--space-0-5)); bottom: calc(-1 * var(--space-0-5));
+  width: var(--space-4); height: var(--space-4);
+}
+[data-tool-slug="qrcode"] .qr-range { min-height: var(--control-h); flex-wrap: nowrap; }
+[data-tool-slug="qrcode"] .qr-range input { margin: 0; }
+[data-tool-slug="qrcode"] .qr-canvas-wrap {
+  --preview-min-h: 0;
+  height: clamp(calc(var(--space-20) * 2.5), calc(100dvh - var(--space-20) * 4.5), calc(var(--space-20) * 5));
+  padding: var(--space-4);
+}
+[data-tool-slug="qrcode"] .qr-canvas-wrap > svg { display: block; width: 100%; height: 100%; }
+[data-tool-slug="qrcode"] .qr-style-sample { width: var(--space-8); height: var(--space-8); flex-shrink: 0; }
+[data-tool-slug="qrcode"] .qr-logo-thumbnail { width: var(--space-12); height: var(--space-12); object-fit: contain; }
+@media (max-width: 960px) {
+  [data-tool-slug="qrcode"] .qr-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "content" "result" "settings";
+  }
+  [data-tool-slug="qrcode"] .qr-result { position: static; }
+}
+@media (max-height: 600px) {
+  [data-tool-slug="qrcode"] .qr-result { position: static; }
+}

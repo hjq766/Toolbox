@@ -1,0 +1,29 @@
+/* ===== Grid 网格布局（自备份页内样式迁出） ===== */
+.gl-plan-mini {
+  display: grid;
+  grid-template-columns: repeat(var(--plan-cols), minmax(0, 1fr));
+  gap: min(var(--plan-gap), calc(95% / var(--plan-cols)));
+  padding: var(--space-5) min(var(--plan-margin, 16px), 45%);
+  background: var(--bg-surface-2);
+  border-radius: var(--radius-md);
+  margin: var(--space-2) 0;
+}
+
+.gl-plan-cell {
+  background: var(--color-brand-soft);
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-sm);
+  height: 36px;
+}
+
+.gl-grid {
+  display: grid;
+  padding-block: var(--space-5);
+}
+
+.gl-grid .grid-cell {
+  background: var(--color-brand-soft);
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-sm);
+  min-height: 60px;
+}

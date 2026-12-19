@@ -1,146 +1,195 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
 import { $, $$, on } from '../../public/scripts/utils/dom.js';
 import { copyText } from '../../public/scripts/utils/clipboard.js';
 import { showToast } from '../../public/scripts/components/toast.js';
 
 mountToolHeader();
 
-/* ================= DOM ================= */
-const wEl        = $('[data-w]');
-const hEl        = $('[data-h]');
-const lockEl     = $('[data-lock]');
-const previewBox = $('[data-preview]');
-const prevRatio  = $('[data-preview-ratio]');
-const prevSize   = $('[data-preview-size]');
-const ratioBtns  = $$('[data-ratio]');
-
-const stat = {
-  ratio:  $('[data-stat="ratio"]'),
-  value:  $('[data-stat="value"]'),
-  diag:   $('[data-stat="diag"]'),
-  pixels: $('[data-stat="pixels"]'),
-  orient: $('[data-stat="orient"]'),
+const inputs = { w: $('[data-w]'), h: $('[data-h]') };
+const lock = $('[data-lock]');
+const preview = $('[data-preview]');
+const previewRatio = $('[data-preview-ratio]');
+const previewSize = $('[data-preview-size]');
+const previewEmpty = $('[data-preview-empty]');
+const anchorNote = $('[data-anchor]');
+const useRecommended = $('[data-action="recommended"]');
+const copy = $('[data-action="copy"]');
+const stats = {
+  ratio: $('[data-stat="ratio"]'),
+  value: $('[data-stat="value"]'),
+  diag: $('[data-stat="diag"]'),
 };
 
-/* ================= 状态 ================= */
-let ratioW = 16, ratioH = 9;
-let updating = false;
+const presets = $$('[data-ratio], [data-recommended]').map(button => {
+  const recommended = button.dataset.recommended;
+  const [w, h] = (recommended ?? button.dataset.ratio).split(':').map(Number);
+  return { button, ratio: { w, h }, recommended: Boolean(recommended), estimate: $('[data-estimate]', button) };
+});
+const defaultSize = { w: 1920, h: 1080 };
+const defaultPreset = presets.find(({ button }) => button.dataset.ratio === '16:9');
+let state;
 
-/* ================= 工具函数 ================= */
-function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
-
-function formatPx(n) {
-  return n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(n);
+function isDimension(value) {
+  return Number.isSafeInteger(value) && value > 0;
 }
 
-/* ================= 核心更新 ================= */
-function update() {
-  const w = parseInt(wEl.value) || 0;
-  const h = parseInt(hEl.value) || 0;
-  if (w <= 0 || h <= 0) return;
-
-  const d = gcd(w, h);
-  const sr = `${w / d}:${h / d}`;
-  const diag = Math.sqrt(w * w + h * h);
-  const total = w * h;
-  const orient = w > h ? '横向' : w < h ? '纵向' : '正方形';
-
-  stat.ratio.textContent  = sr;
-  stat.value.textContent  = (w / h).toFixed(3);
-  stat.diag.textContent   = Math.round(diag) + ' px';
-  stat.pixels.textContent = formatPx(total);
-  stat.orient.textContent = orient;
-
-  prevRatio.textContent = sr;
-  prevSize.textContent  = `${w} × ${h}`;
-
-  /* 预览框：按比例填满容器（最大 360×320，最小 60） */
-  const maxW = 360, maxH = 320, minDim = 60;
-  const scale = Math.min(maxW / w, maxH / h);
-  const pw = Math.max(Math.round(w * scale), minDim);
-  const ph = Math.max(Math.round(h * scale), minDim);
-  previewBox.style.width  = pw + 'px';
-  previewBox.style.height = ph + 'px';
+function otherSide(side) {
+  return side === 'w' ? 'h' : 'w';
 }
 
-/* ================= 尺寸输入 ================= */
-function onWidth() {
-  if (updating) return;
-  updating = true;
-  const w = parseInt(wEl.value);
-  if (w > 0 && lockEl.checked) hEl.value = Math.round(w * (ratioH / ratioW));
-  update();
-  updating = false;
+function simplifiedRatio({ w, h }) {
+  let a = w, b = h;
+  while (b) [a, b] = [b, a % b];
+  return { w: w / a, h: h / a };
 }
 
-function onHeight() {
-  if (updating) return;
-  updating = true;
-  const h = parseInt(hEl.value);
-  if (h > 0 && lockEl.checked) wEl.value = Math.round(h * (ratioW / ratioH));
-  update();
-  updating = false;
+function formatSize({ w, h }) {
+  return `${w} × ${h}`;
 }
 
-on(wEl, 'input', onWidth);
-on(hEl, 'input', onHeight);
+function formatRatio({ w, h }) {
+  return `${w}:${h}`;
+}
 
-/* 解锁时也刷新比例基准 */
-on(lockEl, 'change', () => {
-  if (lockEl.checked) {
-    const w = parseInt(wEl.value) || 1;
-    const h = parseInt(hEl.value) || 1;
-    const d = gcd(w, h);
-    ratioW = w / d;
-    ratioH = h / d;
+function currentAnchor() {
+  if (state.anchor) return state.anchor;
+  const { w, h } = state.dimensions;
+  if (w !== null) return { side: 'w', value: w };
+  if (h !== null) return { side: 'h', value: h };
+  return null;
+}
+
+function convertSize(anchor, ratio) {
+  if (!anchor) return null;
+  const { side, value } = anchor;
+  const other = otherSide(side);
+  // 先做整数乘除并四舍五入，避免浮点误差改变半像素取整结果。
+  const denominator = BigInt(ratio[side]);
+  const numerator = BigInt(value) * BigInt(ratio[other]);
+  const calculated = Math.max(1, Number((numerator + denominator / 2n) / denominator));
+  return isDimension(calculated) ? { [side]: value, [other]: calculated } : null;
+}
+
+function currentResult() {
+  const { w, h } = state.dimensions;
+  if (w === null || h === null) return null;
+  return { size: formatSize({ w, h }), ratio: formatRatio(simplifiedRatio({ w, h })), value: w / h, diag: Math.round(Math.hypot(w, h)) };
+}
+
+function setDimensions(dimensions) {
+  state.dimensions = dimensions;
+  for (const side of ['w', 'h']) inputs[side].value = dimensions[side] ?? '';
+}
+
+function render() {
+  const anchor = currentAnchor();
+  anchorNote.textContent = anchor ? `保留${anchor.side === 'w' ? '宽' : '高'} ${anchor.value} px` : '输入宽或高后换算';
+  for (const { button, ratio, estimate } of presets) {
+    button.setAttribute('aria-pressed', String(button === state.preset?.button));
+    if (estimate) {
+      const size = convertSize(anchor, ratio);
+      estimate.textContent = size ? formatSize(size) : '—';
+    }
   }
+
+  const recommended = state.preset?.recommended;
+  useRecommended.hidden = !recommended;
+  useRecommended.textContent = recommended ? `采用推荐尺寸 ${formatSize(state.preset.ratio)} px` : '';
+
+  for (const [side, input] of Object.entries(inputs)) {
+    input.setAttribute('aria-invalid', String(input.validity.badInput || (input.value !== '' && state.dimensions[side] === null)));
+  }
+
+  const result = currentResult();
+  stats.ratio.textContent = result?.ratio ?? '—';
+  stats.value.textContent = result ? result.value.toFixed(3) : '—';
+  stats.diag.textContent = result ? `${result.diag} px` : '—';
+  preview.hidden = !result;
+  previewEmpty.hidden = Boolean(result);
+  copy.disabled = !result;
+  previewRatio.textContent = result?.ratio ?? '';
+  previewSize.textContent = result?.size ?? '';
+  if (result) preview.style.setProperty('--cs-box-ratio', result.value);
+}
+
+for (const [side, input] of Object.entries(inputs)) {
+  on(input, 'input', () => {
+    const value = isDimension(input.valueAsNumber) ? input.valueAsNumber : null;
+    state.dimensions[side] = value;
+    if (!lock.checked) state.preset = null;
+    if (value !== null) {
+      state.anchor = { side, value };
+      if (lock.checked) {
+        const other = otherSide(side);
+        state.dimensions[other] = convertSize(state.anchor, state.ratio)?.[other] ?? null;
+        inputs[other].value = state.dimensions[other] ?? '';
+      }
+    }
+    render();
+  });
+}
+
+on(lock, 'change', () => {
+  if (lock.checked && !state.preset && currentResult()) state.ratio = { ...state.dimensions };
 });
 
-/* ================= 比例预设 ================= */
-ratioBtns.forEach(btn => on(btn, 'click', () => {
-  const parts = btn.dataset.ratio.split(':').map(Number);
-  ratioW = parts[0]; ratioH = parts[1];
-
-  ratioBtns.forEach(b => b.classList.toggle('active', b === btn));
-  lockEl.checked = true;
-
-  const preset = btn.dataset.preset ? JSON.parse(btn.dataset.preset) : null;
-  if (preset) {
-    wEl.value = preset.w;
-    hEl.value = preset.h;
-  } else {
-    wEl.value = 1920;
-    hEl.value = Math.round(1920 * (ratioH / ratioW));
+for (const preset of presets) {
+  const { button, ratio } = preset;
+  const sizeLabel = $('[data-recommended-size]', button);
+  if (sizeLabel) sizeLabel.textContent = `${formatSize(ratio)} px`;
+  const ratioLabel = $('[data-preset-ratio]', button);
+  if (ratioLabel) {
+    const reduced = simplifiedRatio(ratio);
+    ratioLabel.textContent = Math.max(reduced.w, reduced.h) <= 32
+      ? formatRatio(reduced)
+      : `≈${(ratio.w / ratio.h).toFixed(2)}:1`;
   }
-  update();
-}));
+  on(button, 'click', () => {
+    const size = convertSize(currentAnchor(), ratio);
+    if (!size) {
+      showToast('请先输入可换算的宽或高', { type: 'warn' });
+      return;
+    }
+    state.preset = preset;
+    state.ratio = ratio;
+    setDimensions(size);
+    render();
+  });
+}
 
-/* ================= 操作按钮 ================= */
+on(useRecommended, 'click', () => {
+  if (!state.preset?.recommended) return;
+  setDimensions({ ...state.preset.ratio });
+  render();
+});
+
 on($('[data-action="swap"]'), 'click', () => {
-  const tmp = wEl.value;
-  wEl.value = hEl.value;
-  hEl.value = tmp;
-  /* 同步比例基准 */
-  const t = ratioW; ratioW = ratioH; ratioH = t;
-  update();
+  const { w, h } = state.dimensions;
+  state.ratio = { w: state.ratio.h, h: state.ratio.w };
+  if (state.anchor) state.anchor.side = otherSide(state.anchor.side);
+  state.preset = null;
+  setDimensions({ w: h, h: w });
+  render();
   showToast('已交换');
 });
 
-on($('[data-action="copy"]'), 'click', async () => {
-  const w = wEl.value, h = hEl.value;
-  const text = `${stat.ratio.textContent}（${w} × ${h}）`;
-  const ok = await copyText(text);
+on(copy, 'click', async () => {
+  const result = currentResult();
+  if (!result) return;
+  const ok = await copyText(`${result.ratio}（${result.size}）`);
   showToast(ok ? '已复制' : '复制失败', { type: ok ? 'success' : 'error' });
 });
 
+function reset() {
+  state = { anchor: null, preset: defaultPreset, ratio: defaultPreset.ratio };
+  lock.checked = true;
+  setDimensions({ ...defaultSize });
+  render();
+}
+
 on($('[data-action="reset"]'), 'click', () => {
-  ratioW = 16; ratioH = 9;
-  wEl.value = 1920; hEl.value = 1080;
-  lockEl.checked = true;
-  ratioBtns.forEach(b => b.classList.toggle('active', b.dataset.ratio === '16:9'));
-  update();
+  reset();
   showToast('已重置');
 });
 
-/* ================= 初始化 ================= */
-update();
+reset();

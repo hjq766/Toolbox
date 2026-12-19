@@ -3,17 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>特殊符号 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>特殊符号 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="特殊符号大全，点击即复制">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/special_symbols/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="特殊符号 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="特殊符号大全，点击即复制">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/special_symbols/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"特殊符号","url":"https://tools.jqnest.top/tools/special_symbols/","description":"特殊符号大全，点击即复制","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
-  <script src="../../public/vendor/special_symbols_data.js"></script>
+  <link rel="stylesheet" href="../../public/styles/browse.css">
+  <script src="../../public/vendor/data/special_symbols_data.js?v=20261122-symbols"></script>
   <style>
-    .sym-chip { position: relative; font-size: var(--text-lg); padding: 8px 10px; min-width: 38px; justify-content: center; }
-    .sym-chip::after { content: '点击复制'; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding: 2px 8px; border-radius: var(--radius-sm); background: var(--fg-strong); color: var(--bg-page); font-size: 11px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
+    .sym-chip { position: relative; font-size: var(--text-lg); padding: var(--space-2) var(--space-2-5); min-width: 38px; justify-content: center; }
+    .sym-chip::after { content: '点击复制'; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-sm); background: var(--fg-strong); color: var(--bg-page); font-size: var(--text-2xs); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--dur-base); }
     .sym-chip:hover::after { opacity: 1; }
   </style>
 </head>
@@ -23,23 +35,23 @@
       <header class="tool-header" data-tool-header></header>
       <div class="tool-body">
 
-        <div class="panel">
-          <label class="search-shell" style="max-width:460px">
-            <i data-lucide="search" class="search-icon" aria-hidden="true"></i>
-            <input class="search-box" type="search" data-search placeholder="搜索符号…" autocomplete="off">
-          </label>
-          <div class="field-hint u-mt-2" data-status></div>
+        <div class="browse-head">
+          <div class="browse-toolbar">
+            <label class="search-shell">
+              <i data-lucide="search" class="search-icon" aria-hidden="true"></i>
+              <input class="search-box" type="search" data-search placeholder="搜索符号、分类或分区…" autocomplete="off">
+            </label>
+            <span class="browse-toolbar__meta" data-status></span>
+          </div>
+          <div data-tabs role="tablist"></div>
         </div>
 
-        <div class="panel">
-          <div class="tabs" role="tablist" data-tabs></div>
-          <div data-content class="u-mt-4"></div>
-        </div>
+        <div class="browse-body" data-content></div>
 
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261205-table-model"></script>
 </body>
 </html>

@@ -3,12 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>公众号二维码提取 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>公众号二维码 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="输入公众号 ID 提取官方二维码">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/wechat_qrcode/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="公众号二维码 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="输入公众号 ID 提取官方二维码">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/wechat_qrcode/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"公众号二维码","url":"https://tools.jqnest.top/tools/wechat_qrcode/","description":"输入公众号 ID 提取官方二维码","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="wechat_qrcode">
@@ -18,11 +29,10 @@
       <div class="tool-body">
 
         <div class="grid grid-sidebar-r" style="--sidebar-w:300px">
-          <!-- 左：预览 -->
           <div>
             <div class="panel" style="text-align:center;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center">
               <div data-placeholder>
-                <div class="u-muted" style="font-size:48px">📱</div>
+                <i data-lucide="smartphone" class="icon-24 u-muted" aria-hidden="true"></i>
                 <div class="u-muted u-mt-2">输入公众号 ID 后生成二维码</div>
               </div>
               <div data-loading hidden>
@@ -32,12 +42,11 @@
                 <div style="color:var(--color-danger)" data-error-msg></div>
               </div>
               <div data-result hidden>
-                <img data-qr-img style="max-width:280px;border-radius:var(--radius)">
+                <img data-qr-img style="max-width:280px;border-radius:var(--radius-md)">
               </div>
             </div>
           </div>
 
-          <!-- 右：输入 -->
           <aside>
             <div class="panel">
               <h3 class="panel-title">公众号 ID</h3>
@@ -59,10 +68,16 @@
           </aside>
         </div>
 
+        <p class="field-hint u-muted" style="margin:0;text-align:center">
+          二维码图片由微信公众平台官方接口
+          <a href="https://open.weixin.qq.com/" target="_blank" rel="noopener noreferrer">open.weixin.qq.com</a>
+          提供，本站仅封装查询与下载入口。
+        </p>
+
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261205-table-model"></script>
 </body>
 </html>

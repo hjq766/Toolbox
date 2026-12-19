@@ -171,8 +171,6 @@
 		srgbGamma : function(x) {  return x < 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1.0 / 2.4) - 0.055;  },
 		cmykToRgb : function(clr) { 
 			var c=clr[0], m=clr[1], y=clr[2], k=clr[3];
-			//c+=k; m+=k; y+=k; 
-			// return [1-Math.min(1,c+k), 1-Math.min(1, m+k), 1-Math.min(1,y+k)];
 			var r = 255
 			+ c * (-4.387332384609988  * c + 54.48615194189176  * m +  18.82290502165302  * y + 212.25662451639585 * k +  -285.2331026137004) 
 			+ m * ( 1.7149763477362134 * m - 5.6096736904047315 * y + -17.873870861415444 * k - 5.497006427196366) 
@@ -190,8 +188,6 @@
 			+ k * (-22.33816807309886  * k - 180.12613974708367);
 
 			return [Math.max(0, Math.min(1, r/255)), Math.max(0, Math.min(1, g/255)), Math.max(0, Math.min(1, b/255))];
-			//var iK = 1-c[3];  
-			//return [(1-c[0])*iK, (1-c[1])*iK, (1-c[2])*iK];  
 		},
 		labToRgb  : function(lab) {
 			var k = 903.3, e = 0.008856, L = lab[0], a = lab[1], b = lab[2];
@@ -279,16 +275,12 @@
 		var crds = null;
 		var epsv = null;
 		
-		//var prv="", gotPRV = false;
 		
 		for(var li=0; li<lines.length; li++)
 		{
 			var line = lines[li].trim();
 			if(line.charAt(0)=="%") {
 				line = line.slice(1);
-				//if(line=="AI9_PrivateDataEnd") gotPRV = false;
-				//if(gotPRV) prv+=line;
-				//if(line=="AI9_DataStream"    ) gotPRV = true;
 				while(line.charAt(0)=="%") line = line.slice(1);
 				var pts = line.split(":");
 				if(pts[0]=="BoundingBox")  {crds = pts[1].trim().split(/[ ]+/).map(parseFloat);  }
@@ -296,15 +288,8 @@
 				if(line.indexOf("!PS-Adobe-2.0 EPSF-1.2")!=-1) epsv=line;
 			}
 		}
-		/*
-		if(prv!="" && false) {
-			//console.log(prv);
-			var buf = new Uint8Array(prv.length);
-			for(var i=0; i<prv.length; i++) buf[i]=prv.charCodeAt(i);
-			var bin = FromPS.F.ASCII85Decode({buff:buf, off:0});
-			var bytes = pako["inflate"](bin);
-			FileLoader.save(bytes.buffer, "file.eps");
-		}*/
+		
+
 		
 		if(epsv==null || crds==null) crds = [0,0,595, 842];
 		
@@ -319,7 +304,6 @@
 		
 		if(env.pgOpen) genv.ShowPage();
 		genv.Done();
-		//FromPS.interpret(file, os, ds, es, [], gst, genv);
 		console.log(Date.now()-time);
 	}
 	FromPS._getDictStack = function(adefs, aprcs) {
@@ -403,7 +387,6 @@
 		for(var op in FromPS._myOps) defs.push(op);
 		
 		prcs = aprcs;
-		//for(var p in aprcs) prcs[p] = aprcs[p];
 		
 		var systemdict = {}, globaldict = {}, userdict = {}, statusdict = {};
 		systemdict["systemdict"] = {typ:"dict", val:systemdict};
@@ -479,8 +462,6 @@
 		if(obj.val.length==0) return;
 		if(obj.typ!="procedure") {  console.log(obj);  throw obj.typ;  }
 		es.push({typ:"procedure",val:obj.val, off:0});
-		//if(obj.off!=null && obj.off!=obj.val.length)   es.push({typ:"procedure", val:obj.val, off:0}); 
-		//else {  obj.off=0;  es.push( obj );  }
 	}
 	
 	FromPS.stepC = 0;
@@ -499,29 +480,19 @@
 		if(isNaN(gst.cpos[0])) throw "e";
 		
 		var DEBUG = false;
-		//DEBUG = FromPS.stepC++>10000;
 		
-		//console.log(tok);
 		if(DEBUG) console.log(tok, os.slice(0));
 		
-		//for(var i=0; i<os.length; i++)  if(os[i].typ=="real" && isNaN(os[i].val)) throw "e";
 		
-		/*ocnt++;
-		//if(ocnt>2*lcnt) {  lcnt=ocnt;  console.log(ocnt, os.length, file.stk.length);  };
-		if(ocnt>8000000) {  
-			for(var key in opoc) if(opoc[key][1]<1000) delete opoc[key];
-			console.log(Date.now()-otime, opoc);  throw "e";  
-		} */
+		
+
 		
 		if(["integer","real","dict","boolean","string","array","procedure","null","file"].indexOf(typ)!=-1) {  os.push(tok);  return true;  }
 	
 		if(typ!="name" && typ!="operator") throw "e";
 		
-		//if(opoc[val]==null) opoc[val]=[0,0];  opoc[val][0]++;  opoc[val][1]=ocnt;
 			
 		if(val.charAt(0)=="/") {
-			//if(val.charAt(1)=="/") throw "e";
-			//else 
 				os.push(tok);
 		}
 		else if(val.startsWith("II*")) return false;
@@ -551,7 +522,6 @@
 			var obj = FromPS.getFromStacks(val, ds);
 			if(DEBUG) console.log("---", obj);
 			
-			//if(val=="rl^") {  console.log(val, os.slice(0));    }
 			if(obj==null) {  
 				if(stopOnError) return false;
 				else {  console.log("unknown operator", val, os, ds);  throw "e";  }  
@@ -566,12 +536,9 @@
 			else if(obj.typ=="operator")
 			{
 				var op = obj.val;
-				//console.log(op);
-				//if(omap[op]) op = omap[op];
 				
 				var ops = ["known","if","ifelse","currentpacking","setpacking","dict","dup","begin","end","put","bind","def","undef","where","pop",
 				"get","exec","ge","stop","stopped","cvr","string","not","and"];
-				//if(ops.indexOf(op)==-1) throw op;
 				
 				if(FromPS._myOps[op]) {  FromPS.addProc(FromPS._myOps[op],es);   }
 				else if(op=="flattenpath" || op=="limitcheck") {    }
@@ -592,7 +559,6 @@
 				}
 				else if(op=="readline") {
 					var str = os.pop(), fl = FromPS.GetFile(os.pop()).val, i=0;
-					//console.log(op, PUtils.readASCII(fl.buff,fl.off,64), fl.buff[fl.off], fl.buff[fl.off+1]);
 					if(FromPS.isEOL(fl.buff[fl.off])) fl.off++;//{  console.log(PUtils.readASCII(fl.buff,fl.off-8,32));  throw "e";  }  //fl.off++;
 					while(i<str.val.length)  {
 						var cc = fl.buff[fl.off];  fl.off++;
@@ -607,7 +573,6 @@
 					var cnt = os.pop().val, idx = os.pop().val, src = os.pop(), out=[];
 					if(src.typ=="string" || src.typ=="array") for(var i=0; i<cnt; i++) out.push(src.val[idx+i]);
 					else throw "e";
-					//console.log(idx,cnt,out.slice(0));
 					os.push({typ:src.typ, val:out});
 				}
 				else if(op=="putinterval") {
@@ -615,7 +580,6 @@
 					if(idx+src.val.length>=tgt.val.length) {}  //throw "e";
 					else if(src.typ=="string") for(var i=0; i<src.val.length; i++) tgt.val[idx+i] = src.val[i];
 					else throw "e";
-					//console.log(src.val, tgt.val, idx);  throw "e";
 				}
 				else if(op=="token") {
 					var src = os.pop();  if(src.typ!="string") throw "e";
@@ -687,9 +651,7 @@
 				else if(op=="currentcolortransfer") {  for(var i=0; i<4; i++) os.push(env.funs["blackgeneration"]);  }
 				else if(op=="findresource")
 				{
-					//console.log(env.res);
 					var cat = os.pop().val.slice(1), okey = os.pop(), key=okey.val.slice(1);
-					//console.log(op, cat, key);
 					if     (cat=="Font"/* && env.res[cat].val[key]==null*/) {  // if dont't reset matrix to Identity, problems in Gradient.eps
 						env.res[cat].val[key] = {typ:"dict",val:{
 							"FontType"  :{typ:"integer",val:1},
@@ -705,32 +667,27 @@
 					if     (cat=="Category" && key=="Generic") rs = {typ:"dict",val:{},maxl:1000};
 					else if(cat=="ProcSet"  && key=="CIDInit") rs = {typ:"dict",val:{},maxl:1000};  // graf do diplomky.pdf
 					else                                       rs = env.res[cat].val[key];  
-					//console.log(cat, key);
 					if(rs==null) throw "e";
 					os.push(rs);
 				}
 				else if(op=="resourcestatus") {
 					var cat = os.pop().val.slice(1), key = os.pop().val.slice(1);
-					//console.log(op,cat,key);
 					var rs = env.res[cat].val[key];  //console.log(rs);
 					if(rs) { os.push({typ:"integer",val:1});  os.push({typ:"integer",val:Object.keys(rs.val).length});   }
 					os.push({typ:"boolean",val:rs!=null});
 				}
 				else if(op=="defineresource") {
 					var cat = os.pop().val.slice(1), ins = os.pop(), key = os.pop().val.slice(1);
-					//console.log(op, cat, key);
 					env.res[cat].val[key]=ins;
 					os.push(ins);
 				}
 				else if(op=="undefineresource") {
-					//console.log(op, cat, key);
 					var cat = os.pop().val.slice(1), key = os.pop().val.slice(1);
 					delete env.res[cat].val[key];
 				}
 				else if(op=="resourceforall") {
 					var cat = os.pop().val.slice(1), scra = os.pop().val, proc = os.pop(), tmpl = os.pop().val;
 					if(tmpl.length!=1 || tmpl[0]!=42) throw "e";  // *
-					//console.log(op, cat, scra, proc, tmpl);  throw "e";
 					var catv = env.res[cat].val;
 					for(var key in catv) {
 						var str = scra.slice(0);
@@ -750,7 +707,6 @@
 						ncomp = dic["NComponents"]?dic["NComponents"].val:1;  multi = dic["MultipleDataSources"]?dic["MultipleDataSources"].val:false;
 						srcs = dic["DataSource"].val;  //console.log(srcs);  throw "e";
 						if(dic["DataSource"].typ=="file") srcs=[dic["DataSource"]];
-						//console.log(op,w,h, ncomp, gst.space, dic);
 					}
 					else {
 						if(op=="colorimage") {  ncomp = os.pop().val;  multi = os.pop().val;  }
@@ -762,18 +718,12 @@
 					if(bpc!=8) throw "unsupported bits per channel: "+bpc;
 					
 					var img = new Uint8Array(w*h*4);  for(var i=0; i<img.length; i++) img[i]=255;
-					//console.log(w,h,bpc,mat, src0,src1,src2, multi, ncomp);  throw "e";
 					
-					//console.log("multi", multi);
 					es.push({typ:"name",val:op+"---",ctx:[w,h,bpc,mat, ncomp,multi,img,0, srcs]});
-					//console.log(srcs);
 					if(srcs[0].typ=="procedure") for(var i=0; i<srcs.length; i++) FromPS.addProc(srcs[i],es);
-					//FromPS.addProc(src0, es);  
-					//if(multi) {  FromPS.addProc(src1, es);  FromPS.addProc(src2, es);  }
 				}
 				else if(op=="image---" || op=="colorimage---") {
 					var prm = tok.ctx, w=prm[0], h=prm[1], bpc=prm[2], mat=prm[3], ncomp=prm[4], multi=prm[5], img=prm[6], pind=prm[7], srcs=prm[8];
-					//var src0 = prm[8], src1 = prm[9], src2=prm[10], 
 					var dlen = 0;
 					if(multi) {
 						for(i=0; i<ncomp; i++){ 
@@ -781,8 +731,6 @@
 							if(row.typ=="procedure") row = os.pop().val; 
 							else row = row.val;
 							dlen = row.length;  
-							//console.log(os, row);
-							//if(!(row instanceof Array)) throw "e";
 							if(ncomp==4) for(var j=0; j<dlen; j++) img[(pind+j)*4 + 3-i] = row[j];
 							if(ncomp==3) for(var j=0; j<dlen; j++) img[(pind+j)*4 + 2-i] = row[j];
 						}
@@ -792,7 +740,6 @@
 						if(srcs[0].typ=="file") row = FromPS.GetFile(srcs[0]).val.buff;
 						else                    row = os.pop().val;  
 						dlen = Math.floor(row.length/3);
-						//if(row[0]==null) {  console.log(ds);  throw "e";  }
 						for(var j=0; j<dlen; j++) {  var tj=j*3, qj=(pind+j)*4;  img[qj+0]=row[tj+0];  img[qj+1]=row[tj+1];  img[qj+2]=row[tj+2];  }
 					}
 					pind += dlen;
@@ -820,7 +767,6 @@
 				else if(op=="makepattern") {
 					var m = os.pop().val;
 					var d = os.pop().val;
-					//console.log(d, d["PatternType"]);  //throw "e";
 					os.push({typ:"array",val:[d,JSON.parse(JSON.stringify(m))]});
 				}
 				else if(op=="makefont" || op=="scalefont") {
@@ -831,14 +777,12 @@
 					if(isMake) UDOC.M.concat(fmat,prm)
 					else       UDOC.M.scale (fmat,prm,prm);  //console.log(fmat);throw "e";
 					fnt.val["FontMatrix"].val = FromPS.makeArr(fmat);
-					//fnt.val.Tfs *= sc;  
 					os.push(fnt);
 				}
 				else if(op=="stringwidth" || op=="charpath") {
 					if(op=="charpath") os.pop();
 					var sar = os.pop().val, str=FromPS.readStr(sar); 
 					var sc = UDOC.M.getScale(gst.font.Tm) / UDOC.M.getScale(gst.ctm);
-					//console.log(FromPS.getString(str), gst.font, 0.55*sc*str.length);
 					var sw = 0.55*sc*str.length;
 					if(op=="stringwidth") os.push({typ:"real",val:sw}, {typ:"real",val:0});
 					else UDOC.G.drawRect(gst,0,0,sw,sc);
@@ -863,7 +807,6 @@
 					if(op=="ashow"     ) {  os.pop();  os.pop();  }
 					var om = gst.ctm;  gst.ctm = om.slice(0);  gst.ctm[4]=gst.cpos[0];  gst.ctm[5]=gst.cpos[1];//UDOC.M.translate(gst.ctm,gst.cpos[0],gst.cpos[1]);
 					FromPS.checkPageStarted(env,genv);
-					//console.log(gst.ctm.slice(0), JSON.parse(JSON.stringify(gst.font)), str);
 					genv.PutText(gst, str, str.length*0.55);
 					gst.cpos[0] += str.length*UDOC.M.getScale(om)*UDOC.M.getScale(gst.font.Tm)*0.55;  //console.log(str, gst.font.Tfs);
 					gst.ctm = om;
@@ -880,11 +823,9 @@
 				else if(op=="setcolor" || op=="_setHSB_") {
 					var nclr;
 					if(gst.space=="/Pattern") {
-						//console.log(gst.ctm.slice(0));
 						var clr = os.pop();  if(clr.typ!="array") throw "e";
 						var p = clr.val;
 						var m = FromPS.readArr(p[1]);
-						//console.log(m.slice(0),gst.ctm.slice(0));
 						UDOC.M.concat(m,gst.ctm);
 						nclr = FromPS.getPSShadingFill(p[0]["Shading"], m);
 					}
@@ -914,10 +855,8 @@
 					}
 					else if(gst.space=="/DeviceCMYK") {
 						var k=os.pop().val,y=os.pop().val,m=os.pop().val,c=os.pop().val;  nclr = UDOC.C.cmykToRgb([c,m,y,k]);
-						//console.log(c,m,y,k);
 					}
 					else throw gst.space;
-					//console.log(gst.space, nclr);
 					if(nclr) gst.colr = gst.COLR = nclr;
 				}
 				else if(op=="currentrgbcolor") {  for(var i=0; i<3; i++) os.push({typ:"real", val:gst.colr[i]});  }
@@ -930,17 +869,12 @@
 					else {
 						var p0 = UDOC.G.toPoly(gst.pth), p1 = UDOC.G.toPoly(gst.cpth);
 						if(p0 && p1) {
-							//console.log(gst.pth, gst.cpth);
 							var p = UDOC.G.polyClip(p0, p1);
-							//console.log(p0, p1, p);
 							if(p.length!=0) gst.cpth = UDOC.G.fromPoly(p);
 							else console.log("strange intersection of polygons");
 						}
 						else {
 							// do an advanced shape - shape intersection
-							//console.log("replacing clipping path");
-							//console.log(bbO, gst.cpth);
-							//console.log(bbN, gst.pth );
 							gst.cpth = JSON.parse(JSON.stringify(gst.pth ));  
 						}
 					}
@@ -965,27 +899,18 @@
 					var m = gst.ctm.slice(0);  //console.log(m, gst.cpos.slice(0));
 					//m[4]+=gst.cpos[0];  m[5]+=gst.cpos[1];
 					gst.colr = FromPS.getPSShadingFill({typ:"dict",val:p,maxl:1000}, m);
-					//gst.colr = [1,0,0];
 					
 					FromPS.checkPageStarted(env,genv);
 					gst.pth = gst.cpth;  gst.cpth = UDOC.G.rectToPath(env.bb);
 					genv.Fill(gst);   
 					
 					gst.colr = ocolr; gst.pth = opth;
-					//console.log(op);  throw "e";
 				}
 				else if(op=="fill" || op=="eofill") {  
 					FromPS.checkPageStarted(env,genv);
 					
-					//var octm = gst.ctm;  gst.ctm=[1,0,0,1,0,0];
 					genv.Fill(gst, op=="eofill");  
-					//console.log(gst.ctm.slice(0));
-					//gst.ctm=octm;
 					
-					//if(FromPS._fn==null) FromPS._fn=0;  FromPS._fn++;
-					//if(FromPS._fn==3) {  console.log(JSON.parse(JSON.stringify(gst)));   }
-					//console.log(op);  throw "e";
-					//console.log(gst);  throw "e";
 					UDOC.G.newPath(gst);  
 				}
 				else if(op=="showpage" ) {  FromPS.checkPageStarted(env,genv);  genv.ShowPage ();  var ofnt=gst.font;  gst = env.gst = UDOC.getState(env.bb);  gst.font=ofnt;  env.pgOpen = false;  }
@@ -1012,7 +937,6 @@
 				}
 				else if(op=="arc" || op=="arcn") {
 					var a2 = os.pop().val, a1 = os.pop().val, r = os.pop().val, y = os.pop().val, x = os.pop().val;
-					//if(op=="arcn") a2=-a2;
 					UDOC.G.arc(gst,x,y,r,a1*Math.PI/180,a2*Math.PI/180, op=="arcn");
 				}
 				else if(op=="concat") {
@@ -1080,14 +1004,9 @@
 					if     (o.typ=="array") no = {typ:"procedure",val:o.val};
 					else if(o.typ=="name" ) no = {typ:"name"     , val:o.val.slice(1)};
 					else if(o.typ=="string") {
-						//var str = FromPS.readStr(o.val);
-						//console.log(str);  throw "e";
 						no = {typ:"file", val:{off:0, buff:new Uint8Array(o.val)}};
 					}
 					else {  console.log(o);  throw o.typ;  }
-					//if(o.typ=="array") o.typ="procedure";
-					//else if(o.typ=="name" && o.val.charAt(0)=="/") o = {typ:"name",val:o.val.slice(1)};
-					//else {  console.log(o);  throw "e";  }
 					os.push(no);
 				}
 				else if(op=="cvlit") {  var obj = os.pop();  if(obj.typ=="procedure") os.push({typ:"array",val:obj.val});  else os.push(obj);  }
@@ -1142,7 +1061,6 @@
 				}
 				else if(["eq","ge","gt","le","lt","ne"].indexOf(op)!=-1) {
 					var o1=os.pop(), o0=os.pop(), t0=o0.typ, t1=o1.typ, v0=o0.val, v1=o1.val, out=false;
-					//if(o0.typ!=o1.typ) {  console.log(op,o0,o1);  throw "e";  }
 					if(op=="eq" || op=="ne") {
 						var eqt = o0.typ==o1.typ;
 						if     ( eqt && ["integer","real","name","null","dict"].indexOf(t0)!=-1) out=v0==v1;
@@ -1151,7 +1069,6 @@
 						else if( eqt && o0.typ=="string") {
 							if(v0.length!=v1.length) out=false;
 							else {  out = true;  for(var i=0; i<v0.length; i++) if(v0[i]!=v1[i]) out=false;  }
-							//console.log(op, v0, v1, out);
 						}
 						else {  console.log(op, o0,o1, o0.val==o1.val);  throw "e";  }
 						
@@ -1161,8 +1078,6 @@
 					else if(op=="gt") out=v0> v1;
 					else if(op=="le") out=v0<=v1;
 					else if(op=="lt") out=v0< v1;
-					//if(op=="ne") out=v0!=v1;
-					//if(op=="eq") console.log(out);
 					os.push({typ:"boolean",val:out});
 				}
 				else if(["and","or"].indexOf(op)!=-1) {
@@ -1239,7 +1154,6 @@
 					x = os.pop().val;
 					if(op.endsWith("dtransform")) {  m[4]=0;  m[5]=0;  }
 					var np = UDOC.M.multPoint(m, [x,y]);
-					//if(isNaN(np[0])) {  console.log(m,gst.ctm.slice(0),x,y);  throw "e";  }
 					os.push({typ:"real",val:np[0]},{typ:"real",val:np[1]});
 				}
 				else if(op=="pop" || op=="srand" || op=="==" ) {  os.pop();  }
@@ -1252,12 +1166,10 @@
 					}
 					else if(otp=="dict"  ) {
 						var nn = FromPS.getDKey(o);
-						//if(nn=="indexed_colorspace_dict") {  console.log(obj, val);  throw "e";  }
 						obj.val[nn]=val;
 					}
 					else if(otp=="string") obj.val[o.val] = val.val;
 					else throw otp+" e";
-					//.val.slice(1), obj=os.pop();  obj.val[key]=obj.typ=="string" ? val.val : val;  
 				}
 				else if(op=="get" ) {  
 					var o=os.pop(), obj=os.pop(), otp=obj.typ;   //console.log(o, obj);
@@ -1306,34 +1218,18 @@
 					}
 				}
 				else if(op=="loop" ) {
-					//throw "e";
 					var proc=os.pop();
-					//console.log("pushing loop to stack");
 					es.push({typ:"name",val:op+"---", ctx:{ proc:proc }});
 				}
 				else if(op=="loop---") {
 					var ctx = tok.ctx;
-					//console.log("pushing loop to stack");
 					es.push(tok);
 					FromPS.addProc(ctx.proc, es);
 				}
 				else if(op=="pathforall") {
 					var cl = os.pop(), cr=os.pop(), li=os.pop(), mv=os.pop();
-					//console.log(mv,li,cr,cl);
-					/*
-					var cmds=gst.pth.cmds, crds = gst.pth.crds, co=0;
-					//console.log(cmds, crds);
-					for(var i=0; i<cmds.length; i++) {
-						var cmd = cmds[i], pr=null, cn=0;
-						if     (cmd=="M") {  pr=mv;  cn=2;  }
-						else if(cmd=="L") {  pr=li;  cn=2;  }
-						else if(cmd=="C") {  pr=cr;  cn=6;  }
-						else if(cmd=="Z") {  pr=cl;  cn=0;  }
-						else throw "e";
-						FromPS.addProc(pr,es);
-						for(var j=0; j<cn; j++) os.push({typ:"real",val:crds[co+j]});
-						co+=cn;
-					}  //*/
+					
+
 				}
 				else if(op=="forall") {
 					var proc = os.pop(), obj = os.pop();
@@ -1350,19 +1246,14 @@
 							var nv = obj.val[keys[i]];
 							if(nv==null) throw "e";
 							os.push(nv==null?{typ:"null",val:null}:nv);  ctx[2]++;
-							//console.log(i,keys[i],obj.val[keys[i]]);
-							//console.log(keys[i], obj.val[keys[i]]);
-							//for(var p in obj.val) {  FromPS.addProcedure(proc.val, file);  FromPS.addProcedure([obj.val[p]], file);  }
 						}
 					}
 					else if(obj.typ=="procedure" || obj.typ=="array") {
-						//console.log(op,ctx);
 						if(i<obj.val.length) {
 							es.push(tok);  FromPS.addProc(proc, es);  
 							var cvl = obj.val[i];  //if(cvl==null){  console.log(obj);  throw "e";  }
 							os.push(cvl==null?{typ:"null",val:null}:cvl);  ctx[2]++;
 						}
-						//for(var i=obj.val.length-1; i>=0; i--) {  FromPS.addProcedure(proc.val, file);  FromPS.addProcedure([obj.val[i]], file);  }
 					}
 					else {  console.log(proc, obj);  throw "forall: unknown type: "+obj.typ;  }
 				}
@@ -1370,20 +1261,15 @@
 					var i = es.length-1;
 					while(i!=0 && (es[i].typ!="name" || !es[i].val.endsWith("---"))) i--;
 					if(i!=0) while(es.length>i) es.pop();
-					//console.log(es,i);  throw "e";
 				}
 				else if(op=="bind") {  
 				
-					/* var v=os.pop(), prc=v.val;  os.push(v); 
-					for(var i=0; i<prc.length; i++){
-						var nop = FromPS.getOperator(prc[i].val, ds);	 
-						//if(nop!=null) prc[i]=nop;  // missing !!!
-					}*/
+					
+
 				}
 				else if(op=="xcheck") {
 					var obj = os.pop(), typ=obj.typ;
 					os.push({typ:"boolean",val:(typ=="procedure")});
-					//console.log(obj);  throw "e";
 				}
 				else if(op=="status"  ) {  var str = os.pop();  os.push({typ:"boolean",val:false});  }
 				else if(op=="cachestatus") {  for(var i=0; i<7; i++) os.push({typ:"integer",val:5000});  }
@@ -1420,8 +1306,6 @@
 					else nflt = [ftyp];
 					
 					var sfil = os.pop();
-					//var cfl = sfil._flt;  if(cfl==null) cfl=[]; 
-					//cfl.push(nflt);
 					
 					os.push({typ:"file",val:{buff:new Uint8Array(),off:0},_flt:nflt,_src:sfil});
 				}
@@ -1524,7 +1408,6 @@
 			else {  console.log(obj);  throw "e";  }
 			return out;
 		}
-		//console.log(sh);
 		var nsh = toNorm(sh);
 		return FromPS.getShadingFill(nsh, mat);
 	}
@@ -1536,8 +1419,6 @@
 			return new Uint8Array(arr);
 		},
 		ASCII85Decode : function(file) {
-			//console.log(file, file.off);
-			//console.log(PUtils.readASCII(file.buff, file.off, 160));
 			var pws = [85*85*85*85, 85*85*85, 85*85, 85, 1];
 			var arr = [], i=0, tc=0, off=file.off;
 			while(true) {
@@ -1552,7 +1433,6 @@
 						var nn=((tc>>>lb)&255);  tc=(tc&((1<<lb)-1));  if(tc!=0)nn++;  arr.push(nn);
 					}
 					file.off=off+1;  //console.log(arr.join(","));  
-					//console.log(arr.length);
 					return new Uint8Array(arr);  
 				}
 				if(cc==122) {  arr.push(0,0,0,0);  continue;  }
@@ -1576,11 +1456,6 @@
 			}
 		},
 		FlateDecode : function(file) {
-			//console.log("FlateDecode", file);
-			//if(file.buff.length==26770)  {  console.log(FromPS.B.readASCII(file.buff, 0, file.buff.length));  throw "e";  }
-			//var b = file.buff, ub = new Uint8Array(b.buffer,file.off,b.length);  //console.log(ub);
-			// pako.inflate has a bug for "John Coes Proposal (1).pdf"
-			// UZIP has a bug for "Vzor(34).pdf"
 			var b = file.buff, ub = new Uint8Array(b.buffer,file.off+2,b.length-2);  //console.log(ub);
 			var bytes = pako["inflateRaw"](ub);
 			return bytes;
@@ -1615,7 +1490,6 @@
 
 	FromPS.getFromStacks = function(name, ds)
 	{
-		//console.log(ds);
 		var di = ds.length-1;
 		while(di>=0) {  if(ds[di][name]!=null) return ds[di][name];  di--;  }
 		return null;
@@ -1687,7 +1561,6 @@
 				var bstr = FromPS.F.ASCII85Decode(file);
 				str = [];  for(var j=0; j<bstr.length; j++) str.push(bstr[j]);
 				i = file.off;
-				//console.log(str);  throw "e";
 			}
 			else {
 				var end = i;  while(buff[end]!=62) end++;  
@@ -1780,7 +1653,6 @@
 	
 	FromPS.getShadingFill = function(sh, mat)
 	{
-		//console.log(sh);
 		var styp = sh["/ShadingType"], cs = sh["/ColorSpace"], ext = sh["/Extend"], crds = sh["/Coords"]?sh["/Coords"].slice(0):null;
 		if(ext==null) ext=[false,false]; 
 		var ftyp = "";
@@ -1818,7 +1690,6 @@
 	}
 	
 	FromPS.getGrad = function(fn, cs) {
-		//console.log(fn,cs);
 		var F = FromPS._normColor;
 		var fs = fn["/Functions"], ft = fn["/FunctionType"], bs = fn["/Bounds"], enc = fn["/Encode"];
 		
@@ -1840,27 +1711,19 @@
 			out = [];
 			for(var i=0; i<5; i++) out.push([i/5, F(fn, [i/5], cs)]);
 		}
-		//if(!ext[0]) {  out[0][0]+=0.01;  out.unshift([0,[0,0,0],0]);  }
-		//if(!ext[0]) {  out[0][0]+=0.0001;  out.unshift([0,[0,0,0],0]);  }
-		//console.log(fn, out);
 		return out;
 	}
 	
 	FromPS._normColor = function(fn, vls, cs) {
-		//console.log(cs);
 		var CMYK = "/DeviceCMYK", RGB="/DeviceRGB";
 		var tcs;
-		//console.log(fn, vls, cs);
 		var clr = FromPS.Func(fn, vls);  //console.log(clr);
 		if(cs[3] && cs[3]["/Length"]) {
-			//console.log(cs[3]);  //throw "e";
 			clr = FromPS.Func(cs[3], clr);
-			//console.log(clr);
 			if     (cs[2]==CMYK || clr.length==4) tcs = CMYK;
 			else if(cs[2]==RGB) tcs = RGB;
 			else if(cs[2] && cs[2][1] && cs[2][1]["/Alternate"] && cs[2][1]["/Alternate"][0]=="/Lab") tcs="/Lab";
 			else {  console.log(clr, cs);  throw "unknown color profile";  }
-			//console.log(clr);
 		}
 		else if(cs[0]=="/ICCBased" && cs[1]) {
 			var N = cs[1]["/N"];
@@ -1881,8 +1744,6 @@
 		else if(tcs=="/Lab"       ) clr = UDOC.C.labToRgb(clr);
 		else throw "Unknown color space "+tcs;
 		
-		//if(clr.length<3) {  console.log(clr.slice(0));  throw "e";  clr.push(1);  }
-		//console.log(clr, cs);  throw "e";
 		return clr;
 	}
 	FromPS._readSeparation = function(cs, val) {
@@ -1895,7 +1756,6 @@
 	
 	FromPS.Func = function(f, vls)
 	{
-		//console.log(f, vls);
 		var intp = FromPS.intp;
 		var dom = f["/Domain"], rng = f["/Range"], typ = f["/FunctionType"], out = [];
 		for(var i=0; i<vls.length; i++) vls[i]=Math.max(dom[2*i], Math.min(dom[2*i+1], vls[i]));
@@ -1928,7 +1788,6 @@
 			var os = [];	// operand stack
 			var ds = FromPS._getDictStack([], {});
 			var es = [];
-			//console.log(FromPS.B.readASCII(FromPS.GS(f),0,FromPS.GS(f).length));
 			es.push({  typ:"file", val: {  buff:FromPS.GS(f), off:0 }  });	// execution stack
 			var repeat = true;
 			while(repeat) repeat = FromPS.step(os, ds, es, gs, env, {}, FromPS.operator);
@@ -2050,15 +1909,12 @@
 		var xr = [];
 		var tr = FromPDF.readXrefTrail(buff, xref, xr);  
 		var nullI=-1;  for(var i=0; i<xr.length; i++) if(xr[i]==null)nullI=i;
-		//if(nullI!=-1) {  console.log(xr);  throw "e";  }
 		if(tr==null || nullI!=-1) {
 			console.log("PDF is broken, trying to rebuild");
 			while(xr.length!=0) xr.pop();
 			tr = FromPDF.brokenXrefTrail(buff,xr);
 		}
-		//console.log(tr,xr);
 		if(tr["/Encrypt"]) {  alert("Encrypted PDFs are not supported yet.");  return;  }
-		//console.log(xr);
 		
 		var file = {buff:buff, off:0}, rt = tr["/Root"];
 		if(rt.typ=="ref") tr["/Root"] = FromPDF.getIndirect(rt.ind,rt.gen,file,xr);
@@ -2082,7 +1938,6 @@
 		var time = Date.now();
 		FromPDF.render(tr["/Root"], genv, tr);
 		genv.Done();
-		//console.log(Date.now()-time);
 	}
 	FromPDF.solveIndirects = function(o, file, xr) {
 		/*if(o instanceof Array)   for(var i=0; i<o.length; i++) if(o[i].typ=="ref") {
@@ -2135,7 +1990,6 @@
 		
 		var stk = [root["/Pages"]], pi=-1;
 		var intr = [-1e9,1e9];//[22,22];  //including
-		//intr = [0,1];
 		
 		while(stk.length!=0) {
 			var pg = stk.pop();
@@ -2150,7 +2004,6 @@
 			if(pg["/Resources"]==null) pg["/Resources"] = root["/Pages"]["/Resources"];
 			var cts = pg["/Contents"];   if(cts==null) continue;
 			if(cts.length==null) cts = [cts];
-			//var uu = pg["/UserUnit"];  if(uu) console.log(uu);
 			
 			var rot90 = pg["/Rotate"]!=null && ((pg["/Rotate"]+36000)%360)==90;
 			
@@ -2172,7 +2025,6 @@
 				if(cts[j].buff==null) continue;
 				var cnt = FromPS.GS(cts[j]);  var end=cnt.length-1;  while(cnt[end]==0) end--;
 				cnt = new Uint8Array(cnt.buffer, 0, end+1);
-				//console.log(FromPS.B.readASCII(cnt,0,cnt.length));
 				es.push({  typ:"file", val: {  buff:cnt, off:0, extra:pg, clgrp:false  }  });	// execution stack
 				var repeat = true;
 				while(repeat) {  repeat = FromPS.step(os, ds, es, gs, env, genv, FromPDF.operator);  }
@@ -2201,17 +2053,13 @@
 		if(op=="Do") {
 			var nam = os.pop().val;  //nam=nam.replace("_","#5F");console.log(nam);
 			var xo = res["/XObject"][nam];
-			//console.log(xo);
 			var st=xo["/Subtype"];
 			if(st=="/Form")  {
 				var gr = xo["/Group"];
 				var clgrp = false
 				if(gr!=null) {  // Transparency Group
-					//if(gr["/S"]!="/Transparency") throw "e";
-					//console.log(gr);
 					clgrp = true;
 				}
-				//console.log(FromPS.B.readASCII(stm,0,stm.length));
 				if(xo["/Resources"]==null) xo["/Resources"]=res;
 				FromPDF._pushForm(es,xo,clgrp);
 			}
@@ -2237,8 +2085,6 @@
 					var r0 = gst.colr[0]*255, g0 = gst.colr[1]*255, b0 = gst.colr[2]*255;
 					for(var i=0; i<w*h*4; i+=4) {  img[i]=r0;  img[i+1]=g0;  img[i+2]=b0;  img[i+3]=255;  }
 				}
-				//console.log(fle.clgrp);
-				//if(FromPDF._xy==null) FromPDF._xy = 0;  FromPDF._xy++;  if(FromPDF._xy==1) 
 				genv.PutImage(gst, img, w,h, sms, imG, smG);
 			}
 			else console.log("Unknown XObject",st);
@@ -2292,7 +2138,6 @@
 				FromPDF.plteImage(stm, 0, img, cs[3].val, w, h, bpc);
 			}
 			else img = stm;
-			// if(img.length!=w*h*4) throw "e";  // "2792 BFD 13-23 Blending Facility.pdf" has CCITT
 			genv.PutImage(gst, img, w,h);
 		}
 		else if(op=="n" || op=="BT" || op=="EI") {}
@@ -2330,7 +2175,6 @@
 			if(sar.typ=="string") sar = [sar];
 			else sar = sar.val;
 			
-			//var rfnt = res["/Font"][fnt];
 			
 			var tf = gst.font.Tf;
 			var fnt = res["/Font"][tf];
@@ -2339,7 +2183,6 @@
 			var moveTm=function(font,dx) {  /*font.Tm[4]+=dx;*/ var ntm = [1,0,0,1,dx,0];  UDOC.M.concat(ntm,font.Tm);  font.Tm = ntm;  }
 			
 			for(var i=0; i<sar.length; i++) {
-				//if(sar[i].typ!="string") {  gst.font.Tm[4] += -scl*sar[i].val;  continue;  }
 				if(sar[i].typ!="string") {  if(i==0) moveTm(gst.font,-scl*sar[i].val);  continue;  }
 				var str = FromPDF.getString(sar[i].val, fnt);
 				if(sar[i+1] && sar[i+1].typ!="string") {  var sv = sar[i+1].val;  str[1] += -sv;  if(-900<sv && sv<-100) str[0]+=" ";  }
@@ -2361,14 +2204,12 @@
 		else if(op=="SCN" || op=="scn" || op=="SC" || op=="sc") {
 			var stk = (op=="SCN" || op=="SC");
 			var csi =  stk ? gst.sspace : gst.space, cs, c = null;
-			//console.log(op, cs, os);  throw "e";
 			var sps = res ? res["/ColorSpace"] : null;  //if(sps!=null) console.log(sps[csi]);
 			if(sps!=null && sps[csi]!=null) {
 				if(sps[csi][1] && sps[csi][1]["/Alternate"])  cs = sps[csi][1]["/Alternate"];  //cs = sps[csi][0];
 				else cs = (typeof sps[csi] == "string") ? sps[csi] : sps[csi][0];
 			}
 			else cs = csi;
-			//console.log(sps, cs, os.slice(0));
 			if(cs=="/DeviceN") {
 				var csp = sps[csi], domN = csp[1].length;
 				for(var i=0; i<domN; i++) os.pop();
@@ -2382,7 +2223,6 @@
 			else if(cs=="/Separation") {  
 				c = FromPS._readSeparation(sps[csi], os.pop().val);
 			}
-			//else if(cs=="/CalRGB") {  c = [1,0,1];  }
 			else if(cs=="/Pattern")    {  
 				//*
 				var pt = res["/Pattern"][os.pop().val];  //console.log(pt);
@@ -2390,20 +2230,15 @@
 				if(ptyp==1) {  console.log("tile pattern");  FromPDF._pushForm(es,pt,clgrp,true);  return;  }
 				var mat = pt["/Matrix"];  if(mat==null) mat=[1,0,0,1,0,0];
 				c = FromPS.getShadingFill(pt["/Shading"], mat);  if(c==null) c=[0,0,0];
-				//return;//*/  os.pop();  c=[1,0.5,0]; 
 			}
 			else {  console.log(csi, cs, sps, res);  throw("e");  }
-			//console.log(c);
 			if(stk) gst.COLR = c;  else gst.colr=c;
 		}
 		else if(op=="sh")  {  //os.pop();  return;
-			//if(window.asdf==null) window.asdf=0;
-			//window.asdf++;  if(window.asdf!=6) return;
 			var sh = res["/Shading"][os.pop().val];  //console.log(sh);
 			var ocolr = gst.colr, opth = gst.pth;
 			gst.pth = gst.cpth;  gst.cpth = UDOC.G.rectToPath(env.bb);
 			gst.colr = FromPS.getShadingFill(sh, gst.ctm.slice(0));  if(gst.colr==null) gst.colr = [0,0,0];
-			//console.log(gst);
 
 			genv.Fill(gst);
 			gst.colr = ocolr;  gst.pth = opth;
@@ -2424,11 +2259,8 @@
 	}
 	FromPDF.getImage = function(xo) {
 		var w=xo["/Width"], h=xo["/Height"], ar = w*h, stm=FromPS.GS(xo), ft=xo["/Filter"], cs=xo["/ColorSpace"], bpc=xo["/BitsPerComponent"], mte=xo["/Matte"];
-		//if(w==295 && h==98) console.log(xo);
-		//if(w=="327" && h==9) console.log(xo);
 		var img = xo["image"];  //console.log(xo);
 		if(img==null) {
-			//console.log(xo);
 			var msk = xo["/Mask"];
 			if(cs && cs[0]=="/Indexed") {
 				var pte;
@@ -2441,7 +2273,6 @@
 					var opte = pte, pte = new Uint8Array(256*3);
 					for(var i=0; i<256; i++) {  var qi=(i<<2), ti=qi-i, rgb = UDOC.C.cmykToRgb([opte[qi]/255, opte[qi+1]/255, opte[qi+2]/255, opte[qi+3]/255]);  
 						pte[ti]=rgb[0]*255;  pte[ti+1]=rgb[1]*255;  pte[ti+2]=rgb[2]*255;  
-						//var ib = 1-(opte[qi+3]/255);  pte[ti]=(255-opte[qi])*ib;  pte[ti+1]=(255-opte[qi+1])*ib;  pte[ti+2]=(255-opte[qi+2])*ib;  
 					}
 				}
 				var nc = new Uint8Array(ar*4);
@@ -2554,7 +2385,6 @@
 			if(benc=="/WinAnsiEncoding" ) map = FromPDF._win1252;
 			if(benc=="/MacRomanEncoding") map = FromPDF._macRoman;
 			if(dfs) {
-				//console.log(sv,dfs);
 				var s = "";
 				for(var i=0; i<sv.length; i++) {
 					var ci = sv[i], coff=-5, found = false;
@@ -2570,16 +2400,11 @@
 					}
 					else if(!found) s += String.fromCharCode(ci);
 				}
-				//console.log(s);
 			}
-			//console.log(enc, sv);	throw "e";
-			//s = FromPDF.fromWin(sv);
 		}
 		else {  /*console.log("reading simple string", sv, fnt);*/  s = FromPS.readStr(sv);  }
 		
-		//console.log(sv, fnt);
 		if(st=="/Type0") {
-			//console.log(fnt);  //throw "e";
 			var ws = sfnt["/W"];  if(ws && ws.length==0) ws=null;
 			if(ws==null) {  m = s.length*1000*0.4;  console.log("approximating word widths");  }
 			else
@@ -2600,8 +2425,6 @@
 		}
 		else throw "unknown font type";
 		
-		//console.log(fnt);//  throw "e";
-		//console.log(sfnt);
 		var fd = sfnt["/FontDescriptor"];
 		var pp, ps = ["","2","3"];
 		for(var i=0; i<3; i++) if(fd && fd["/FontFile"+ps[i]]) pp = "/FontFile"+ps[i];
@@ -2614,14 +2437,9 @@
 			}
 		}
 		
-		//if(pp && FromPS.GS(fd[pp]) &&  fnt.__a==null) {  //console.log(fnt);  fnt.__a = 1;  
-			//var ff = FromPS.GS(fd[pp]);  //ff[0]=ff[2]=ff[3]=0;   ff[1]=1; 
-			//FileLoader.save(ff.buffer, "font.ttf")  
-		//}
 		
 		if(psn==null && fnt["/BaseFont"]) psn = fnt["/BaseFont"].slice(1);
 		if(psn==null || psn=="") psn = "AlibabaPuHuiTi-Regular";
-		//if(sv.length==9) console.log(s);
 		return [s, m, psn];
 	}
 	FromPDF._psName = function(fle) {
@@ -2698,7 +2516,6 @@
 		if(cn=="f_f_i") return "ffi";
 		if(cn.length==1) return cn;
 		if(cn.slice(0,3)=="uni") return String.fromCharCode(parseInt(cn.slice(3),16));
-		//var gi = parseInt(cn.slice(1));  if(cn.charAt(0)=="g" && !isNaN(gi)) return String.fromCharCode(gi);
 		var map = {
 			"space":32,"exclam":33,"quotedbl":34,"numbersign":35,"dollar":36,"percent":37,"parenleft":40,
 			"parenright":41,"asterisk":42,"plus":43,"comma":44,"hyphen":45,"period":46,"slash":47,
@@ -2725,8 +2542,6 @@
 		var cmap = tou["cmap"], s = "", cstr;
 		if(cmap==null) {
 			var file = {buff:FromPS.GS(tou), off:0};
-			//cstr = PUtils.readASCII(file.buff,0,file.buff.length);
-			//console.log(FromPS.B.readASCII(file.buff, 0, file.buff.length));
 			var os = [];	// operand stack
 			var ds = FromPS._getDictStack({});
 			var es = [{  typ:"file", val: file  }];	// execution stack
@@ -2736,13 +2551,9 @@
 			while(repeat) repeat = FromPS.step(os, ds, es, gs, env, null, FromPS.operator, true);
 			cmap = env.res["CMap"].val;
 			tou["cmap"] = cmap;
-			//console.log(cmap);  throw "e";
 		}
-		//cmap = cmap["Adobe-Identity-UCS"];
 		for(var p in cmap) {  cmap=cmap[p].val;  break;  }
-		//console.log(cmap, sar);  throw "e";
 		var bfr = cmap.bfrange, bfc = cmap.bfchar, bpc = cmap["bpc"];
-		//if(bpc==2 && cstr!=null) {  console.log(cstr);  console.log(sar);  }
 		for(var i=0; i<sar.length; i+=bpc) {
 			var cc = sar[i];  if(bpc==2) cc = (cc<<8) | sar[i+1];
 			var mpd = false;
@@ -2847,7 +2658,6 @@
 			var off = xref;
 			while(!FromPS.isEOL  (buff[off])) off++;
 			while( FromPS.isWhite(buff[off])) off++;
-			//while(FromPS.B.readASCII(buff,off,2)!="<<") off++;
 			
 			if(FromPS.B.readASCII(buff,off,2)=="<<") {
 				var file = {buff:buff, off:off};
@@ -2908,12 +2718,9 @@
 		}
 		else {
 			file.off = xv.off;
-			//console.log(JSON.stringify(PUtils.readASCII(file.buff, file.off,16)));
 			var a=FromPS.getFToken(file);
 			if(a.val!="<<") { var b=FromPS.getFToken(file), c=FromPS.getFToken(file); }
 			else file.off-=2;
-			//while(file.buff[file.off]!=10) file.off++;  file.off++;
-			//console.log(a,b,c);
 			nval = FromPDF.readObject(file, file, xr);
 		}
 		
@@ -2924,9 +2731,7 @@
 	
 	FromPDF.readObject = function(file, mfile, xr) 
 	{
-		//console.log(file.off, file.buff);
 		var tok = FromPS.getFToken(file);
-		//console.log(tok);
 		if(tok.typ=="integer") {
 			var off = file.off;
 			var tok2 = FromPS.getFToken(file);
@@ -3003,9 +2808,7 @@
 			var dpi = rS(buff, off+8);  prms.scl=120/dpi;
 			for(var i=0; i<4; i++) {  prms.bb[i] = Math.round(rS(buff,off)*prms.scl);  off+=2;  }
 			off+=2;
-			//console.log(prms.bb, dpi);
 			off += 6;
-			//console.log(bb, dpi);
 		}
 		
 		genv.StartPage(prms.bb[0],prms.bb[1],prms.bb[2],prms.bb[3]);
@@ -3022,12 +2825,7 @@
 		var mRec = rU32(buff, off);  off+=4;
 		var nomb = rU(buff, off);  off+=2;
 		
-		//console.log(type, hSiz, vrsn, size, nomb, mRec, nomb);
 		
-		//gst.colr= [0.8,0,0.8];     // purple fill color
-		//gst.pth = {  cmds:["M","L","L","L","Z"], crds:[20,20,80,20,80,80,20,80]  };  // a square
-		//genv.Fill(gst);
-		//console.log(buff.slice(0,64));
 		
 		var tab = [];
 		
@@ -3039,9 +2837,7 @@
 			var fnm = FromWMF.K[fnc]; 
 			var loff = off;
 			
-			//if(opn++==24) break;
 			var obj = null;
-			//console.log(fnm, siz);
 			
 			if(false) {}
 			else if(fnm=="EOF") break;
@@ -3060,7 +2856,6 @@
 					else if(co.stl==1) {}
 					else throw co.stl+" e";
 					gst.colr=co.clr;
-					//if(co.htc!=0) throw co.stl+" "+co.htc+" e";
 				}
 				else if(co.t=="pn") {
 					var stl = (co.stl&7);
@@ -3107,7 +2902,6 @@
 			}
 			else if(fnm=="CREATEFONTINDIRECT") {
 				obj = {t:"fn", nam:""};
-				//obj.stl = rU(buff, loff);  loff+=2;
 				obj.hgh = rS(buff, loff);  loff += 2;
 				loff += 2*2;
 				obj.orn = rS(buff, loff)/10;  loff+=2;
@@ -3115,11 +2909,8 @@
 				obj.und = buff[loff+1];  loff += 2;
 				obj.stk = buff[loff  ];  obj.chrst = buff[off+1];  loff += 2;  //console.log(obj.chrst);
 				loff+=4;
-				//console.log(PUtils.readASCII(buff, off, 200));
 				while(buff[loff]!=0) {  obj.nam+=String.fromCharCode(buff[loff]);  loff++;  }
 				if(wgh>500) obj.nam+="-Bold";
-				//console.log(wgh, obj.nam);
-				//console.log(obj);
 			}
 			else if(fnm=="CREATEPALETTE") {  obj = {t:"pl"};  }
 			else if(fnm=="SETTEXTCOLOR") prms.tclr = [buff[loff]/255, buff[loff+1]/255, buff[loff+2]/255]; 
@@ -3173,7 +2964,6 @@
 				var wD = rS(buff, loff);  loff+=2;
 				var yD = rS(buff, loff);  loff+=2;
 				var xD = rS(buff, loff);  loff+=2;
-				//console.log(rop, cu, sx,sy,sw,sh,"-",dx,dy,dw,dh);
 				var img = FromWMF._loadDIB(buff, loff);
 				
 				var ctm = gst.ctm.slice(0);
@@ -3204,15 +2994,12 @@
 				var ops = rU(buff, loff);  loff+=2;  //if(ops!=0) throw "e";
 				if(ops&4) loff+=8;
 				
-				//console.log(buff.slice(loff, loff+crs));
 				var str = "";
 				for(var i=0; i<crs; i++) {
 					var cc = buff[loff+i];
 					if(cc>127) {  i++;  cc=(cc<<8)|buff[loff+i];  }
 					str+=String.fromCharCode(cc);  //console.log(gst.font.Tfs, str);
 				}
-				//console.log(str);
-				//for(var i=0; i<crs; i++) str+=String.fromCharCode(rU(buff,loff+i*2));  //console.log(gst.font.Tfs, str);
 				var oclr = gst.colr;  gst.colr = prms.tclr;
 				genv.PutText(gst, str, str.length*gst.font.Tfs*0.5);  gst.colr=oclr;
 			}
@@ -3243,7 +3030,6 @@
 			h = rU32(buff, off);  off+=4;
 			var ps = rU(buff, off);  off+=2;  if(ps!= 1) throw "e";
 			var bc = rU(buff, off);  off+=2;  if(bc!=1 && bc!=24 && bc!=32) throw bc+" e";
-			//console.log(w,h,ps,bc);
 			
 			var cmpr = rU32(buff, off);  off+=4;  if(cmpr!=0) throw "e";
 			var size = rU32(buff, off);  off+=4;
@@ -3251,7 +3037,6 @@
 			var yppm = rU32(buff, off);  off+=4;
 			    cu = rU32(buff, off);  off+=4;   //if(cu!=0) throw cu+" e";  // number of colors used ... 0: all colors
 			var ci = rU32(buff, off);  off+=4;
-			//console.log(cmpr, size, xppm, yppm, cu, ci);
 		}
 		
 		var area = w*h;
@@ -3477,7 +3262,6 @@
 		for(var p in inp) out[inp[p]] = p.slice(stt);
 		inp = FromWMF.C2;  out = FromWMF.K2;  stt=0;
 		for(var p in inp) out[inp[p]] = p.slice(stt);
-		//console.log(FromWMF.K, FromWMF.K2);
 	}  )();
 		
 			
@@ -3491,7 +3275,6 @@
 	FromEMF.Parse = function(buff, genv)
 	{
 		buff = new Uint8Array(buff);  var off=0;
-		//console.log(buff.slice(0,32));
 		var prms = {fill:false, strk:false, bb:[0,0,1,1], wbb:[0,0,1,1], fnt:{nam:"Arial",hgh:25,und:false,orn:0}, tclr:[0,0,0], talg:0}, gst, tab = [], sts=[];
 		
 		var rI = FromEMF.B.readShort, rU = FromEMF.B.readUshort, rI32 = FromEMF.B.readInt, rU32 = FromEMF.B.readUint, rF32 = FromEMF.B.readFloat;	
@@ -3502,14 +3285,10 @@
 			var fnm = FromEMF.K[fnc]; 
 			var siz = rU32(buff, off);  off+=4;
 			
-			//if(gst && isNaN(gst.ctm[0])) throw "e";
-			//console.log(fnc,fnm,siz);
 			
 			var loff = off;
 			
-			//if(opn++==253) break;
 			var obj = null, oid = 0;
-			//console.log(fnm, siz);
 			
 			if(false) {}
 			else if(fnm=="EOF") {  break;  }
@@ -3526,7 +3305,6 @@
 			}
 			else if(fnm=="SELECTCLIPPATH") {  gst.cpth = JSON.parse(JSON.stringify(gst.pth));  }
 			else if(["SETMAPMODE","SETPOLYFILLMODE","SETBKMODE"/*,"SETVIEWPORTEXTEX"*/,"SETICMMODE","SETROP2","EXTSELECTCLIPRGN"].indexOf(fnm)!=-1) {}
-			//else if(fnm=="INTERSECTCLIPRECT") {  var r=prms.crct=FromEMF._readBox(buff, loff);  /*var y0=r[1],y1=r[3]; if(y0>y1){r[1]=y1; r[3]=y0;}*/ console.log(prms.crct);  }
 			else if(fnm=="SETMITERLIMIT") gst.mlimit = rU32(buff, loff);
 			else if(fnm=="SETTEXTCOLOR") prms.tclr = [buff[loff]/255, buff[loff+1]/255, buff[loff+2]/255]; 
 			else if(fnm=="SETTEXTALIGN") prms.talg = rU32(buff, loff);
@@ -3535,7 +3313,6 @@
 				var coff = fnm=="SETVIEWPORTORGEX" ? 0 : 2;
 				prms.vbb[coff  ] = rI32(buff, loff);  loff+=4;
 				prms.vbb[coff+1] = rI32(buff, loff);  loff+=4;
-				//console.log(prms.vbb);
 				if(fnm=="SETVIEWPORTEXTEX") FromEMF._updateCtm(prms, gst);
 			}
 			else if(fnm=="SETWINDOWEXTEX" || fnm=="SETWINDOWORGEX") {
@@ -3544,12 +3321,10 @@
 				prms.wbb[coff+1] = rI32(buff, loff);  loff+=4;
 				if(fnm=="SETWINDOWEXTEX") FromEMF._updateCtm(prms, gst);
 			}
-			//else if(fnm=="SETMETARGN") {}
 			else if(fnm=="COMMENT") {  var ds = rU32(buff, loff);  loff+=4;  }
 			
 			else if(fnm=="SELECTOBJECT") {
 				var ind = rU32(buff, loff);  loff+=4;
-				//console.log(ind.toString(16), tab, tab[ind]);
 				if     (ind==0x80000000) {  prms.fill=true ;  gst.colr=[1,1,1];  } // white brush
 				else if(ind==0x80000005) {  prms.fill=false;  } // null brush
 				else if(ind==0x80000007) {  prms.strk=true ;  prms.lwidth=1;  gst.COLR=[0,0,0];  } // black pen
@@ -3590,7 +3365,6 @@
 				obj.stl = rU32(buff, loff);  loff+=4;
 				obj.clr = [buff[loff]/255, buff[loff+1]/255, buff[loff+2]/255];  loff+=4;
 				obj.htc = rU32(buff, loff);  loff+=4;
-				//console.log(oid, obj);
 			}
 			else if(fnm=="CREATEPEN" || fnm=="EXTCREATEPEN") {
 				oid = rU32(buff, loff);  loff+=4;
@@ -3599,7 +3373,6 @@
 					loff+=16;
 					obj.stl = rU32(buff, loff);  loff+=4;
 					obj.wid = rU32(buff, loff);  loff+=4;
-					//obj.stl = rU32(buff, loff);  
 					loff+=4;
 				} else {
 					obj.stl = rU32(buff, loff);  loff+=4;
@@ -3614,21 +3387,17 @@
 				loff += 4*2;
 				obj.orn = rI32(buff, loff)/10;  loff+=4;
 				var wgh = rU32(buff, loff);  loff+=4;  //console.log(fnm, obj.orn, wgh);
-				//console.log(rU32(buff,loff), rU32(buff,loff+4), buff.slice(loff,loff+8));
 				obj.und = buff[loff+1];  obj.stk = buff[loff+2];  loff += 4*2;
 				while(rU(buff,loff)!=0) {  obj.nam+=String.fromCharCode(rU(buff,loff));  loff+=2;  }
 				if(wgh>500) obj.nam+="-Bold";
-				//console.log(wgh, obj.nam);
 			}
 			else if(fnm=="EXTTEXTOUTW") {
-				//console.log(buff.slice(loff-8, loff-8+siz));
 				loff+=16;
 				var mod = rU32(buff, loff);  loff+=4;  //console.log(mod);
 				var scx = rF32(buff, loff);  loff+=4;
 				var scy = rF32(buff, loff);  loff+=4;
 				var rfx = rI32(buff, loff);  loff+=4;
 				var rfy = rI32(buff, loff);  loff+=4;
-				//console.log(mod, scx, scy,rfx,rfy);
 				
 				gst.font.Tm = [1,0,0,-1,0,0];
 				UDOC.M.rotate(gst.font.Tm, prms.fnt.orn*Math.PI/180);
@@ -3646,18 +3415,13 @@
 				var crs = rU32(buff, loff);  loff+=4;
 				var ofs = rU32(buff, loff);  loff+=4;
 				var ops = rU32(buff, loff);  loff+=4;  //if(ops!=0) throw "e";
-				//console.log(ofs,ops,crs);
 				loff+=16;
 				var ofD = rU32(buff, loff);  loff+=4;  //console.log(ops, ofD, loff, ofs+off-8);
 				ofs += off-8;  //console.log(crs, ops);
 				var str = "";
 				for(var i=0; i<crs; i++) {  var cc=rU(buff,ofs+i*2);  str+=String.fromCharCode(cc);  };
 				var oclr = gst.colr;  gst.colr = prms.tclr;
-				//console.log(str, gst.colr, gst.font.Tm);
-				//var otfs = gst.font.Tfs;  gst.font.Tfs *= 1/gst.ctm[0];
 				genv.PutText(gst, str, str.length*gst.font.Tfs*0.5);  gst.colr=oclr;
-				//gst.font.Tfs = otfs;
-				//console.log(rfx, rfy, scx, ops, rcX, rcY, rcW, rcH, offDx, str);
 			}
 			else if(fnm=="BEGINPATH") {  UDOC.G.newPath(gst);  }
 			else if(fnm=="ENDPATH"  ) {    }
@@ -3673,8 +3437,6 @@
 				if(!isTo) UDOC.G.newPath(gst);
 				loff = FromEMF._drawPoly(buff,loff,cnt,gst, fnm.endsWith("16")?2:4,  ndf, isTo);
 				if(!isTo) FromEMF._draw(genv,gst,prms, ndf);
-				//console.log(prms, gst.lwidth);
-				//console.log(JSON.parse(JSON.stringify(gst.pth)));
 			}
 			else if(fnm=="POLYPOLYGON16") {
 				loff+=16;
@@ -3701,7 +3463,6 @@
 					loff+=6*nl;
 					cnt-=3;
 				}
-				//console.log(JSON.parse(JSON.stringify(gst.pth)));
 			}
 			else if(fnm=="RECTANGLE" || fnm=="ELLIPSE") {
 				UDOC.G.newPath(gst);
@@ -3718,7 +3479,6 @@
 				}
 				UDOC.G.closePath(gst);
 				FromEMF._draw(genv,gst,prms, true);
-				//console.log(prms, gst.lwidth);
 			}
 			else if(fnm=="FILLPATH"  ) genv.Fill(gst, false);
 			else if(fnm=="STROKEPATH") genv.Stroke(gst);
@@ -3726,7 +3486,6 @@
 			else if(fnm=="SETWORLDTRANSFORM" || fnm=="MODIFYWORLDTRANSFORM") {
 				var mat = [];
 				for(var i=0; i<6; i++) mat.push(rF32(buff,loff+i*4));  loff+=24;
-				//console.log(fnm, gst.ctm.slice(0), mat);
 				if(fnm=="SETWORLDTRANSFORM") gst.ctm=mat;
 				else {
 					var mod = rU32(buff,loff);  loff+=4;
@@ -3752,10 +3511,6 @@
 				var wD = rI32(buff, loff);  loff+=4;
 				var hD = rI32(buff, loff);  loff+=4;  //console.log(bop, wD, hD);
 				
-				//console.log(ofH, szH, ofB, szB, ofH+40);
-				//console.log(bx, xD,yD,wD,hD);
-				//console.log(xS,yS,wS,hS);
-				//console.log(ofH,szH,ofB,szB,usg,bop);
 				
 				var hl = rU32(buff, ofH);  ofH+=4;
 				var w  = rU32(buff, ofH);  ofH+=4;
@@ -3769,7 +3524,6 @@
 				var cu = rU32(buff, ofH);  ofH+=4;
 				var ci = rU32(buff, ofH);  ofH+=4;  //console.log(hl, w, h, ps, bc, cpr, sz, xpm, ypm, cu, ci);
 				
-				//console.log(hl,w,h,",",xS,yS,wS,hS,",",xD,yD,wD,hD,",",xpm,ypm);
 				
 				var rl = Math.floor(((w * ps * bc + 31) & ~31) / 8);
 				var img = new Uint8Array(w*h*4);
@@ -3821,7 +3575,6 @@
 			
 			off+=siz-8;
 		}
-		//genv.Stroke(gst);
 		genv.ShowPage();  genv.Done();
 	}
 	FromEMF._readBox = function(buff, off) {  var b=[];  for(var i=0; i<4; i++) b[i] = FromEMF.B.readInt(buff,off+i*4);  return b;  }	
@@ -3830,15 +3583,12 @@
 		var mat = [1,0,0,1,0,0];
 		var wbb = prms.wbb, bb = prms.bb, vbb=(prms.vbb && prms.vbb.length==4) ? prms.vbb:prms.bb;
 		
-		//var y0 = bb[1], y1 = bb[3];  bb[1]=Math.min(y0,y1);  bb[3]=Math.max(y0,y1);
 		
 		UDOC.M.translate(mat, -wbb[0],-wbb[1]);
 		UDOC.M.scale(mat, 1/wbb[2], 1/wbb[3]);
 		
 		UDOC.M.scale(mat, vbb[2], vbb[3]);
-		//UDOC.M.scale(mat, vbb[2]/(bb[2]-bb[0]), vbb[3]/(bb[3]-bb[1]));
 		
-		//UDOC.M.scale(mat, bb[2]-bb[0],bb[3]-bb[1]);
 		
 		gst.ctm = mat;
 	}
@@ -4114,7 +3864,6 @@
 		/*if(ost.pth  !=nst.pth    )*/ 
 		if(withPath) cnt += ToPDF.drawPath(gst.pth);
 		
-		//console.log(ost, nst);
 		
 		this._cont = cnt;
 		this._gst = nst;
@@ -4132,7 +3881,6 @@
 		return out;
 	}
 	ToPDF._makeGrad = function(grd) {
-		//grd = grd.slice(0);  grd[1]=grd[2];  grd = grd.slice(0,2);
 		var bs = [], fs = [], enc=[0,1], sf = ToPDF._stopFun;
 		if(grd.length==2) return sf(grd[0][1], grd[1][1]);
 		fs.push(sf(grd[0][1], grd[1][1]));
@@ -4147,8 +3895,6 @@
 	
 	ToPDF.prototype.PutText = function(gst,str, stw, otf)
 	{		
-		//console.log(str);
-		//console.log(otf);
 		this.setGState(gst, false);
 		var fi = this.addFont(gst.font.Tf, otf);
 		this._cont += "q ";
@@ -4202,8 +3948,6 @@
 	}
 	
 	ToPDF.prototype.ShowPage = function() {
-		//console.log(this._cont);
-		//console.log(this._res);
 		ToPDF.addPage(this._xr, this._cont, this._bnds);
 		this._cont = "";
 		this._gst = ToPDF.defState();
@@ -4218,7 +3962,6 @@
 		this.buffer = ToPDF.xrToPDF(this._xr);
 	}
 	ToPDF.prototype.addImage= function(img, w, h, msk){
-		//console.log(img.length, w*h);
 		var mii;
 		if(msk) {
 			var mst = msk;
@@ -4285,7 +4028,6 @@
 		return max==null ? 0 : parseInt(max.slice(2));
 	}
 	ToPDF._basicFont = function(fn) {
-		//console.log(fn);
 		var ln = fn.toLowerCase();
 		var fs = [  "Helvetica"  , "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique",
 					"Times-Roman", "Times-Bold"    , "Times-Italic"     , "Times-BoldItalic"        ];
@@ -4297,7 +4039,6 @@
 		if(isB && isI) fi+=3;
 		else if(isI) fi+=2;
 		else if(isB) fi+=1;
-		//console.log(fs[fi]);
 		return fs[fi];
 	}
 	ToPDF.prototype.addFont = function(fn, otf) {
@@ -4534,7 +4275,6 @@ end";
 		var f = this._file, wU32=ToEMF.B.writeUint, wI32=ToEMF.B.writeInt, wU16=ToEMF.B.writeUshort;
 		var soff = 8+16+14*4;
 		this._addRec("STRETCHDIBITS",soff+40+imgl);
-		//console.log(img.length, w*h*4);
 		
 		f.off+=16; // bbox
 		wI32(f.file,f.off,Math.round(0));  f.off+=4;
@@ -4599,7 +4339,6 @@ end";
 		
 		var soff = 8+16+12  +4*6  +16;
 		this._addRec("EXTTEXTOUTW", soff+ strl*2);
-		//ToEMF._writeBox(f, [0,0,500,500]);
 		f.off+=16;
 		wU32(f.file,f.off,2);  f.off+=4;
 		wF  (f.file,f.off,31.25);  f.off+=4;
@@ -4610,7 +4349,6 @@ end";
 		wU32(f.file,f.off,str.length);  f.off+=4;
 		wU32(f.file,f.off,soff);  f.off+=4;
 		wU32(f.file,f.off,0);  f.off+=4;
-		//ToEMF._writeBox(f, [0,0,3000,3000]);
 		f.off+=16;
 		wU32(f.file,f.off,0);  f.off+=4;
 		for(var i=0; i<str.length; i++) wU(f.file, f.off+i*2, str.charCodeAt(i));
@@ -4739,7 +4477,6 @@ end";
 				wU32(f.file, f.off, 0x00000000);  f.off+=4; // 0, 0, 0, 0
 				wU32(f.file, f.off, 0x00040007);  f.off+=4; // 7, 0, 4, 0
 				for(var i=0; i<fn.length; i++) ToEMF.B.writeUshort(f.file, f.off+i*2, fn.charCodeAt(i));
-				//ToEMF.B.writeASCII(f.file, f.off, fn);
 				f.off+=64;
 			}
 		}
@@ -9867,7 +9604,6 @@ UPNG.toRGBA8.decodeImage = function(data, w, h, out)
 	var ctype = out.ctype, depth = out.depth;
 	var rs = UPNG._bin.readUshort;
 	
-	//console.log(ctype, depth);
 	var time = Date.now();
 
 	if     (ctype==6) { // RGB + alpha
@@ -9890,7 +9626,6 @@ UPNG.toRGBA8.decodeImage = function(data, w, h, out)
 	}
 	else if(ctype==3) {	// palette
 		var p=out.tabs["PLTE"], ap=out.tabs["tRNS"], tl=ap?ap.length:0;
-		//console.log(p, ap);
 		if(depth==1) for(var y=0; y<h; y++) {  var s0 = y*bpl, t0 = y*w;
 			for(var i=0; i<w; i++) { var qi=(t0+i)<<2, j=((data[s0+(i>>3)]>>(7-((i&7)<<0)))& 1), cj=3*j;  bf[qi]=p[cj];  bf[qi+1]=p[cj+1];  bf[qi+2]=p[cj+2];  bf[qi+3]=(j<tl)?ap[j]:255;  }
 		}
@@ -9917,7 +9652,6 @@ UPNG.toRGBA8.decodeImage = function(data, w, h, out)
 			else if(depth==16) for(var x=0; x<w; x++) {  var gr=data[off+(x<<1)], al=(rs(data,off+(x<<i))==tr)?0:255;  bf32[to+x]=(al<<24)|(gr<<16)|(gr<<8)|gr;  }
 		}
 	}
-	//console.log(Date.now()-time);
 	return bf;
 }
 
@@ -9937,7 +9671,6 @@ UPNG.decode = function(buff)
 	{
 		var len  = bin.readUint(data, offset);  offset += 4;
 		var type = bin.readASCII(data, offset, 4);  offset += 4;
-		//console.log(type,len);
 		
 		if     (type=="IHDR")  {  UPNG.decode._IHDR(data, offset, out);  }
 		else if(type=="CgBI")  {  out.tabs[type] = data.slice(offset,offset+4);  }
@@ -9956,7 +9689,6 @@ UPNG.decode = function(buff)
 			var rct = {x:rUi(data, offset+12),y:rUi(data, offset+16),width:rUi(data, offset+4),height:rUi(data, offset+8)};
 			var del = rUs(data, offset+22);  del = rUs(data, offset+20) / (del==0?100:del);
 			var frm = {rect:rct, delay:Math.round(del*1000), dispose:data[offset+24], blend:data[offset+25]};
-			//console.log(frm);
 			out.frames.push(frm);
 		}
 		else if(type=="fdAT") {
@@ -10014,7 +9746,6 @@ UPNG.decode = function(buff)
 		else if(type=="IEND") {
 			break;
 		}
-		//else {  log("unknown chunk type", type, len);  }
 		offset += len;
 		var crc = bin.readUint(data, offset);  offset += 4;
 	}
@@ -10032,13 +9763,10 @@ UPNG.decode._decompress = function(out, dd, w, h) {
 	var bpp = UPNG.decode._getBPP(out), bpl = Math.ceil(w*bpp/8), buff = new Uint8Array((bpl+1+out.interlace)*h);
 	if(out.tabs["CgBI"]) dd = UPNG.inflateRaw(dd,buff);
 	else                 dd = UPNG.decode._inflate(dd,buff);
-	//console.log(dd.length, buff.length);
-	//console.log(Date.now()-time);
 
 	var time=Date.now();
 	if     (out.interlace==0) dd = UPNG.decode._filterZero(dd, out, 0, w, h);
 	else if(out.interlace==1) dd = UPNG.decode._readInterlace(dd, out);
-	//console.log(Date.now()-time);
 	return dd;
 }
 
@@ -10232,7 +9960,6 @@ UPNG._copyTile = function(sb, sw, sh, tb, tw, th, xoff, yoff, mode)
 				var fa = sb[si+3], fr=sb[si], fg=sb[si+1], fb=sb[si+2]; 
 				var ba = tb[ti+3], br=tb[ti], bg=tb[ti+1], bb=tb[ti+2]; 
 				if(fa==ba && fr==br && fg==bg && fb==bb) continue;
-				//if(fa!=255 && ba!=0) return false;
 				if(fa<220 && ba>20) return false;
 			}
 		}
@@ -10394,7 +10121,6 @@ UPNG.encode.compressPNG = function(out, filter, levelZero) {
 
 UPNG.encode.compress = function(bufs, w, h, ps, prms) // prms:  onlyBlend, minBits, forbidPlte
 {
-	//var time = Date.now();
 	var onlyBlend = prms[0], evenCrd = prms[1], forbidPrev = prms[2], minBits = prms[3], forbidPlte = prms[4];
 	
 	var ctype = 6, depth = 8, alphaAnd=255
@@ -10405,11 +10131,8 @@ UPNG.encode.compress = function(bufs, w, h, ps, prms) // prms:  onlyBlend, minBi
 	}
 	var gotAlpha = (alphaAnd!=255);
 	
-	//console.log("alpha check", Date.now()-time);  time = Date.now();
 	
-	//var brute = gotAlpha && forGIF;		// brute : frames can only be copied, not "blended"
 	var frms = UPNG.encode.framize(bufs, w, h, onlyBlend, evenCrd, forbidPrev);
-	//console.log("framize", Date.now()-time);  time = Date.now();
 	
 	var cmap={}, plte=[], inds=[]; 
 	
@@ -10422,7 +10145,6 @@ UPNG.encode.compress = function(bufs, w, h, ps, prms) // prms:  onlyBlend, minBi
 			for(var j=0; j<bln; j+=4) {  ti[j]=bb[cof+j];  ti[j+1]=bb[cof+j+1];  ti[j+2]=bb[cof+j+2];  ti[j+3]=bb[cof+j+3];  }    cof+=bln;  }
 		
 		for(var i=0; i<qres.plte.length; i++) plte.push(qres.plte[i].est.rgba);
-		//console.log("quantize", Date.now()-time);  time = Date.now();
 	}
 	else {
 		// what if ps==0, but there are <=256 colors?  we still need to detect, if the palette could be used
@@ -10440,7 +10162,6 @@ UPNG.encode.compress = function(bufs, w, h, ps, prms) // prms:  onlyBlend, minBi
 				}
 			}
 		}
-		//console.log("make palette", Date.now()-time);  time = Date.now();
 	}
 	
 	var cc=plte.length; //console.log("colors:",cc);
@@ -10473,7 +10194,6 @@ UPNG.encode.compress = function(bufs, w, h, ps, prms) // prms:  onlyBlend, minBi
 		}
 		frm.img=cimg;  frm.bpl=bpl;  frm.bpp=bpp;
 	}
-	//console.log("colors => palette indices", Date.now()-time);  time = Date.now();
 	
 	return {ctype:ctype, depth:depth, plte:plte, frames:frms  };
 }
@@ -10524,7 +10244,6 @@ UPNG.encode.framize = function(bufs,w,h,alwaysBlend,evenCrd,forbidPrev) {
 			blend =  UPNG._copyTile(cimg,w,h, nimg,nw,nh, -nx,-ny, 3) ? 1 : 0;
 			if(blend==1) UPNG.encode._prepareDiff(cimg,w,h,nimg,{x:nx,y:ny,width:nw,height:nh});
 			else         UPNG._copyTile(cimg,w,h, nimg,nw,nh, -nx,-ny, 0);
-			//UPNG._copyTile(cimg,w,h, nimg,nw,nh, -nx,-ny, blend==1?2:0);
 		}
 		else nimg = cimg.slice(0);	// img may be rewritten further ... don't rewrite input
 		
@@ -10548,11 +10267,7 @@ UPNG.encode.framize = function(bufs,w,h,alwaysBlend,evenCrd,forbidPrev) {
 	if(bufs.length!=1) for(var i=0; i<frms.length; i++) {
 		var frm = frms[i];
 		area += frm.rect.width*frm.rect.height;
-		//if(i==0 || frm.blend!=1) continue;
-		//var ob = new Uint8Array(
-		//console.log(frm.blend, frm.dispose, frm.rect);
 	}
-	//if(area!=0) console.log(area);
 	return frms;
 }
 UPNG.encode._updateFrame = function(bufs, w,h, frms, i, r, evenCrd) {
@@ -10579,31 +10294,14 @@ UPNG.encode._updateFrame = function(bufs, w,h, frms, i, r, evenCrd) {
 	if(frms[i-1].dispose==0) {
 		UPNG._copyTile(pimg,w,h, fr.img,r.width,r.height, -r.x,-r.y, 0);
 		UPNG.encode._prepareDiff(cimg,w,h,fr.img,r);
-		//UPNG._copyTile(cimg,w,h, fr.img,r.width,r.height, -r.x,-r.y, 2);
 	}
 	else
 		UPNG._copyTile(cimg,w,h, fr.img,r.width,r.height, -r.x,-r.y, 0);
 }
 UPNG.encode._prepareDiff = function(cimg, w,h, nimg, rec) {
 	UPNG._copyTile(cimg,w,h, nimg,rec.width,rec.height, -rec.x,-rec.y, 2);
-	/*
-	var n32 = new Uint32Array(nimg.buffer);
-	var og = new Uint8Array(rec.width*rec.height*4), o32 = new Uint32Array(og.buffer);
-	UPNG._copyTile(cimg,w,h, og,rec.width,rec.height, -rec.x,-rec.y, 0);
-	for(var i=4; i<nimg.length; i+=4) {
-		if(nimg[i-1]!=0 && nimg[i+3]==0 && o32[i>>>2]==o32[(i>>>2)-1]) {
-			n32[i>>>2]=o32[i>>>2];
-			//var j = i, c=p32[(i>>>2)-1];
-			//while(p32[j>>>2]==c) {  n32[j>>>2]=c;  j+=4;  }
-		}
-	}
-	for(var i=nimg.length-8; i>0; i-=4) {
-		if(nimg[i+7]!=0 && nimg[i+3]==0 && o32[i>>>2]==o32[(i>>>2)+1]) {
-			n32[i>>>2]=o32[i>>>2];
-			//var j = i, c=p32[(i>>>2)-1];
-			//while(p32[j>>>2]==c) {  n32[j>>>2]=c;  j+=4;  }
-		}
-	}*/
+	
+
 }
 
 UPNG.encode._filterZero = function(img,h,bpp,bpl,data, filter, levelZero)
@@ -10617,11 +10315,6 @@ UPNG.encode._filterZero = function(img,h,bpp,bpl,data, filter, levelZero)
 	
 	for(var i=0; i<ftry.length; i++) {
 		for(var y=0; y<h; y++) UPNG.encode._filterLine(data, img, y, bpl, bpp, ftry[i]);
-		//var nimg = new Uint8Array(data.length);
-		//var sz = UZIP.F.deflate(data, nimg);  fls.push(nimg.slice(0,sz));
-		//var dfl = pako["deflate"](data), dl=dfl.length-4;
-		//var crc = (dfl[dl+3]<<24)|(dfl[dl+2]<<16)|(dfl[dl+1]<<8)|(dfl[dl+0]<<0);
-		//console.log(crc, UZIP.adler(data,2,data.length-6));
 		fls.push(CMPR["deflate"](data,opts));
 	}
 	var ti, tsize=1e9;
@@ -10692,8 +10385,6 @@ UPNG.quantize = function(abuf, ps)
 		
 		//  exact, but too slow :(
 		var nd = UPNG.quantize.getNearest(root, r, g, b, a);
-		//var nd = root;
-		//while(nd.left) nd = (planeDst(nd.est,r,g,b,a)<=0) ? nd.left : nd.right;
 		
 		inds[i>>2] = nd.ind;
 		tb[i>>2] = nd.est.rgba;
@@ -10718,7 +10409,6 @@ UPNG.quantize.getKDtree = function(nimg, ps, err) {
 		
 		var s0 = UPNG.quantize.splitPixels(nimg,nimg32, node.i0, node.i1, node.est.e, node.est.eMq255);
 		var s0wrong = (node.i0>=s0 || node.i1<=s0);
-		//console.log(maxL, leafs.length, mi);
 		if(s0wrong) {  node.est.L=0;  continue;  }
 		
 		
@@ -10782,7 +10472,6 @@ UPNG.quantize.stats = function(nimg, i0, i1){
 	for(var i=i0; i<i1; i+=4)
 	{
 		var r = nimg[i]*(1/255), g = nimg[i+1]*(1/255), b = nimg[i+2]*(1/255), a = nimg[i+3]*(1/255);
-		//var r = nimg[i], g = nimg[i+1], b = nimg[i+2], a = nimg[i+3];
 		m[0]+=r;  m[1]+=g;  m[2]+=b;  m[3]+=a;
 		
 		R[ 0] += r*r;  R[ 1] += r*g;  R[ 2] += r*b;  R[ 3] += r*a;  
@@ -10814,7 +10503,6 @@ UPNG.quantize.estats = function(stats){
 		b = M.multVec(A, b);  tmi = Math.sqrt(M.dot(b,b));  b = M.sml(1/tmi,  b);
 		if(i!=0 && Math.abs(tmi-mi)<1e-9) break;  mi = tmi;
 	}	
-	//b = [0,0,1,0];  mi=N;
 	var q = [m0*iN, m1*iN, m2*iN, m3*iN];
 	var eMq255 = M.dot(M.sml(255,q),b);
 	
@@ -10974,7 +10662,6 @@ for(var n=0,E=Q.length;n<E;n+=4){h=Q[n];f=Q[n+1];G=Q[n+2];Q[n]=434.456-h-1.402*G
 Q[E++]=255+h*(.00013596372813588848*h+.000924537132573585*f+.00010567359618683593*G+.0004791864687436512*n-.3109689587515875)+f*(-.00023545346108370344*f+.0002702845253534714*G+.0020200308977307156*n-.7488052167015494)+G*(6834815998235662e-20*G+.00015168452363460973*n-.09751927774728933)-n*(.0003189131175883281*n+.7364883807733168);Q[E++]=255+h*(13598650411385308e-21*h+.00012423956175490851*f+.0004751985097583589*G-36729317476630424e-22*n-.05562186980264034)+f*(.00016141380598724676*f+.0009692239130725186*G+.0007782692450036253*n-.44015232367526463)+G*(5.068882914068769e-7*G+.0017778369011375071*n-.7591454649749609)-n*(.0003435319965105553*n+.7063770186160144)}return Q.subarray(0,E)},getData:function(Q){var h=Q.width,f=Q.height,G=Q.forceRGB,n=Q.isSourcePDF;
 if(this.p>4){throw new W("Unsupported color mode")}var E=this.Y(h,f,n);if(this.p===1&&G){var a=E.length,C=new Uint8ClampedArray(a*3),F=0;for(var d=0;d<a;d++){var T=E[d];C[F++]=T;C[F++]=T;C[F++]=T}return C}else if(this.p===3&&this.f){return this.z(E)}else if(this.p===4){if(this.f){if(G){return this.O(E)}return this.r(E)}else if(G){return this.U(E)}}return E}};return ak}();function a9(p,t){return p[t]<<24>>24}function Z(p,t){return p[t]<<8|p[t+1]}function am(p,t){return(p[t]<<24|p[t+1]<<16|p[t+2]<<8|p[t+3])>>>0}UTIF.JpegDecoder=ak}());
 
-//UTIF.JpegDecoder = PDFJS.JpegImage;
 
 
 UTIF.encodeImage = function(rgba, w, h, metadata)
@@ -11091,8 +10778,6 @@ UTIF.decodeImage = function(buff, img, ifds)
 
 UTIF.decode._decompress = function(img,ifds, data, off, len, cmpr, tgt, toff, fo)  // fill order
 {
-	//console.log("compression", cmpr);
-	//var time = Date.now();
 	if(false) {}
 	else if(cmpr==1 || (len==tgt.length && cmpr!=32767)) for(var j=0; j<len; j++) tgt[toff+j] = data[off+j];
 	else if(cmpr==3) UTIF.decode._decodeG3 (data, off, len, tgt, toff, img.width, fo, img["t292"]?((img["t292"][0]&1)==1):false);
@@ -11108,7 +10793,6 @@ UTIF.decode._decompress = function(img,ifds, data, off, len, cmpr, tgt, toff, fo
 		UTIF.decode._decodeNikon   (img,ifds, data, off, len, tgt, toff);
 	else log("Unknown compression", cmpr);
 	
-	//console.log(Date.now()-time);
 	
 	var bps = (img["t258"]?Math.min(32,img["t258"][0]):1);
 	var noc = (img["t277"]?img["t277"][0]:1), bpp=(bps*noc)>>>3, h = (img["t278"] ? img["t278"][0] : img.height), bpl = Math.ceil(bps*noc*img.width/8);
@@ -11116,7 +10800,6 @@ UTIF.decode._decompress = function(img,ifds, data, off, len, cmpr, tgt, toff, fo
 	// convert to Little Endian  /*
 	if(bps==16 && !img.isLE && img["t33422"]==null)  // not DNG
 		for(var y=0; y<h; y++) {
-			//console.log("fixing endianity");
 			var roff = toff+y*bpl;
 			for(var x=1; x<bpl; x+=2) {  var t=tgt[roff+x];  tgt[roff+x]=tgt[roff+x-1];  tgt[roff+x-1]=t;  }
 		}  //*/
@@ -11152,10 +10835,7 @@ UTIF.decode._ljpeg_diff = function(data, prm, huff) {
 UTIF.decode._decodeARW = function(img, inp, off, src_length, tgt, toff) {
 	var raw_width = img["t256"][0], height=img["t257"][0], tiff_bps=img["t258"][0];
 	var bin=(img.isLE ? UTIF._binLE : UTIF._binBE);
-	//console.log(raw_width, height, tiff_bps, raw_width*height, src_length);
 	var arw2 = (raw_width*height == src_length) || (raw_width*height*1.5 == src_length);
-	//arw2 = true;
-	//console.log("ARW2: ", arw2, raw_width*height, src_length, tgt.length);
 	if(!arw2) {  //"sony_arw_load_raw"; // not arw2
 		height+=8;
 		var prm = [off,0,0,0];
@@ -11182,7 +10862,6 @@ UTIF.decode._decodeARW = function(img, inp, off, src_length, tgt, toff) {
 		return;
 	}
 	if(raw_width*height*1.5==src_length) {
-		//console.log("weird compression");
 		for(var i=0; i<src_length; i+=3) {  var b0=inp[off+i+0], b1=inp[off+i+1], b2=inp[off+i+2];  
 			tgt[toff+i]=(b1<<4)|(b0>>>4);  tgt[toff+i+1]=(b0<<4)|(b2>>>4);  tgt[toff+i+2]=(b2<<4)|(b1>>>4);  }
 		return;
@@ -11193,7 +10872,6 @@ UTIF.decode._decodeARW = function(img, inp, off, src_length, tgt, toff) {
 	
 	var data = new Uint8Array(raw_width+1);
 	for (row=0; row < height; row++) {
-		//fread (data, 1, raw_width, ifp);
 		for(var j=0; j<raw_width; j++) data[j]=inp[off++];
 		for (dp=0, col=0; col < raw_width-30; dp+=16) {
 			max  = 0x7ff & (val = bin.readUint(data,dp));
@@ -11242,7 +10920,6 @@ UTIF.decode._decodeNikon = function(img,imgs, data, off, src_length, tgt, toff)
 	var getbithuff   = UTIF.decode._getbithuff;
 	
 	var mn = imgs[0].exifIFD.makerNote, md = mn["t150"]?mn["t150"]:mn["t140"], mdo=0;  //console.log(mn,md);
-	//console.log(md[0].toString(16), md[1].toString(16), tiff_bps);
 	var ver0 = md[mdo++], ver1 = md[mdo++];
 	if (ver0 == 0x49 || ver1 == 0x58)  mdo+=2110;
 	if (ver0 == 0x46) tree = 2;
@@ -11250,7 +10927,6 @@ UTIF.decode._decodeNikon = function(img,imgs, data, off, src_length, tgt, toff)
 	
 	var vpred = [[0,0],[0,0]], bin=(img.isLE ? UTIF._binLE : UTIF._binBE);
 	for(var i=0; i<2; i++) for(var j=0; j<2; j++) {  vpred[i][j] = bin.readShort(md,mdo);  mdo+=2;   }  // not sure here ... [i][j] or [j][i]
-	//console.log(vpred);
 	
 	
 	var max = 1 << tiff_bps & 0x7fff, step=0;
@@ -11266,15 +10942,11 @@ UTIF.decode._decodeNikon = function(img,imgs, data, off, src_length, tgt, toff)
 	var hpred = [0,0];
 	var huff = make_decoder(nikon_tree[tree]);
 	
-	//var g_input_offset=0, bitbuf=0, vbits=0, reset=0;
 	var prm = [off,0,0,0];
-	//console.log(split);  split = 170;
 	
 	for (min_v=row=0; row < height; row++) {
 		if (split && row == split) {
-			//free (huff);
 			huff = make_decoder (nikon_tree[tree+1]);
-			//max_v += (min_v = 16) << 1;
 		}
 		for (col=0; col < raw_width; col++) {
 			i = getbithuff(data,prm,huff[0],huff);
@@ -11303,12 +10975,9 @@ UTIF.decode._getbithuff = function(data,prm,nbits, huff) {
   
 	var off=prm[0], bitbuf=prm[1], vbits=prm[2], reset=prm[3];
 
-	//if (nbits > 25) return 0;
-	//if (nbits <  0) return bitbuf = vbits = reset = 0;
 	if (nbits == 0 || vbits < 0) return 0; 
 	while (!reset && vbits < nbits && (c = data[off++]) != -1 &&
 		!(reset = zero_after_ff && c == 0xff && data[off++])) {
-		//console.log("byte read into c");
 		bitbuf = (bitbuf << 8) + c;
 		vbits += 8;
 	} 
@@ -11680,7 +11349,6 @@ UTIF.decode._decodeG4 = function(data, off, slen, tgt, toff, w, fo)
 			clr=0;  y++;  a0=0;
 			pline=U._makeDiff(line);  line=[];
 		}
-		//if(wrd.length>150) {  log(wrd);  break;  throw "e";  }
 	}
 }
 
@@ -11741,7 +11409,6 @@ UTIF.decode._decodeG3 = function(data, off, slen, tgt, toff, w, fo, twoDim)
 				if(fo==2) is1D = ((data[boff>>>3]>>>(  (boff&7)))&1)==1;
 				boff++;
 			}
-			//log("EOL",y, "next 1D:", is1D);
 			wrd="";  clr=0;  y++;  a0=0;
 			pline=U._makeDiff(line);  line=[];
 		}
@@ -11765,8 +11432,6 @@ var B=A+j<<3,_=0,t=0;m(q);i(q);while(e<B&&(_=O())!=N){if(_==g){i(q);_=O();if(_==
 L(t,_)}else{L(t,t);D(K-1)}}t=_}return u};return T}();
 
 UTIF.tags = {};
-//UTIF.ttypes = {  256:3,257:3,258:3,   259:3, 262:3,  273:4,  274:3, 277:3,278:4,279:4, 282:5, 283:5, 284:3, 286:5,287:5, 296:3, 305:2, 306:2, 338:3, 513:4, 514:4, 34665:4  };
-// start at tag 250
 UTIF._types = function() {
 	var main = new Array(250);  main.fill(0);
 	main = main.concat([0,0,0,0,4,3,3,3,3,3,0,0,3,0,0,0,3,0,0,2,2,2,2,4,3,0,0,3,4,4,3,3,5,5,3,2,5,5,0,0,0,0,4,4,0,0,3,3,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,2,2,3,5,5,3,0,3,3,4,4,4,3,4,0,0,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]);
@@ -11831,7 +11496,6 @@ UTIF._readIFD = function(bin, data, offset, ifds, depth, prm)
 		}
 		if(tag==37500 && prm.parseMN) {
 			var mn = arr;
-			//console.log(bin.readASCII(mn,0,mn.length), mn);
 			if(bin.readASCII(mn,0,5)=="Nikon")  ifd.makerNote = UTIF["decode"](mn.slice(10).buffer)[0];
 			else if(bin.readUshort(data,voff)<300 && bin.readUshort(data,voff+4)<=12){
 				var subsub=[];  UTIF._readIFD(bin, data, voff, subsub, depth+1, prm);
@@ -11857,7 +11521,6 @@ UTIF._writeIFD = function(bin, types, data, offset, ifd)
 		if(key=="exifIFD") key="t34665";  if(key=="gpsiIFD") key="t34853";
 		var tag = parseInt(key.slice(1)), type = types.main[tag];  if(type==null) type=types.rest[tag];		
 		if(type==null || type==0) throw new Error("unknown type of tag: "+tag);
-		//console.log(offset+":", tag, type, eoff);
 		var val = ifd[key];  
 		if(tag==34665) {
 			var outp = UTIF._writeIFD(bin, types, data, eoff, ifd["exifIFD"]);
@@ -11898,10 +11561,7 @@ UTIF.toRGBA8 = function(out, scl)
 {
 	var w = out.width, h = out.height, area = w*h, qarea = area*4, data = out.data;
 	var img = new Uint8Array(area*4);
-	//console.log(out);
-	// 0: WhiteIsZero, 1: BlackIsZero, 2: RGB, 3: Palette color, 4: Transparency mask, 5: CMYK
 	var intp = (out["t262"] ? out["t262"][0]: 2), bps = (out["t258"]?Math.min(32,out["t258"][0]):1);
-	//log("interpretation: ", intp, "bps", bps, out);
 	if(false) {}
 	else if(intp==0)
 	{
@@ -12067,7 +11727,6 @@ UTIF._binLE =
 }
 UTIF._copyTile = function(tb, tw, th, b, w, h, xoff, yoff)
 {
-	//log("copyTile", tw, th,  w, h, xoff, yoff);
 	var xlim = Math.min(tw, w-xoff);
 	var ylim = Math.min(th, h-yoff);
 	for(var y=0; y<ylim; y++)
@@ -12571,14 +12230,6 @@ function GifWriterOutputLZWCodeStream(buf, p, min_code_size, index_stream) {
 
     // Check if we have to create a new code table entry.
     if (cur_code === undefined) {  // We don't have buffer + k.
-      // Emit index buffer (without k).
-      // This is an inline version of emit_code, because this is the core
-      // writing routine of the compressor (and V8 cannot inline emit_code
-      // because it is a closure here in a different context).  Additionally
-      // we can call emit_byte_to_buffer less often, because we can have
-      // 30-bits (from our 31-bit signed SMI), and we know our codes will only
-      // be 12-bits, so can safely have 18-bits there without overflow.
-      // emit_code(ib_code);
       cur |= ib_code << cur_shift;
       cur_shift += cur_code_size;
       while (cur_shift >= 8) {
@@ -13396,7 +13047,6 @@ UZIP["parse"] = function(buf, onlyNames)	// ArrayBuffer
 		
 		UZIP._readLocal(data, roff, out, csize, usize, onlyNames);
 	}
-	//console.log(out);
 	return out;
 }
 
@@ -13406,14 +13056,11 @@ UZIP._readLocal = function(data, o, out, csize, usize, onlyNames)
 	var sign  = rUi(data, o);  o+=4;
 	var ver   = rUs(data, o);  o+=2;
 	var gpflg = rUs(data, o);  o+=2;
-	//if((gpflg&8)!=0) throw "unknown sizes";
 	var cmpr  = rUs(data, o);  o+=2;
 	
 	var time  = rUi(data, o);  o+=4;
 	
 	var crc32 = rUi(data, o);  o+=4;
-	//var csize = rUi(data, o);  o+=4;
-	//var usize = rUi(data, o);  o+=4;
 	o+=8;
 		
 	var nlen  = rUs(data, o);  o+=2;
@@ -13422,20 +13069,14 @@ UZIP._readLocal = function(data, o, out, csize, usize, onlyNames)
 	var name =  UZIP.bin.readUTF8(data, o, nlen);  o+=nlen;  //console.log(name);
 	o += elen;
 			
-	//console.log(sign.toString(16), ver, gpflg, cmpr, crc32.toString(16), "csize, usize", csize, usize, nlen, elen, name, o);
 	if(onlyNames) {  out[name]={size:usize, csize:csize};  return;  }   
 	var file = new Uint8Array(data.buffer, o);
 	if(false) {}
 	else if(cmpr==0) out[name] = new Uint8Array(file.buffer.slice(o, o+csize));
 	else if(cmpr==8) {
 		var buf = new Uint8Array(usize);  UZIP.inflateRaw(file, buf);
-		/*var nbuf = pako["inflateRaw"](file);
-		if(usize>8514000) {
-			//console.log(PUtils.readASCII(buf , 8514500, 500));
-			//console.log(PUtils.readASCII(nbuf, 8514500, 500));
-		}
-		for(var i=0; i<buf.length; i++) if(buf[i]!=nbuf[i]) {  console.log(buf.length, nbuf.length, usize, i);  throw "e";  }
-		*/
+		
+
 		out[name] = buf;
 	}
 	else throw "unknown compression method: "+cmpr;
@@ -13445,7 +13086,6 @@ UZIP.inflateRaw = function(file, buf) {  return UZIP.F.inflate(file, buf);  }
 UZIP.inflate    = function(file, buf) { 
 	var CMF = file[0], FLG = file[1];
 	var CM = (CMF&15), CINFO = (CMF>>>4);
-	//console.log(CM, CINFO,CMF,FLG);
 	return UZIP.inflateRaw(new Uint8Array(file.buffer, file.byteOffset+2, file.length-6), buf);  
 }
 UZIP.deflate    = function(data, opts/*, buf, off*/) {
@@ -13687,14 +13327,9 @@ UZIP.F.deflateRaw = function(data, out, opos, lvl) {
 			}
 			
 			var mch = 0;
-			//if(nmci==i) mch= nmch;  else 
 			if(i<dlen-2) mch = UZIP.F._bestMatch(data, i, prev, c, Math.min(opt[2],dlen-i), opt[3]);
-			/*
-			if(mch!=0 && opt[4]==1 && (mch>>>16)<opt[1] && i+1<dlen-2) {
-				nmch = UZIP.F._bestMatch(data, i+1, prev, nc, opt[2], opt[3]);  nmci=i+1;
-				//var mch2 = UZIP.F._bestMatch(data, i+2, prev, nnc);  //nmci=i+1;
-				if((nmch>>>16)>(mch>>>16)) mch=0;
-			}//*/
+			
+
 			var len = mch>>>16, dst = mch&0xffff;  //if(i-dst<0) throw "e";
 			if(mch!=0) { 
 				var len = mch>>>16, dst = mch&0xffff;  //if(i-dst<0) throw "e";
@@ -13716,7 +13351,6 @@ UZIP.F.deflateRaw = function(data, out, opos, lvl) {
 }
 UZIP.F._bestMatch = function(data, i, prev, c, nice, chain) {
 	var ci = (i&0x7fff), pi=prev[ci];  
-	//console.log("----", i);
 	var dif = ((ci-pi + (1<<15)) & 0x7fff);  if(pi==ci || c!=UZIP.F._hash(data,i-dif)) return 0;
 	var tl=0, td=0;  // top length, top distance
 	var dlim = Math.min(0x7fff, i);
@@ -13744,21 +13378,12 @@ UZIP.F._bestMatch = function(data, i, prev, c, nice, chain) {
 UZIP.F._howLong = function(data, i, dif) {
 	if(data[i]!=data[i-dif] || data[i+1]!=data[i+1-dif] || data[i+2]!=data[i+2-dif]) return 0;
 	var oi=i, l = Math.min(data.length, i+258);  i+=3;
-	//while(i+4<l && data[i]==data[i-dif] && data[i+1]==data[i+1-dif] && data[i+2]==data[i+2-dif] && data[i+3]==data[i+3-dif]) i+=4;
 	while(i<l && data[i]==data[i-dif]) i++;
 	return i-oi;
 }
 UZIP.F._hash = function(data, i) {
 	return (((data[i]<<8) | data[i+1])+(data[i+2]<<4))&0xffff;
-	//var hash_shift = 0, hash_mask = 255;
-	//var h = data[i+1] % 251;
-	//h = (((h << 8) + data[i+2]) % 251);
-	//h = (((h << 8) + data[i+2]) % 251);
-	//h = ((h<<hash_shift) ^ (c) ) & hash_mask;
-	//return h | (data[i]<<8);
-	//return (data[i] | (data[i+1]<<8));
 }
-//UZIP.___toth = 0;
 UZIP.saved = 0;
 UZIP.F._writeBlock = function(BFINAL, lits, li, ebits, data,o0,l0, out, pos) {
 	var U = UZIP.F.U, putsF = UZIP.F._putsF, putsE = UZIP.F._putsE;
@@ -13817,14 +13442,12 @@ UZIP.F._writeBlock = function(BFINAL, lits, li, ebits, data,o0,l0, out, pos) {
 		}
 		pos = UZIP.F._writeLit(256, ltree, out, pos);
 	}
-	//console.log(pos-opos, fxdSize, dynSize, cstSize);
 	return pos;
 }
 UZIP.F._copyExact = function(data,off,len,out,pos) {
 	var p8 = (pos>>>3);
 	out[p8]=(len);  out[p8+1]=(len>>>8);  out[p8+2]=255-out[p8];  out[p8+3]=255-out[p8+1];  p8+=4;
 	out.set(new Uint8Array(data.buffer, off, len), p8);
-	//for(var i=0; i<len; i++) out[p8+i]=data[off+i];
 	return pos + ((len+4)<<3);
 }
 /*
@@ -13945,15 +13568,12 @@ UZIP.F.inflate = function(data, buf) {
 	while(BFINAL==0) {		
 		BFINAL = bitsF(data, pos  , 1);
 		BTYPE  = bitsF(data, pos+1, 2);  pos+=3;
-		//console.log(BFINAL, BTYPE);
 		
 		if(BTYPE==0) {
 			if((pos&7)!=0) pos+=8-(pos&7);
 			var p8 = (pos>>>3)+4, len = data[p8-4]|(data[p8-3]<<8);  //console.log(len);//bitsF(data, pos, 16), 
 			if(noBuf) buf=UZIP.F._check(buf, off+len);
 			buf.set(new u8(data.buffer, data.byteOffset+p8, len), off);
-			//for(var i=0; i<len; i++) buf[off+i] = data[p8+i];
-			//for(var i=0; i<len; i++) if(buf[off+i] != data[p8+i]) throw "e";
 			pos = ((p8+len)<<3);  off+=len;  continue;
 		}
 		if(noBuf) buf=UZIP.F._check(buf, off+(1<<17));  // really not enough in many cases (but PNG and ZIP provide buffer in advance)
@@ -13976,15 +13596,12 @@ UZIP.F.inflate = function(data, buf) {
 			var mx0 = F._copyOut(U.ttree,    0, HLIT , U.ltree);  ML = (1<<mx0)-1;
 			var mx1 = F._copyOut(U.ttree, HLIT, HDIST, U.dtree);  MD = (1<<mx1)-1;
 			
-			//var ml = decodeTiny(U.imap, (1<<tl)-1, HLIT , data, pos, U.ltree); ML = (1<<(ml>>>24))-1;  pos+=(ml&0xffffff);
 			makeCodes(U.ltree, mx0);
 			codes2map(U.ltree, mx0, lmap);
 			
-			//var md = decodeTiny(U.imap, (1<<tl)-1, HDIST, data, pos, U.dtree); MD = (1<<(md>>>24))-1;  pos+=(md&0xffffff);
 			makeCodes(U.dtree, mx1);
 			codes2map(U.dtree, mx1, dmap);
 		}
-		//var ooff=off, opos=pos;
 		while(true) {
 			var code = lmap[get17(data, pos) & ML];  pos += code&15;
 			var lit = code>>>4;  //U.lhst[lit]++;  
@@ -13999,26 +13616,17 @@ UZIP.F.inflate = function(data, buf) {
 				var dlit = dcode>>>4;
 				var dbs = U.ddef[dlit], dst = (dbs>>>4) + bitsF(data, pos, dbs&15);  pos += dbs&15;
 				
-				//var o0 = off-dst, stp = Math.min(end-off, dst);
-				//if(stp>20) while(off<end) {  buf.copyWithin(off, o0, o0+stp);  off+=stp;  }  else
-				//if(end-dst<=off) buf.copyWithin(off, off-dst, end-dst);  else
-				//if(dst==1) buf.fill(buf[off-1], off, end);  else
 				if(noBuf) buf=UZIP.F._check(buf, off+(1<<17));
 				while(off<end) {  buf[off]=buf[off++-dst];    buf[off]=buf[off++-dst];  buf[off]=buf[off++-dst];  buf[off]=buf[off++-dst];  }   
 				off=end;
-				//while(off!=end) {  buf[off]=buf[off++-dst];  }
 			}
 		}
-		//console.log(off-ooff, (pos-opos)>>>3);
 	}
-	//console.log(UZIP.F.dst);
-	//console.log(tlen, dlen, off-tlen+tcnt);
 	return buf.length==off ? buf : buf.slice(0,off);
 }
 UZIP.F._check=function(buf, len) {
 	var bl=buf.length;  if(len<=bl) return buf;
 	var nbuf = new Uint8Array(Math.max(bl<<1,len));  nbuf.set(buf,0);
-	//for(var i=0; i<bl; i+=4) {  nbuf[i]=buf[i];  nbuf[i+1]=buf[i+1];  nbuf[i+2]=buf[i+2];  nbuf[i+3]=buf[i+3];  }
 	return nbuf;
 }
 
@@ -14168,7 +13776,6 @@ UZIP.F.U = function(){
 	UZIP.F.revCodes (U.fltree, 9)
 	
 	pushV(U.fdtree,32,5);
-	//for(i=0;i<32; i++) U.fdtree.push(0,5);
 	UZIP.F.makeCodes(U.fdtree, 5);
 	UZIP.F.codes2map(U.fdtree, 5, U.fdmap);
 	UZIP.F.revCodes (U.fdtree, 5)

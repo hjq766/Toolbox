@@ -2,6 +2,23 @@
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+// 原生单选组的读取／回填；不保留隐藏 Select，也不另存一份选中状态。
+export function choiceValue(group, value) {
+  if (arguments.length > 1) {
+    for (const input of group.querySelectorAll('input[type="radio"]')) {
+      input.checked = input.value === String(value);
+    }
+  }
+  return group.querySelector('input[type="radio"]:checked')?.value ?? '';
+}
+
+// 初始化与程序回填滑块共用，避免通过输入事件触发业务刷新。
+export function syncRangeFill(el) {
+  const min = parseFloat(el.min) || 0, max = parseFloat(el.max) || 100;
+  const val = parseFloat(el.value) || 0;
+  el.style.setProperty('--range-pct', ((val - min) / (max - min) * 100) + '%');
+}
+
 export function on(el, event, handler, options) {
   if (!el) return () => {};
   el.addEventListener(event, handler, options);

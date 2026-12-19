@@ -3,61 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>日历查询 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>日历查询 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="公历农历日期查询转换，节气节日，干支生肖">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/calendar/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="日历查询 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="公历农历日期查询转换，节气节日，干支生肖">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/calendar/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"日历查询","url":"https://tools.jqnest.top/tools/calendar/","description":"公历农历日期查询转换，节气节日，干支生肖","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="../_shared/picker.css?v=20261205-modal-unified">
   <script src="./calendar.js"></script>
   <style>
     /* ---- 月历网格 ---- */
-    .cal { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; text-align: center; font-size: var(--text-sm); }
-    .cal b { font-weight: 600; padding: 6px 0; color: var(--fg-muted); }
-    .cal i { font-style: normal; padding: 6px 2px; border-radius: var(--radius-sm); cursor: pointer; line-height: 1.3; }
+    .cal { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: var(--space-0-5); text-align: center; font-size: var(--text-sm); }
+    .cal b { font-weight: 600; padding: var(--space-1-5) 0; color: var(--fg-muted); }
+    .cal i { font-style: normal; padding: var(--space-1-5) var(--space-0-5); border-radius: var(--radius-sm); cursor: pointer; line-height: 1.3; }
     .cal i:hover { background: var(--bg-surface-2); }
-    .cal i.today { background: var(--color-brand); color: #fff; border-radius: var(--radius-md); }
+    .cal i.today { background: var(--color-brand); color: var(--fg-on-brand); border-radius: var(--radius-md); }
     .cal i.sel { outline: 2px solid var(--color-brand); outline-offset: -2px; border-radius: var(--radius-md); }
-    .cal i small { display: block; font-size: 10px; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cal i small { display: block; font-size: var(--text-2xs); color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cal i .f { color: var(--color-danger); }
     .cal i .fm { color: var(--fg-muted); }
-    .cal i.today small { color: rgba(255,255,255,.8); }
-    .cal i.today .f { color: #fca5a5; }
-    /* ---- 自定义选择器 ---- */
-    .pk { position: relative; flex: 1; }
-    .pk-trigger {
-      display: flex; align-items: center; justify-content: center; gap: var(--space-2);
-      width: 100%; padding: 8px 12px; font-size: var(--text-sm); font-weight: 500;
-      background: var(--bg-surface); border: 1px solid var(--border-base);
-      border-radius: var(--radius-md); cursor: pointer; color: var(--fg-strong);
-      transition: border-color .15s;
-    }
-    .pk-trigger:hover, .pk-trigger.open { border-color: var(--color-brand); }
-    .pk-trigger::after { content: '▾'; font-size: 10px; color: var(--fg-muted); }
-    .pk-drop {
-      position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%);
-      z-index: 20; background: var(--bg-surface); border: 1px solid var(--border-base);
-      border-radius: var(--radius-md); padding: var(--space-2);
-      box-shadow: 0 8px 24px rgba(0,0,0,.12); max-height: 240px; overflow-y: auto;
-      min-width: max-content; display: none;
-    }
-    .pk-drop.show { display: block; }
-    .pk-grid { display: grid; gap: 2px; }
-    .pk-grid.cols-4 { grid-template-columns: repeat(4,1fr); }
-    .pk-grid.cols-5 { grid-template-columns: repeat(5,1fr); }
-    .pk-grid.cols-7 { grid-template-columns: repeat(7,1fr); }
-    .pk-grid span {
-      display: flex; align-items: center; justify-content: center;
-      padding: 6px 8px; border-radius: var(--radius-sm); cursor: pointer;
-      font-size: var(--text-sm); white-space: nowrap; transition: background .1s;
-    }
-    .pk-grid span:hover { background: var(--bg-surface-2); }
-    .pk-grid span.on { background: var(--color-brand); color: #fff; }
-    .pk-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
-    .pk-nav button { background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: var(--radius-sm); color: var(--fg-strong); font-size: var(--text-sm); }
-    .pk-nav button:hover { background: var(--bg-surface-2); }
-    .pk-nav strong { font-size: var(--text-sm); }
+    .cal i .ft { color: var(--color-success); }
+    .cal i.today small, .cal i.today small span { color: inherit; }
+    .cal-date { display: inline-flex; align-items: baseline; gap: calc(var(--space-1) / 2); }
+    .cal-status { font-size: calc(var(--text-xs) / 1.2); color: var(--color-danger); }
+    .cal-status.work { color: var(--fg-brand); }
+    .cal i.today .cal-status { color: color-mix(in srgb, var(--color-danger) 40%, var(--fg-on-brand)); }
+    .cal i.today .cal-status.work { color: color-mix(in srgb, var(--color-brand) 15%, var(--fg-on-brand)); }
   </style>
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="calendar">
@@ -66,7 +49,6 @@
       <header class="tool-header" data-tool-header></header>
       <div class="tool-body">
 
-        <!-- 月历 -->
         <div class="panel">
           <div class="u-row u-mb-3">
             <div class="u-row u-gap-2">
@@ -80,9 +62,14 @@
           </div>
           <div class="cal"><b>日</b><b>一</b><b>二</b><b>三</b><b>四</b><b>五</b><b>六</b></div>
           <div class="cal" data-body></div>
+          <div class="u-row u-gap-2 u-mt-3 field-hint" data-holiday-legend hidden>
+            <span>法 · 法定假日</span>
+            <span>休 · 假期休息日</span>
+            <span>班 · 调休补班</span>
+            <a data-holiday-source target="_blank" rel="noopener noreferrer"></a>
+          </div>
         </div>
 
-        <!-- 详情 + 转换 -->
         <div class="grid grid-2">
           <div class="panel" data-detail>
             <h3 class="panel-title">选中日期详情</h3>
@@ -114,10 +101,17 @@
           </div>
         </div>
 
+        <p class="field-hint u-muted" style="margin:0;text-align:center">
+          公历农历互转核心来自开源项目
+          <a href="https://github.com/jjonline/calendar.js" target="_blank" rel="noopener noreferrer">calendar.js</a>
+          （GPL-3.0，作者 Jea杨）；
+          节日列表、干支五行、立春生肖分界、动态节日（清明/母亲节等）为本站补充。
+        </p>
+
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261205-modal-unified"></script>
 </body>
 </html>

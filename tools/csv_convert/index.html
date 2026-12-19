@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>表格数据转换 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="CSV / TSV / JSON / JSONL / Excel 导入与转换，支持 Markdown 导出和嵌套 JSON 记录">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/csv_convert/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="表格数据转换 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="CSV / TSV / JSON / JSONL / Excel 导入与转换，支持 Markdown 导出和嵌套 JSON 记录">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/csv_convert/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"表格数据转换","url":"https://tools.jqnest.top/tools/csv_convert/","description":"CSV / TSV / JSON / JSONL / Excel 导入与转换，支持 Markdown 导出和嵌套 JSON 记录","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <style>
+    .csv-workspace [data-view-panel] { block-size: clamp(calc(3 * var(--space-20)), 55dvh, calc(7 * var(--space-20))); }
+    .csv-workspace [data-preview] { overflow: auto; }
+    .csv-workspace .data-table { width: max-content; min-width: 100%; white-space: nowrap; }
+    .csv-workspace .data-table th { position: sticky; top: 0; z-index: var(--z-base); background: var(--bg-surface-2); }
+    .csv-workspace textarea { min-height: 0; resize: none; }
+    .csv-workspace .select { width: auto; }
+    .csv-workspace [data-page-number] { width: var(--space-20); }
+    .csv-toolbar { align-items: center; }
+    .csv-toolbar [data-detect] { margin-inline-start: auto; }
+    .csv-toolbar [data-json-options] { display: contents; }
+    .csv-toolbar [data-json-options] > [data-hint] { display: none; }
+    .csv-toolbar [data-json-options] > .u-row { gap: var(--space-2); }
+  </style>
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="csv_convert">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+        <div class="panel csv-workspace u-col u-gap-4">
+          <div class="csv-toolbar u-row u-gap-2">
+            <div class="u-row u-gap-2">
+              <label class="btn is-sm" data-upload>上传文件<input type="file" accept=".csv,.tsv,.txt,.json,.jsonl,.ndjson,.xlsx,.xls" hidden data-file></label>
+              <button class="btn is-sm is-ghost" type="button" data-action="sample">示例</button>
+              <button class="btn is-sm is-ghost" type="button" data-action="clear" disabled>清空</button>
+            </div>
+            <div class="tabs" aria-label="查看方式">
+              <button class="tab-btn" type="button" data-view="table" aria-pressed="false" disabled>表格</button>
+              <button class="tab-btn is-active" type="button" data-view="source" aria-pressed="true">原始数据</button>
+              <button class="tab-btn" type="button" data-view="result" aria-pressed="false" disabled>转换结果</button>
+            </div>
+            <div data-json-options hidden></div>
+            <span class="field-hint" role="status" aria-live="polite" data-detect>上传文件或粘贴数据开始转换</span>
+          </div>
+          <div data-view-panel="table" data-preview tabindex="0" aria-label="表格预览，可横向滚动" hidden></div>
+          <div class="cm-embed cm-fill" data-view-panel="source">
+            <textarea class="textarea u-mono u-grow" data-input rows="12" aria-label="原始数据" placeholder="粘贴 CSV、TSV、JSON 数据，或上传 / 拖拽文件&#10;&#10;支持 .csv .tsv .json .jsonl .ndjson .xlsx .xls"></textarea>
+          </div>
+          <div class="cm-embed cm-fill" data-view-panel="result" hidden>
+            <textarea class="textarea u-mono u-grow" data-output rows="12" aria-label="转换结果" readonly></textarea>
+          </div>
+          <div class="u-row u-between" data-pagination hidden>
+            <span class="field-hint" data-page-info></span>
+            <div class="u-row u-gap-2">
+              <div class="u-row u-gap-2 u-text-sm">每页
+                <fieldset class="opt-row u-mt-0" data-page-size data-choice aria-label="每页行数">
+                  <label class="btn"><input type="radio" name="choice-csv-page-size" value="20">20</label>
+                  <label class="btn"><input type="radio" name="choice-csv-page-size" value="50" checked>50</label>
+                  <label class="btn"><input type="radio" name="choice-csv-page-size" value="100">100</label>
+                </fieldset>
+              </div>
+              <button class="btn" type="button" data-page-step="-1">上一页</button>
+              <label class="u-row u-gap-2 u-text-sm">第<input class="input" type="number" min="1" step="1" value="1" aria-label="页码" data-page-number><span data-page-count></span></label>
+              <button class="btn" type="button" data-page-step="1">下一页</button>
+            </div>
+          </div>
+          <div class="u-row u-between">
+            <div class="u-row u-gap-2 u-text-sm">导出格式
+              <fieldset class="opt-row u-mt-0" data-format aria-label="导出格式" data-choice>
+                <label class="btn"><input type="radio" name="choice-csv_convert-format" value="csv" checked>CSV</label>
+                <label class="btn"><input type="radio" name="choice-csv_convert-format" value="tsv">TSV</label>
+                <label class="btn"><input type="radio" name="choice-csv_convert-format" value="json">JSON</label>
+                <label class="btn"><input type="radio" name="choice-csv_convert-format" value="jsonl">JSONL</label>
+                <label class="btn"><input type="radio" name="choice-csv_convert-format" value="md">Markdown</label>
+                <label class="btn"><input type="radio" name="choice-csv_convert-format" value="excel">Excel</label>
+              </fieldset>
+            </div>
+            <div class="u-row u-gap-2">
+              <button class="btn" type="button" data-action="copy" disabled>复制 CSV</button>
+              <button class="btn is-primary" type="button" data-action="download" disabled>下载 CSV</button>
+            </div>
+          </div>
+          <div class="u-row u-gap-2" data-continue-actions hidden>
+            <button class="btn is-sm" type="button" data-action="edit-markdown" hidden>继续编辑 Markdown</button>
+            <div class="btn-group" data-chart-actions hidden>
+              <span class="field-hint u-row u-center">生成图表</span>
+              <button class="btn is-sm" type="button" data-send-chart="chart_bar" title="首列作为标签，其余数值列作为系列" hidden>柱状图</button>
+              <button class="btn is-sm" type="button" data-send-chart="chart_line" title="首列作为标签，其余数值列作为系列" hidden>折线图</button>
+              <button class="btn is-sm" type="button" data-send-chart="chart_pie" title="首列作为分类，第二列作为非负数值" hidden>饼图</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261212-wide-animation"></script>
+</body>
+</html>

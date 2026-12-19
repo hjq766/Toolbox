@@ -3,27 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>图片色板提取 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>图片色板提取 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="自动提取主色调 + 手动取色 + 选区取色 + 导出">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/images_color/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="图片色板提取 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="自动提取主色调 + 手动取色 + 选区取色 + 导出">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/images_color/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"图片色板提取","url":"https://tools.jqnest.top/tools/images_color/","description":"自动提取主色调 + 手动取色 + 选区取色 + 导出","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
-  <link rel="stylesheet" href="../_shared/sidebar.css">
-  <script src="../../public/vendor/color-thief.umd.js" defer></script>
-  <style>
-    .preview-wrap{position:relative;background:var(--bg-surface-2);border-radius:var(--radius);overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:260px}
-    .preview-wrap canvas{max-width:100%;max-height:400px;display:block}
-    .color-list{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-    .color-card{display:flex;align-items:center;gap:var(--space-2);padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:box-shadow .15s}
-    .color-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.12)}
-    .color-swatch{width:32px;height:32px;border-radius:var(--radius-sm);border:1px solid var(--border);flex-shrink:0}
-    .color-val{font-size:var(--text-sm);font-family:var(--font-mono,monospace)}
-    .color-del{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;padding:0 2px;line-height:1}
-    .color-del:hover{color:var(--color-danger,#ef4444)}
-    aside .opt-row .btn{text-align:center}
-  </style>
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="../_shared/image-preview.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="../_shared/image-handoff.css?v=20261205-handoff-repair">
+  <link rel="stylesheet" href="./tool.css?v=20261204-color-sidebar">
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="images_color">
   <div class="page-shell"><main class="page-main"><div class="container">
@@ -31,80 +32,108 @@
       <header class="tool-header" data-tool-header></header>
       <div class="tool-body">
 
-        <div class="grid grid-sidebar-r" style="--sidebar-w:300px">
-          <!-- 左 -->
+        <div class="grid grid-sidebar-r image-color-workspace" style="--sidebar-w:300px">
           <div>
-            <!-- 上传 -->
-            <label class="panel u-col u-gap-2" data-drop style="border-style:dashed;align-items:center;text-align:center;cursor:pointer;padding:var(--space-8) var(--space-4);margin:0">
-              <i data-lucide="upload" style="font-size:1.8rem;opacity:.35"></i>
-              <div class="u-strong">点击或拖拽图片到此处</div>
-              <div class="u-muted" style="font-size:var(--text-xs)">支持 JPG / PNG / WebP / GIF · 支持粘贴上传</div>
+            <label class="panel u-col u-gap-2 upload-panel" data-drop>
+              <i data-lucide="upload"></i><span class="u-strong">点击或拖拽图片到此处</span>
+              <span class="u-muted u-text-xs">支持 JPG / PNG / WebP / GIF · 支持粘贴上传</span>
               <input type="file" accept="image/*" hidden data-file>
             </label>
-
-            <!-- 预览 -->
-            <div class="panel u-mt-3" data-preview-section hidden>
-              <div class="u-row u-gap-2 u-mb-2" style="justify-content:space-between;align-items:center">
-                <div class="u-row u-gap-1">
-                  <button class="btn is-sm" data-mode="manual" title="手动取色">🎯 取色</button>
-                  <button class="btn is-sm" data-mode="selection" title="选区提取">⬚ 选区</button>
+            <section class="panel u-mt-3" data-preview-section hidden>
+              <div data-image-preview-header></div>
+              <div class="image-preview-stage">
+                <div class="editor-toolbar" role="group" aria-label="图片取色工具">
+                  <select class="select" data-mode aria-label="取色方式"><option value="auto">整图提取</option><option value="manual">点选取色</option><option value="selection">框选提取</option></select>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-zoom="out" aria-label="缩小"><i class="icon-16" data-lucide="zoom-out" aria-hidden="true"></i></button>
+                  <span class="zoom-label" data-zoom-label>100%</span>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-zoom="in" aria-label="放大"><i class="icon-16" data-lucide="zoom-in" aria-hidden="true"></i></button>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-zoom="fit" aria-label="适应窗口"><i class="icon-16" data-lucide="maximize" aria-hidden="true"></i></button>
                 </div>
-                <button class="btn is-sm is-ghost" data-action="delete-img" title="删除图片">✕</button>
+                <div class="image-preview-content" data-preview-wrap><div class="preview-inner">
+                  <canvas data-canvas aria-label="取色预览图"></canvas>
+                  <div class="color-loupe" data-loupe hidden><canvas width="72" height="72" data-loupe-canvas></canvas><strong data-loupe-color>—</strong><span data-loupe-point>—</span></div>
+                  <span class="selection-badge" data-selection-badge hidden></span>
+                </div></div>
               </div>
-              <div class="preview-wrap">
-                <canvas data-canvas></canvas>
+              <p class="preview-hint u-mt-2 u-mb-0" data-preview-status role="status">上传图片后自动提取</p>
+            </section>
+            <section class="panel u-mt-3 u-col u-gap-4" data-colors-section hidden>
+              <div class="u-row u-between u-gap-2">
+                <h3 class="panel-title u-mb-0">提取色板 <span class="badge" data-palette-count>0 色</span></h3>
+                <button class="btn is-sm is-ghost" type="button" data-action="clear-colors">清空色板</button>
               </div>
-            </div>
-
-            <!-- 色板 -->
-            <div class="panel u-mt-3" data-colors-section hidden>
-              <div class="u-row u-gap-2 u-mb-2" style="justify-content:space-between;align-items:center">
-                <h3 class="panel-title" style="margin:0">提取色板</h3>
-                <div class="u-row u-gap-1">
-                  <button class="btn is-sm is-ghost" data-action="export-img">导出图片</button>
-                  <button class="btn is-sm is-ghost" data-action="export-json">导出 JSON</button>
-                  <button class="btn is-sm is-ghost" data-action="clear-colors">清空</button>
+              <fieldset class="opt-row is-sm u-mt-0" data-sort-opts data-choice aria-label="色板排序"><label class="btn"><input type="radio" name="palette-sort" value="default" checked>默认</label><label class="btn"><input type="radio" name="palette-sort" value="brightness">亮度</label><label class="btn"><input type="radio" name="palette-sort" value="hue">色相</label><label class="btn"><input type="radio" name="palette-sort" value="saturation">饱和度</label></fieldset>
+              <p class="field-hint u-mb-0">占比以标注的整图或选区为范围；多来源颜色不合计占比。</p>
+              <div class="grid color-list" data-color-list></div>
+              <details class="tool-details" data-palette-organize>
+                <summary>整理色板</summary>
+                <div class="u-col u-gap-3 u-mt-3">
+                  <div class="field u-mb-0"><span class="field-label">合并近似色</span><fieldset class="opt-row is-sm" data-merge-opts data-choice aria-label="近似色范围"><label class="btn"><input type="radio" name="palette-merge" value="0.035">严格</label><label class="btn"><input type="radio" name="palette-merge" value="0.065" checked>均衡</label><label class="btn"><input type="radio" name="palette-merge" value="0.1">宽松</label></fieldset></div>
+                  <div class="btn-group"><button class="btn is-sm" type="button" data-action="merge-similar">合并近似色</button></div>
+                  <p class="field-hint u-mb-0">合并保留代表色；占比按各自整图或选区内的有效像素估算，点选颜色不统计占比。</p>
                 </div>
-              </div>
-              <div class="color-list" data-color-list></div>
-            </div>
+              </details>
+            </section>
+            <section class="panel u-mt-3 u-col u-gap-4" data-data-output-section hidden>
+              <h3 class="panel-title u-mb-0">代码与数据</h3>
+              <fieldset class="opt-row u-mt-0" data-data-kind data-choice aria-label="代码与数据格式"><label class="btn"><input type="radio" name="palette-data-kind" value="css" checked>CSS 变量</label><label class="btn"><input type="radio" name="palette-data-kind" value="tailwind">Tailwind 配置</label><label class="btn"><input type="radio" name="palette-data-kind" value="json">JSON 数据</label><label class="btn"><input type="radio" name="palette-data-kind" value="text">颜色列表</label></fieldset>
+              <fieldset class="opt-row u-mt-0" data-data-format data-choice aria-label="颜色列表格式" hidden><label class="btn"><input type="radio" name="palette-data-format" value="hex" checked>HEX</label><label class="btn"><input type="radio" name="palette-data-format" value="rgb">RGB</label><label class="btn"><input type="radio" name="palette-data-format" value="hsl">HSL</label></fieldset>
+              <pre class="u-mt-0 u-mb-0 palette-code" data-palette-data-preview tabindex="0" aria-label="整套色板代码与数据"></pre>
+              <p class="field-hint u-mb-0" data-palette-data-info></p>
+              <div class="grid grid-2 u-gap-2"><button class="btn is-block" type="button" data-palette-copy-data disabled>复制 CSS</button><button class="btn is-block" type="button" data-action="palette-data-download" disabled>下载 CSS</button></div>
+            </section>
           </div>
-
-          <!-- 右 -->
-          <aside>
-            <div class="panel">
-              <h3 class="panel-title">取色数量</h3>
-              <div class="opt-row" data-count-opts>
-                <button class="btn is-sm" data-count="3">3</button>
-                <button class="btn is-sm active" data-count="5">5</button>
-                <button class="btn is-sm" data-count="8">8</button>
-                <button class="btn is-sm" data-count="12">12</button>
+          <aside class="grid">
+            <section class="panel u-col u-gap-4" data-extraction-panel>
+              <h3 class="panel-title u-mb-0">提取设置</h3>
+              <div data-extraction-settings class="u-col u-gap-3">
+                <div class="field u-mb-0"><span class="field-label">最多提取颜色</span><fieldset class="opt-row is-grid" data-count-opts data-choice aria-label="最多提取颜色"><label class="btn"><input type="radio" name="palette-count" value="3">3</label><label class="btn"><input type="radio" name="palette-count" value="5">5</label><label class="btn"><input type="radio" name="palette-count" value="6" checked>6</label><label class="btn"><input type="radio" name="palette-count" value="8">8</label><label class="btn"><input type="radio" name="palette-count" value="10">10</label><label class="btn"><input type="radio" name="palette-count" value="12">12</label><label class="btn"><input type="radio" name="palette-count" value="16">16</label><label class="btn"><input type="radio" name="palette-count" value="20">20</label></fieldset></div>
+                <label class="checkbox"><input type="checkbox" data-ignore-white>忽略接近白色的背景</label>
+                <div class="field u-mb-0" data-selection-panel hidden><span class="field-label">新选区的结果</span><fieldset class="opt-row" data-selection-mode-opts data-choice aria-label="选区结果"><label class="btn"><input type="radio" name="palette-selection" value="append" checked>追加</label><label class="btn"><input type="radio" name="palette-selection" value="replace">替换</label></fieldset></div>
+                <button class="btn" type="button" data-action="extract" disabled>重新提取</button>
               </div>
-            </div>
-            <div class="panel">
-              <h3 class="panel-title">排序方式</h3>
-              <div class="opt-row" data-sort-opts>
-                <button class="btn is-sm active" data-sort="default">默认</button>
-                <button class="btn is-sm" data-sort="brightness">亮度</button>
-                <button class="btn is-sm" data-sort="hue">色相</button>
-                <button class="btn is-sm" data-sort="saturation">饱和度</button>
+              <p class="field-hint u-mb-0" data-extraction-hint>上传图片后自动生成色板，透明像素不参与提取。</p>
+            </section>
+            <section class="panel u-col u-gap-4" data-color-detail hidden>
+              <h3 class="panel-title u-mb-0">当前颜色</h3>
+              <div class="color-detail-banner" data-detail-swatch><strong class="u-mono" data-detail-hex-display>—</strong><span class="u-text-xs" data-detail-source>—</span></div>
+              <p class="field-hint u-mb-0" data-detail-scope></p>
+              <div class="u-col u-gap-2">
+                <fieldset class="opt-row is-sm u-mt-0" data-detail-format data-choice aria-label="当前颜色格式"><label class="btn"><input type="radio" name="detail-format" value="hex" checked>HEX</label><label class="btn"><input type="radio" name="detail-format" value="rgb">RGB</label><label class="btn"><input type="radio" name="detail-format" value="hsl">HSL</label></fieldset>
+                <div class="input-group"><input class="input is-sm u-mono" readonly data-detail-value aria-label="当前颜色 HEX"><button class="btn is-sm is-icon" type="button" data-detail-copy aria-label="复制 HEX"><i class="icon-16" data-lucide="copy" aria-hidden="true"></i></button></div>
               </div>
-            </div>
-            <div class="panel">
-              <h3 class="panel-title">颜色格式</h3>
-              <div class="opt-row" data-format-opts>
-                <button class="btn is-sm active" data-format="hex">HEX</button>
-                <button class="btn is-sm" data-format="rgb">RGB</button>
-                <button class="btn is-sm" data-format="hsl">HSL</button>
+              <details class="tool-details"><summary>对比度</summary><div class="u-col u-gap-3 u-mt-3">
+                <div class="grid grid-2 u-gap-3 u-text-xs">
+                  <div><span class="u-muted">白字对比</span><strong class="u-col" data-detail-white-ratio></strong></div><div><span class="u-muted">黑字对比</span><strong class="u-col" data-detail-black-ratio></strong></div>
+                  <div><span class="u-muted">推荐文字</span><strong class="u-col" data-detail-text></strong></div><div><span class="u-muted">饱和度 / 亮度</span><strong class="u-col" data-detail-hsl-stats></strong></div>
+                </div>
+              </div></details>
+              <div class="grid grid-2 u-gap-2"><a class="btn" data-detail-open-tool href="#">继续调色</a><button class="btn is-ghost" type="button" data-action="delete-color">删除颜色</button></div>
+            </section>
+            <section class="panel u-col u-gap-4" data-image-output-section hidden>
+              <h3 class="panel-title u-mb-0">导出色板图片</h3>
+              <p class="field-hint u-mb-0">包含结果区全部颜色，按当前排序合成一张 PNG。</p>
+              <div class="grid grid-2 u-gap-3" data-image-settings>
+                <label class="field u-mb-0"><span class="field-label">每行色块数</span><input class="input" type="number" min="1" max="20" step="1" value="6" required data-image-columns></label>
+                <label class="field u-mb-0"><span class="field-label">色块宽度（px）</span><input class="input" type="number" min="120" max="480" step="1" value="160" required data-image-tile-width></label>
               </div>
-            </div>
+              <div class="field u-mb-0" data-image-format-row><span class="field-label">图片中的色值</span><fieldset class="opt-row u-mt-0" data-image-format data-choice aria-label="图片色值格式"><label class="btn"><input type="radio" name="image-color-format" value="hex" checked>HEX</label><label class="btn"><input type="radio" name="image-color-format" value="rgb">RGB</label><label class="btn"><input type="radio" name="image-color-format" value="hsl">HSL</label></fieldset></div>
+              <div class="u-col u-gap-2"><label class="checkbox"><input type="checkbox" data-image-show-values checked>显示色值</label><label class="checkbox"><input type="checkbox" data-image-show-sources>显示来源与范围内占比</label></div>
+              <div class="image-preview-stage is-compact"><div class="image-preview-content" data-palette-image-preview><p class="field-hint u-mb-0">提取颜色后显示完整导出预览</p></div></div>
+              <p class="field-hint u-mb-0" data-palette-image-info role="status"></p>
+              <div class="u-col u-gap-2" data-image-actions>
+                <button class="btn is-primary is-block" type="button" data-action="palette-image-download" disabled>下载整套色板 PNG</button>
+                <div class="grid grid-2 u-gap-2" data-image-secondary-actions><button class="btn is-block" type="button" data-palette-copy-image disabled>复制图片</button><button class="btn is-block" type="button" data-palette-send disabled>继续处理</button></div>
+              </div>
+            </section>
           </aside>
         </div>
 
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261212-wide-animation"></script>
+  <script type="module" src="../_shared/editor-toolbar.js?v=20261219-toolbar-fields"></script>
 </body>
 </html>

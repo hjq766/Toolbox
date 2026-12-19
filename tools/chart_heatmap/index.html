@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>热力图 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="创建热力图，自定义颜色区间与数值范围，支持数据标签与色阶图例，导出 PNG / SVG">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/chart_heatmap/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="热力图 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="创建热力图，自定义颜色区间与数值范围，支持数据标签与色阶图例，导出 PNG / SVG">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/chart_heatmap/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"热力图","url":"https://tools.jqnest.top/tools/chart_heatmap/","description":"创建热力图，自定义颜色区间与数值范围，支持数据标签与色阶图例，导出 PNG / SVG","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261220-color-picker">
+  <link rel="stylesheet" href="../_shared/image-handoff.css?v=20261205-handoff-repair">
+  <link rel="stylesheet" href="../_shared/chart.css?v=20261220-color-picker">
+  <script src="../../public/vendor/libs/echarts.min.js?v=20261204-vendor-organize" defer></script>
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="chart_heatmap">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+
+        <div class="chart-studio">
+
+          <div class="chart-stage">
+            <div class="chart-canvas" data-chart></div>
+            <div class="panel u-col u-gap-4"><div class="section-title u-mb-0">数据编辑</div><div data-editor></div></div>
+          </div>
+
+          <div class="chart-controls">
+            <div class="panel">
+              <div data-chart-layout></div>
+
+              <details class="cs-section" data-section="color">
+                <summary class="cs-header">颜色配置</summary>
+                <div class="cs-body">
+                  <div class="u-col u-gap-3">
+                    <div class="u-row u-gap-3">
+                      <div class="field" style="flex:1">
+                        <label class="field-label" for="chart-chart_heatmap-color-low">低值色</label>
+                        <input id="chart-chart_heatmap-color-low" type="color" value="#d4e8ff" data-opt="color-low">
+                      </div>
+                      <div class="field" style="flex:1">
+                        <label class="field-label" for="chart-chart_heatmap-color-high">高值色</label>
+                        <input id="chart-chart_heatmap-color-high" type="color" value="#165DFF" data-opt="color-high">
+                      </div>
+                    </div>
+                    <div class="gradient-row">
+                      <div class="gradient-preview" data-grad-preview></div>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <details class="cs-section" data-section="options">
+                <summary class="cs-header">图表选项</summary>
+                <div class="cs-body">
+                  <div class="u-col u-gap-3">
+                    <div class="co-row">
+                      <span class="co-label">数值范围</span>
+                      <div class="opt-row is-sm u-grow u-mt-0" data-range-mode>
+                        <button class="btn active" data-val="auto">自动</button>
+                        <button class="btn" data-val="manual">手动</button>
+                      </div>
+                    </div>
+                    <div class="u-row u-gap-2" data-range-manual hidden>
+                      <div class="field" style="flex:1">
+                        <label class="field-label" for="chart-chart_heatmap-vmin">最小值</label>
+                        <input id="chart-chart_heatmap-vmin" class="input is-sm" type="number" data-opt="vmin" value="0">
+                      </div>
+                      <div class="field" style="flex:1">
+                        <label class="field-label" for="chart-chart_heatmap-vmax">最大值</label>
+                        <input id="chart-chart_heatmap-vmax" class="input is-sm" type="number" data-opt="vmax" value="100">
+                      </div>
+                    </div>
+                    <div class="co-sep"></div>
+                    <label class="checkbox">
+                      <input type="checkbox" data-opt="label">
+
+                      显示数值标签
+                    </label>
+                    <label class="checkbox">
+                      <input type="checkbox" data-opt="visualmap" checked>
+
+                      显示色阶图例
+                    </label>
+                  </div>
+                </div>
+              </details>
+
+            </div>
+
+            <div class="panel u-col u-gap-4 u-mt-0" data-chart-export>
+              <div class="u-row u-gap-2">
+                      <div class="field" style="flex:1">
+                        <label class="field-label" for="chart-chart_heatmap-width">导出宽度</label>
+                        <input id="chart-chart_heatmap-width" class="input is-sm" type="number" aria-label="导出宽度" data-opt="width" value="800" min="400" max="2000" step="10">
+                      </div>
+                      <div class="field" style="flex:1">
+                        <label class="field-label" for="chart-chart_heatmap-height">导出高度</label>
+                        <input id="chart-chart_heatmap-height" class="input is-sm" type="number" aria-label="导出高度" data-opt="height" value="560" min="200" max="1200" step="10">
+                      </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <p class="field-hint u-muted" style="margin:0;text-align:center">
+          图表渲染由开源项目
+          <a href="https://github.com/apache/echarts" target="_blank" rel="noopener noreferrer">Apache ECharts</a>
+          （Apache-2.0）提供。
+        </p>
+
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261212-wide-animation"></script>
+</body>
+</html>

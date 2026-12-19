@@ -1,5 +1,5 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
-import { $, $$, on } from '../../public/scripts/utils/dom.js';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
+import { $, $$, escapeHtml, on } from '../../public/scripts/utils/dom.js';
 import { copyText } from '../../public/scripts/utils/clipboard.js';
 import { showToast } from '../../public/scripts/components/toast.js';
 
@@ -25,10 +25,6 @@ function switchMode(mode) {
 modeTabs.forEach(b => on(b, 'click', () => switchMode(b.dataset.mode)));
 
 /* ---------- 公共：渲染一行结果 ---------- */
-function escapeHtml(s = '') {
-  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-}
-
 function addGroupLabel(text) {
   const el = document.createElement('div');
   el.className = 'u-muted u-mt-4';
@@ -43,9 +39,9 @@ function addResultRow(algo, value) {
   row.innerHTML = `
     <span class="badge is-brand">${escapeHtml(algo)}</span>
     <span class="u-break u-grow">${escapeHtml(value)}</span>
-    <button class="btn is-sm is-ghost" type="button" data-copy>复制</button>
+    <button class="btn is-sm is-ghost" type="button" data-action="copy">复制</button>
   `;
-  on(row.querySelector('[data-copy]'), 'click', async () => {
+  on(row.querySelector('[data-action="copy"]'), 'click', async () => {
     const ok = await copyText(value);
     showToast(ok ? '已复制' : '复制失败', { type: ok ? 'success' : 'error' });
   });
@@ -154,7 +150,6 @@ on(dropZone, 'drop', (e) => handleFiles(e.dataTransfer.files));
 
 on(fileInput, 'change', (e) => handleFiles(e.target.files));
 
-/* ---------- 事件 ---------- */
 on($('[data-action="calc-text"]'),    'click', calcText);
 on($('[data-action="clear-text"]'),   'click', () => { textInput.value = ''; keyInput.value = ''; clearResults(); });
 on($('[data-action="clear-result"]'), 'click', clearResults);

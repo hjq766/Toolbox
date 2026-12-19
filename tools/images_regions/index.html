@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>图片多区域导出 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="在一张图上框选多个区域，或批量裁剪多张图片的同一位置">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/images_regions/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="图片多区域导出 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="在一张图上框选多个区域，或批量裁剪多张图片的同一位置">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/images_regions/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"图片多区域导出","url":"https://tools.jqnest.top/tools/images_regions/","description":"在一张图上框选多个区域，或批量裁剪多张图片的同一位置","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="../_shared/sidebar.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="../_shared/image-preview.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="../_shared/preview-grid.css?v=20261212-preview-thumb-height">
+  <link rel="stylesheet" href="../_shared/image-handoff.css?v=20261205-handoff-repair">
+  <link rel="stylesheet" href="../_shared/crop-rect.css?v=20261201-preview-unified">
+  <link rel="stylesheet" href="./tool.css?v=20261201-workflows-r2">
+  <script src="../../public/vendor/libs/jszip.min.js?v=20261204-vendor-organize" defer></script>
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="images_regions">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+
+        <div class="grid grid-rail-sidebar regions-workspace" style="--rail-w:220px;--sidebar-w:300px">
+          <div class="grid-aside regions-sidebar" aria-label="图片和选区">
+            
+
+            <div class="u-col u-gap-3">
+              <label class="panel upload-panel is-compact u-col u-gap-2" data-drop>
+                <i data-lucide="upload"></i>
+                <span class="u-strong">添加图片</span>
+                <span class="u-muted u-text-xs">支持多选、拖拽或粘贴上传</span>
+                <input type="file" accept="image/*" multiple hidden data-file>
+              </label>
+              <div class="preset-list" data-source-list>
+                <p class="region-empty">尚未添加图片</p>
+              </div>
+            </div>
+
+            <div class="panel u-col u-gap-3">
+              <div class="u-row u-between u-items-center u-mb-2">
+                <span class="u-muted u-text-xs" data-region-title>当前图片选区</span>
+                <span class="u-muted u-text-xs" data-region-count>0 个</span>
+              </div>
+              <div class="region-list" data-region-list></div>
+              <p class="hint u-mt-2">点击列表切换编辑，放大后可按住空格拖动画布。</p>
+            </div>
+          </div>
+
+          <section class="grid regions-main">
+            <div class="panel regions-canvas-area">
+              <div data-image-preview-header hidden></div>
+              <div class="image-preview-stage">
+                <div class="editor-toolbar" data-preview-toolbar role="group" aria-label="图片选区工具">
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-action="draw-region" aria-pressed="false" disabled aria-label="框选区域"><i class="icon-16" data-lucide="scan" aria-hidden="true"></i><span class="sr-only">框选区域</span></button>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-action="remove-region" disabled aria-label="删除选区"><i class="icon-16" data-lucide="trash-2" aria-hidden="true"></i><span class="sr-only">删除选区</span></button>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-action="clear-regions" disabled aria-label="清空选区"><i class="icon-16" data-lucide="list-x" aria-hidden="true"></i><span class="sr-only">清空</span></button>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-zoom="out" aria-label="缩小"><i class="icon-16" data-lucide="zoom-out" aria-hidden="true"></i><span class="sr-only">缩小</span></button>
+                  <span class="zoom-label" data-zoom-label>100%</span>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-zoom="in" aria-label="放大"><i class="icon-16" data-lucide="zoom-in" aria-hidden="true"></i><span class="sr-only">放大</span></button>
+                  <button class="btn is-sm is-ghost is-icon" type="button" data-zoom="fit" aria-label="适应窗口"><i class="icon-16" data-lucide="maximize" aria-hidden="true"></i><span class="sr-only">适应</span></button>
+                </div>
+                <div class="image-preview-content" data-preview data-preview-wrap hidden>
+                  <div class="preview-inner" data-preview-inner>
+                    <canvas data-canvas></canvas>
+                    <div class="crop-layer" data-crop-layer></div>
+                  </div>
+                </div>
+                <div class="image-preview-content" data-preview-empty>
+                  <div class="image-preview-empty"><i data-lucide="image-plus"></i>
+                    <span>添加图片后开始框选区域</span></div>
+                </div>
+              </div>
+              <div class="preview-hint u-mt-1" data-preview-status></div>
+              <div class="u-muted u-text-xs regions-status" data-active-size></div>
+            </div>
+            <section class="panel regions-results" data-results hidden aria-labelledby="region-results-title">
+              <div class="u-row u-between">
+                <h3 id="region-results-title" class="u-strong u-text-sm u-mt-0 u-mb-0">裁剪结果 <span class="u-muted" data-result-count></span></h3>
+                <div class="u-row u-gap-2">
+                  
+                  
+                </div>
+              </div>
+              <div class="preview-grid" data-result-grid></div>
+            </section>
+          </section>
+
+          <aside aria-label="当前操作">
+            <section class="panel">
+              <h3 class="panel-title">裁剪方式</h3>
+              <div class="opt-row" role="group" aria-label="裁剪方式">
+                <button class="btn is-active" type="button" aria-pressed="true" data-mode="single">逐张框选</button>
+                <button class="btn" type="button" aria-pressed="false" data-mode="batch">同位置批量裁剪</button>
+              </div>
+              <button class="btn is-sm u-mt-2" type="button" data-use-reference hidden>将当前图片设为参考图</button>
+              <p class="field-hint u-mt-2" data-mode-hint>逐张点击左侧图片并框选，最后统一生成所有图片的切片。</p>
+              <details class="u-mt-3" data-grid-panel hidden>
+                <summary class="u-strong u-text-sm">生成选区</summary>
+                <div class="u-col u-gap-2 u-mt-2">
+                  <fieldset class="opt-row u-mt-0" aria-label="生成选区方式" data-grid-kind data-choice>
+                    <label class="btn"><input type="radio" name="choice-images_regions-grid-kind" value="repeat" checked>重复切图</label>
+                    <label class="btn"><input type="radio" name="choice-images_regions-grid-kind" value="split">整块切分</label>
+                  </fieldset>
+                  <div class="grid grid-2 u-gap-2">
+                    <label class="field"><span class="field-label">横向数量</span><input class="input" type="number" min="1" max="50" value="2" data-grid="columns"></label>
+                    <label class="field"><span class="field-label">纵向数量</span><input class="input" type="number" min="1" max="50" value="2" data-grid="rows"></label>
+                    <label class="field"><span class="field-label">横向间距（px）</span><input class="input" type="number" min="0" value="0" data-grid="gapX"></label>
+                    <label class="field"><span class="field-label">纵向间距（px）</span><input class="input" type="number" min="0" value="0" data-grid="gapY"></label>
+                  </div>
+                  <p class="field-hint" data-grid-hint></p>
+                  <button class="btn is-sm" type="button" data-action="generate-grid" disabled>生成网格选区</button>
+                </div>
+              </details>
+            </section>
+            <section class="panel u-col u-gap-4" data-image-export>
+              <h3 class="panel-title u-mb-0">导出</h3>
+              <div data-export-controls data-batch-export></div>
+              <p class="u-muted u-text-xs u-mt-0 u-mb-0" data-batch-status aria-live="polite">添加图片并框选区域</p>
+              <div class="u-col u-gap-2">
+                <button class="btn is-primary is-block" type="button" data-action="crop" disabled>生成切片</button>
+                <button class="btn is-primary is-block" type="button" data-action="export" hidden>下载全部（ZIP）</button>
+                <button class="btn is-block" type="button" data-action="send-images" hidden>选择切片继续处理</button>
+              </div>
+            </section>
+            
+          </aside>
+        </div>
+
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261212-wide-animation"></script>
+  <script type="module" src="../_shared/editor-toolbar.js?v=20261219-toolbar-fields"></script>
+</body>
+</html>

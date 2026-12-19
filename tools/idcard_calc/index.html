@@ -3,14 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>身份证查询 · jqnest 工具箱</title>
-  <link rel="stylesheet" href="../../public/styles/tokens.css">
-  <link rel="stylesheet" href="../../public/styles/themes.css">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>身份证查询 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="身份证号码信息查询，支持批量 + 导出 Excel">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/idcard_calc/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="身份证查询 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="身份证号码信息查询，支持批量 + 导出 Excel">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/idcard_calc/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"身份证查询","url":"https://tools.jqnest.top/tools/idcard_calc/","description":"身份证号码信息查询，支持批量 + 导出 Excel","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
   <link rel="stylesheet" href="../../public/styles/base.css">
-  <link rel="stylesheet" href="../../public/styles/layout.css">
-  <link rel="stylesheet" href="../../public/styles/components.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
   <link rel="stylesheet" href="../../public/styles/utilities.css">
-  <script src="../../public/vendor/idcard_area.js"></script>
+  <script src="../../public/vendor/data/geo/cn-idcard.js?v=20261121-geo2"></script>
 </head>
 <body data-page="tool" data-base-path="../../" data-tool-slug="idcard_calc">
   <div class="page-shell"><main class="page-main"><div class="container">
@@ -18,7 +29,6 @@
       <header class="tool-header" data-tool-header></header>
       <div class="tool-body">
 
-        <!-- 输入 -->
         <div class="panel">
           <div class="field">
             <label class="field-label" for="idIn">身份证号码（每行一个）</label>
@@ -26,17 +36,16 @@
             <input type="file" accept=".txt,.csv,.xlsx,.xls" hidden data-file>
           </div>
           <div class="u-row u-gap-3 u-mt-4">
-            <button class="btn is-primary" type="button" data-action="calc"><i data-lucide="play"></i> 计算</button>
-            <button class="btn" type="button" data-action="import"><i data-lucide="upload"></i> 导入文件</button>
-            <button class="btn is-ghost" type="button" data-action="clear"><i data-lucide="trash-2"></i> 清空</button>
+            <button class="btn is-primary" type="button" data-action="calc">计算</button>
+            <button class="btn" type="button" data-action="import">导入文件</button>
+            <button class="btn is-ghost" type="button" data-action="clear">清空</button>
           </div>
         </div>
 
-        <!-- 结果表格 -->
         <div class="panel" data-result-panel hidden>
           <h3 class="panel-title u-row u-between">
             <span>计算结果 <span class="field-hint" data-result-count></span></span>
-            <button class="btn is-sm" type="button" data-action="export"><i data-lucide="table"></i> 导出 Excel</button>
+            <button class="btn is-sm" type="button" data-action="export">导出 Excel</button>
           </h3>
           <div style="overflow-x:auto">
             <table class="data-table" data-table>
@@ -57,10 +66,12 @@
           <div class="u-row u-gap-3 u-mt-4" data-pager style="justify-content:center"></div>
         </div>
 
+        <p class="field-hint u-muted" style="margin:0;text-align:center">现行大陆区划代码来自<a href="https://dmfw.mca.gov.cn/XzqhVersionPublish.html" target="_blank" rel="noopener noreferrer">国家地名信息库</a>，历史归属由本站整理。</p>
+
       </div>
     </div>
   </div></main></div>
-  <script type="module" src="../../public/scripts/core/app-init.js"></script>
-  <script type="module" src="./page.js"></script>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261212-wide-animation"></script>
 </body>
 </html>

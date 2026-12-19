@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>DESIGN.md 解析器 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="解读 / 可视化 / 校验 DESIGN.md 设计系统规范，组件 Token 对照表 + 颜色示例（表面分层/文本层级/YAML 组件预览），导出 CSS / Tailwind / HTML">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/design_md/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="DESIGN.md 解析器 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="解读 / 可视化 / 校验 DESIGN.md 设计系统规范，组件 Token 对照表 + 颜色示例（表面分层/文本层级/YAML 组件预览），导出 CSS / Tailwind / HTML">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/design_md/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"DESIGN.md 解析器","url":"https://tools.jqnest.top/tools/design_md/","description":"解读 / 可视化 / 校验 DESIGN.md 设计系统规范，组件 Token 对照表 + 颜色示例（表面分层/文本层级/YAML 组件预览），导出 CSS / Tailwind / HTML","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="../_shared/color-examples.css">
+  <link rel="stylesheet" href="./tool.css?v=20261118-appearance">
+  <script src="../../public/vendor/libs/js-yaml.min.js?v=20261204-vendor-organize" defer></script>
+  <script src="../../public/vendor/libs/purify.min.js?v=20261204-vendor-organize" defer></script>
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="design_md">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+
+        <div class="dm-viewer">
+
+          <aside class="dm-sidebar" id="design-md-source" data-sidebar>
+            <div class="dm-sidebar-head">
+              <span class="field-label" style="margin:0">源文件</span>
+              <button class="btn is-sm is-ghost" type="button" data-action="toggle-sidebar" aria-controls="design-md-source" aria-expanded="true" title="折叠侧边栏" aria-label="折叠源码">←</button>
+            </div>
+            <div class="u-row u-gap-2" style="flex-shrink:0">
+              <label class="btn is-sm" style="cursor:pointer;flex:1;text-align:center" data-drop>
+                导入文件
+                <input type="file" accept=".md,.markdown,.txt" hidden data-file>
+              </label>
+              <button class="btn is-sm" type="button" data-action="example">示例</button>
+            </div>
+            <div class="cm-embed cm-fill u-grow">
+            <textarea class="textarea u-mono dm-source-textarea" data-source
+              spellcheck="false"
+              placeholder="粘贴或编辑 DESIGN.md…&#10;&#10;支持 YAML frontmatter + Markdown&#10;&#10;点击「示例」查看格式"></textarea>
+            </div>
+            <div class="u-row u-gap-2" style="flex-shrink:0">
+              <button class="btn is-sm" type="button" data-action="lint" style="flex:1">校验</button>
+              <button class="btn is-sm" type="button" data-action="copy-source">复制</button>
+              <button class="btn is-sm" type="button" data-action="download">↓ MD</button>
+            </div>
+          </aside>
+
+          <div class="dm-main">
+
+            <header class="dm-header">
+              <div class="u-row u-gap-2" style="align-items:center;flex-shrink:0">
+                <button class="btn is-sm is-ghost" type="button" data-action="toggle-sidebar" aria-controls="design-md-source" aria-expanded="true" title="展开或折叠源码">源码</button>
+                <span class="dm-header-brand" data-brand>DESIGN.md</span>
+              </div>
+              <nav class="dm-section-nav" data-section-nav>
+                <a class="dm-snav-link" href="#dm-overview">概览</a>
+                <a class="dm-snav-link" href="#dm-compare" data-compare-nav hidden>对比</a>
+                <a class="dm-snav-link" href="#dm-colors">色彩</a>
+                <a class="dm-snav-link" href="#dm-typography">字体</a>
+                <a class="dm-snav-link" href="#dm-spacing">间距</a>
+                <a class="dm-snav-link" href="#dm-components">组件</a>
+                <a class="dm-snav-link" href="#dm-examples">示例</a>
+                <a class="dm-snav-link" href="#dm-guide">规范</a>
+              </nav>
+              <div class="u-row u-gap-2" style="flex-shrink:0">
+                <label class="btn is-sm is-ghost" style="cursor:pointer" title="导入 Light / Dark 对比文件">
+                  对比
+                  <input type="file" accept=".md,.markdown,.txt" hidden data-compare-file>
+                </label>
+                <button class="btn is-sm is-ghost" type="button" data-action="export-css" title="复制 CSS 变量">CSS</button>
+                <button class="btn is-sm is-ghost" type="button" data-action="export-tailwind" title="复制 Tailwind 主题">Tailwind</button>
+                <button class="btn is-sm is-primary" type="button" data-action="export-html">导出 HTML</button>
+              </div>
+            </header>
+
+            <div class="dm-content" data-content>
+            </div>
+
+          </div>
+        </div>
+
+        <p class="field-hint u-muted" style="margin:0;text-align:center">
+          YAML 解析由开源项目
+          <a href="https://github.com/nodeca/js-yaml" target="_blank" rel="noopener noreferrer">js-yaml</a>
+          （MIT）提供。
+        </p>
+
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./exporter.js?v=20261205-popover-glass"></script>
+  <script type="module" src="./page.js?v=20261220-color-picker"></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
 import { $, on } from '../../public/scripts/utils/dom.js';
-import { showToast } from '../../public/scripts/components/toast.js';
+import { daySchedule, hasStatutoryDates, holidaySource } from '../_shared/cn-workdays.js?v=20261108-notice';
+import { closePicker, createPicker, MONTHS } from '../_shared/picker.js?v=20261205-modal-unified';
 
 mountToolHeader();
 
@@ -13,11 +14,25 @@ let sel = { ...TODAY };
 const body   = $('[data-body]');
 const title  = $('[data-title]');
 const detail = $('[data-detail]');
+const holidayLegend = $('[data-holiday-legend]');
+const holidayLink = $('[data-holiday-source]');
+
+const scheduleLabels = {
+  statutory: { mark: '法', label: '法定假日' },
+  rest: { mark: '休', label: '假期休息日' },
+  work: { mark: '班', label: '调休补班' },
+};
 
 /* ======== 月历 ======== */
 
 function render() {
   title.textContent = `${vY} 年 ${vM + 1} 月`;
+  const showSchedule = hasStatutoryDates(vY);
+  holidayLegend.hidden = !showSchedule;
+  if (showSchedule) {
+    holidayLink.href = holidaySource(vY);
+    holidayLink.textContent = `查看 ${vY} 年放假调休通知`;
+  }
   const pad = new Date(vY, vM, 1).getDay();
   const len = new Date(vY, vM + 1, 0).getDate();
   let h = '';
@@ -26,12 +41,15 @@ function render() {
     const info = calendar.solar2lunar(vY, vM + 1, d);
     const cls  = (vY === TODAY.y && vM + 1 === TODAY.m && d === TODAY.d ? ' today' : '')
                + (vY === sel.y && vM + 1 === sel.m && d === sel.d ? ' sel' : '');
-    const imp = info.festivalImportant || info.lunarFestivalImportant;
-    const fest = info.festival || info.lunarFestival || '';
-    const sub  = fest
-      ? `<small class="${imp ? 'f' : 'fm'}">${fest}</small>`
-      : `<small>${info.displayText || info.IDayCn}</small>`;
-    h += `<i data-d="${d}"${cls ? ` class="${cls.trim()}"` : ''}>${d}${sub}</i>`;
+    const parts = [];
+    if (info.festival)      parts.push(`<span class="${info.festivalImportant ? 'f' : 'fm'}">${info.festival}</span>`);
+    if (info.lunarFestival) parts.push(`<span class="${info.lunarFestivalImportant ? 'f' : 'fm'}">${info.lunarFestival}</span>`);
+    if (info.isTerm)        parts.push(`<span class="ft">${info.Term}</span>`);
+    const sub = `<small>${parts.length ? parts.join(' · ') : info.IDayCn}</small>`;
+    const schedule = showSchedule ? daySchedule(vY, vM + 1, d) : null;
+    const status = scheduleLabels[schedule];
+    const marker = status ? `<span class="cal-status ${schedule}" title="${status.label}"><span aria-hidden="true">${status.mark}</span><span class="sr-only">${status.label}</span></span>` : '';
+    h += `<i data-d="${d}"${cls ? ` class="${cls.trim()}"` : ''}><span class="cal-date">${d}${marker}</span>${sub}</i>`;
   }
   body.innerHTML = h;
 }
@@ -44,9 +62,11 @@ function pick(y, m, d) {
   if (info === -1) { detail.innerHTML = '<h3 class="panel-title">日期超出范围</h3>'; return; }
   const wx = info.WuXing || {};
   const wuXingStr = [wx.yearGan, wx.monthGan, wx.dayGan].filter(Boolean).join(' ');
+  const status = hasStatutoryDates(y) ? scheduleLabels[daySchedule(y, m, d)] : null;
   detail.innerHTML =
     `<h3 class="panel-title">${info.date || `${info.cYear}-${info.cMonth}-${info.cDay}`} ${info.ncWeek}</h3>` +
     [
+      ...(status ? [['放假调休', status.label]] : []),
       ['农历', `${info.IMonthCn}${info.IDayCn}`],
       ['干支', `${info.gzYear}年 ${info.gzMonth}月 ${info.gzDay}日`],
       ['五行', wuXingStr || '—'],
@@ -72,96 +92,21 @@ const nav = {
   nm()    { vM++; if (vM > 11) { vM = 0;  vY++; } },
   today() { vY = TODAY.y; vM = TODAY.m - 1; },
 };
-document.querySelectorAll('[data-nav]').forEach(btn =>
-  on(btn, 'click', () => { nav[btn.dataset.nav](); render(); })
-);
+on(document, 'click', e => {
+  const btn = e.target.closest('[data-nav]');
+  if (!btn) return;
+  nav[btn.dataset.nav]?.();
+  render();
+});
 
-/* ======== 自定义选择器 ======== */
-
-let openDrop = null;
-
-function closeDrop() {
-  if (openDrop) { openDrop.drop.classList.remove('show'); openDrop.trigger.classList.remove('open'); openDrop = null; }
-}
-document.addEventListener('click', e => { if (openDrop && !openDrop.el.contains(e.target)) closeDrop(); });
-
-function createPicker(selector, { items, cols, value, label, hasNav, onChange }) {
-  const el = $(selector);
-  const trigger = document.createElement('button');
-  trigger.type = 'button';
-  trigger.className = 'pk-trigger';
-  const drop = document.createElement('div');
-  drop.className = 'pk-drop';
-  el.append(trigger, drop);
-
-  let val = value;
-  const pk = {
-    el, trigger, drop,
-    get value() { return val; },
-    set value(v) { val = v; trigger.textContent = label(v); pk.refresh?.(); onChange?.(v); },
-    refresh: null,
-  };
-
-  trigger.textContent = label(val);
-  trigger.addEventListener('click', e => {
-    e.stopPropagation();
-    if (openDrop === pk) { closeDrop(); return; }
-    closeDrop();
-    openDrop = pk;
-    trigger.classList.add('open');
-    drop.classList.add('show');
-    pk.refresh?.();
-    // 自动滚动到选中项
-    requestAnimationFrame(() => {
-      const active = drop.querySelector('.on');
-      if (active) active.scrollIntoView({ block: 'center' });
-    });
-  });
-
-  if (hasNav) {
-    // 年份选择器：十年一页
-    let decade = Math.floor(val / 10) * 10;
-    const renderYear = () => {
-      const start = decade, end = decade + 9;
-      drop.innerHTML =
-        `<div class="pk-nav"><button data-yd="-1">‹</button><strong>${start}–${end}</strong><button data-yd="1">›</button></div>` +
-        `<div class="pk-grid cols-5">${Array.from({ length: 10 }, (_, i) => {
-          const y = start + i;
-          return `<span data-v="${y}"${y === val ? ' class="on"' : ''}>${y}</span>`;
-        }).join('')}</div>`;
-    };
-    drop.addEventListener('click', e => {
-      e.stopPropagation();
-      const navBtn = e.target.closest('[data-yd]');
-      if (navBtn) { decade += +navBtn.dataset.yd * 10; renderYear(); return; }
-      const opt = e.target.closest('[data-v]');
-      if (opt) { pk.value = +opt.dataset.v; decade = Math.floor(pk.value / 10) * 10; closeDrop(); }
-    });
-    pk.refresh = () => { decade = Math.floor(val / 10) * 10; renderYear(); };
-    renderYear();
-  } else {
-    // 月/日选择器：平铺网格
-    const renderGrid = () => {
-      const list = typeof items === 'function' ? items() : items;
-      drop.innerHTML = `<div class="pk-grid cols-${cols}">${list.map(it =>
-        `<span data-v="${it.v}"${it.v === val ? ' class="on"' : ''}>${it.t}</span>`
-      ).join('')}</div>`;
-    };
-    drop.addEventListener('click', e => {
-      e.stopPropagation();
-      const opt = e.target.closest('[data-v]');
-      if (opt) { pk.value = +opt.dataset.v; closeDrop(); }
-    });
-    pk.refresh = renderGrid;
-    renderGrid();
-  }
-
-  return pk;
-}
-
-const MONTHS = Array.from({ length: 12 }, (_, i) => ({ v: i + 1, t: `${i + 1}月` }));
 const DAYS31 = Array.from({ length: 31 }, (_, i) => ({ v: i + 1, t: i + 1 }));
-const DAYS30 = Array.from({ length: 30 }, (_, i) => ({ v: i + 1, t: i + 1 }));
+
+function lunarDays(year, month) {
+  const isLeap = month < 0;
+  const m = Math.abs(month);
+  const days = isLeap ? calendar.leapDays(year) : calendar.monthDays(year, m);
+  return Array.from({ length: days }, (_, i) => ({ v: i + 1, t: i + 1 }));
+}
 
 function lunarMonths(year) {
   const leap = calendar.leapMonth(year);
@@ -178,25 +123,31 @@ function lunarMonths(year) {
 const convOut = $('[data-conv-result]');
 const lunar = calendar.solar2lunar(TODAY.y, TODAY.m, TODAY.d);
 
-// 公历选择器
-const s2lY = createPicker('[data-pk="s2l-y"]', { value: TODAY.y, label: v => `${v}年`, hasNav: true });
-const s2lM = createPicker('[data-pk="s2l-m"]', { value: TODAY.m, label: v => `${v}月`, items: MONTHS, cols: 4 });
-const s2lD = createPicker('[data-pk="s2l-d"]', { value: TODAY.d, label: v => `${v}日`, items: DAYS31, cols: 7 });
+const s2lY = createPicker($('[data-pk="s2l-y"]'), { name: '公历年份', value: TODAY.y, label: v => `${v}年`, hasNav: true });
+const s2lM = createPicker($('[data-pk="s2l-m"]'), { name: '公历月份', value: TODAY.m, label: v => `${v}月`, items: MONTHS });
+const s2lD = createPicker($('[data-pk="s2l-d"]'), { name: '公历日期', value: TODAY.d, label: v => `${v}日`, items: DAYS31, cols: 7 });
 
 // 农历选择器（月份根据年份动态生成，含闰月）
-const l2sY = createPicker('[data-pk="l2s-y"]', {
-  value: lunar.lYear, label: v => `${v}年`, hasNav: true,
-  onChange: () => l2sM.refresh?.(),
+const l2sY = createPicker($('[data-pk="l2s-y"]'), {
+  name: '农历年份', value: lunar.lYear, label: v => `${v}年`, hasNav: true,
+  onChange: () => { l2sM.refresh?.(); l2sD.refresh?.(); },
 });
-const l2sM = createPicker('[data-pk="l2s-m"]', {
+const l2sM = createPicker($('[data-pk="l2s-m"]'), {
+  name: '农历月份',
   value: lunar.lMonth,
   label: v => v < 0 ? `闰${-v}月` : `${v}月`,
   items: () => lunarMonths(l2sY.value),
   cols: 4,
+  onChange: () => l2sD.refresh?.(),
 });
-const l2sD = createPicker('[data-pk="l2s-d"]', { value: lunar.lDay, label: v => `${v}日`, items: DAYS30, cols: 7 });
+const l2sD = createPicker($('[data-pk="l2s-d"]'), {
+  name: '农历日期',
+  value: lunar.lDay,
+  label: v => `${v}日`,
+  items: () => lunarDays(l2sY.value, l2sM.value),
+  cols: 7,
+});
 
-// tab 切换
 const s2lPane = $('[data-pane-s2l]');
 const l2sPane = $('[data-pane-l2s]');
 $('[data-conv-tabs]').addEventListener('click', e => {
@@ -204,13 +155,12 @@ $('[data-conv-tabs]').addEventListener('click', e => {
   if (!btn) return;
   $('[data-conv-tabs]').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('is-active'));
   btn.classList.add('is-active');
-  closeDrop();
+  closePicker();
   s2lPane.hidden = btn.dataset.tab !== 's2l';
   l2sPane.hidden = btn.dataset.tab !== 'l2s';
   convOut.innerHTML = '';
 });
 
-// 公历 → 农历
 on($('[data-action="s2l"]'), 'click', () => {
   const info = calendar.solar2lunar(s2lY.value, s2lM.value, s2lD.value);
   if (info === -1) { convOut.innerHTML = '<span style="color:var(--color-danger)">日期超出范围</span>'; return; }
@@ -224,7 +174,6 @@ on($('[data-action="s2l"]'), 'click', () => {
     (info.festival ? `<div class="result-row"><span class="u-muted">节日</span><span>${info.festival}</span></div>` : '');
 });
 
-// 农历 → 公历
 on($('[data-action="l2s"]'), 'click', () => {
   const mv = l2sM.value;
   const isLeap = mv < 0;
@@ -238,6 +187,5 @@ on($('[data-action="l2s"]'), 'click', () => {
     (info.lunarFestival ? `<div class="result-row"><span class="u-muted">农历节日</span><span>${info.lunarFestival}</span></div>` : '');
 });
 
-/* ======== init ======== */
 render();
 pick(TODAY.y, TODAY.m, TODAY.d);

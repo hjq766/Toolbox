@@ -1,0 +1,75 @@
+.cg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+
+.cg-card {
+  --cg-swatch-h: calc(var(--space-20) * 4);
+  position: relative; overflow: hidden;
+  height: var(--cg-swatch-h);
+  padding: 0; border: 0;
+  border-radius: var(--radius-lg);
+  color: var(--fg-strong); text-align: left; cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+.cg-card:hover, .cg-card:focus-within {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.cg-copy {
+  position: relative;
+  width: 100%; height: 100%; padding: 0; border: 0;
+  border-radius: inherit; background: transparent;
+  color: inherit; text-align: inherit; cursor: pointer;
+}
+.cg-copy:not(.cg-continue) { display: block; }
+.cg-continue { width: auto; height: auto; pointer-events: auto; }
+
+.cg-swatch {
+  display: block;
+  width: 100%; height: 100%;
+}
+
+.cg-meta {
+  position: absolute; inset: auto 0 0;
+  pointer-events: none;
+  display: flex; align-items: center;
+  justify-content: space-between; gap: var(--space-2);
+  padding: var(--space-3);
+  background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+  color: var(--fg-strong);
+  backdrop-filter: blur(var(--space-3));
+}
+
+.cg-name, .cg-category { display: block; }
+.cg-name { font-size: var(--text-sm); font-weight: 650; }
+.cg-category { margin-top: var(--space-1); font-size: var(--text-xs); color: var(--fg-muted); }
+
+.cg-code {
+  position: absolute; inset: var(--space-3) var(--space-3) auto;
+  max-height: calc(100% - var(--space-20) - var(--space-4));
+  overflow: auto;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-2);
+  color: var(--fg-strong); font: var(--text-2xs)/1.45 var(--font-mono);
+  white-space: normal; word-break: break-all;
+  opacity: 0; transform: translateY(-4px);
+  transition: opacity var(--dur-fast), transform var(--dur-fast);
+}
+
+.cg-card:hover .cg-code, .cg-card:focus-within .cg-code {
+  opacity: 1; transform: translateY(0);
+}
+
+.cg-grid > .empty-panel { grid-column: 1 / -1; }
+
+@media (max-width: 640px) {
+  .cg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cg-card { --cg-swatch-h: calc(var(--space-20) * 3); }
+}

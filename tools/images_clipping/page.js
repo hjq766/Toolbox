@@ -1,232 +1,142 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
 import { $, on } from '../../public/scripts/utils/dom.js';
 import { showToast } from '../../public/scripts/components/toast.js';
-import { downloadBlob } from '../../public/scripts/utils/download.js';
-import { initUploadZone } from '../_shared/upload-zone.js';
+import { initUploadZone } from '../_shared/upload-zone.js?v=20261205-editor-fit-drop';
+import { bindCropRectInteraction } from '../_shared/crop-rect.js?v=20261115-shared-modules';
+import { getBaseName, createImageResult } from '../_shared/image-export.js?v=20261201-workflows-r2';
+import { mountImagePreviewHeader, fitImagePreview, observeImagePreview } from '../_shared/image-preview.js?v=20261212-preview-filenames';
+import { setupImageExport, bindImageDownload, bindImageCopy, bindOutputHandoff } from '../_shared/image-output.js?v=20261212-wide-animation';
+import { receiveImages } from '../_shared/image-handoff.js?v=20261212-wide-animation';
+import { transformedSize, centeredCrop, cropOutputSize, drawTransformed } from './crop-model.js?v=20261201-workflows-r2';
 
 mountToolHeader();
+const { download, copy } = setupImageExport({ format: 'jpg' });
+const drop = $('[data-drop]');
+const fileInput = $('[data-file]');
+const preview = $('[data-preview]');
+const canvas = $('[data-canvas]');
+const content = $('[data-image-preview]');
+const cropBox = $('[data-crop-box]');
+const cropSize = $('[data-crop-size]');
+const photoOutput = $('[data-photo-output]');
+const outputInfo = $('[data-output-info]');
+const ratioOptions = $('[data-ratio-opts]');
+const updateHeader = mountImagePreviewHeader($('[data-image-preview-header]'));
+const ctx = canvas.getContext('2d');
+let image = null;
+let sourceFile = null;
+let loadVersion = 0;
+let transform = { rotation: 0, flipH: false, flipV: false };
+let ratio = 'free';
+let photoSize = null;
+let rect = null;
+let scaleX = 1;
+let scaleY = 1;
+let cropBinding = null;
+const showHandoff = bindOutputHandoff($('[data-image-actions]'), getResult);
 
-/* ========== state ========== */
-let currentImage = null;
-let currentFile  = null;
-let rotation = 0, flipH = false, flipV = false;
-let currentRatio = 'free';
-let canvasScale = 1;
-let cropData = { x: 0, y: 0, width: 0, height: 0 };
-let isDragging = false, isResizing = false, resizeHandle = null;
-let startX = 0, startY = 0;
+function syncOutput() {
+  const ready = Boolean(image && rect?.width > 0 && rect?.height > 0);
+  download.disabled = !ready;
+  copy.disabled = !ready;
+  showHandoff(ready);
+  if (!ready) { outputInfo.textContent = '添加图片后，框选需要保留的区域'; cropSize.textContent = ''; return; }
+  const size = cropOutputSize(rect, photoSize);
+  cropSize.textContent = `选区 ${Math.round(rect.width)} × ${Math.round(rect.height)} px`;
+  outputInfo.textContent = `输出 ${size.width} × ${size.height} px${photoSize ? ' · 按所选证件规格' : ''}`;
+}
 
-/* ========== DOM ========== */
-const dropEl      = $('[data-drop]');
-const fileEl      = $('[data-file]');
-const previewEl   = $('[data-preview]');
-const resultEl    = $('[data-result]');
-const canvasEl    = $('[data-canvas]');
-const ctx         = canvasEl.getContext('2d');
-const cropBox     = $('[data-crop-box]');
-const imgPreview  = $('[data-image-preview]');
-const cropSizeEl  = $('[data-crop-size]');
-const sizeInfoEl  = $('[data-size-info]');
-const resultImg   = $('[data-result-img]');
-const cropBtn     = $('[data-action="crop"]');
+function render() {
+  if (!image) return;
+  const sourceSize = transformedSize(image, transform.rotation);
+  const fit = fitImagePreview(sourceSize, content);
+  canvas.width = fit.width; canvas.height = fit.height;
+  canvas.style.width = `${fit.width}px`; canvas.style.height = `${fit.height}px`;
+  scaleX = fit.width / sourceSize.width;
+  scaleY = fit.height / sourceSize.height;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawTransformed(ctx, image, transform, scaleX, scaleY);
+  cropBinding?.refresh();
+}
 
-/* ========== 上传 ========== */
-initUploadZone({ dropEl, fileEl, onFiles: files => handleFile(files[0]), accept: 'image' });
+function resetSelection() {
+  if (!image) return;
+  cropBinding?.destroy(); cropBinding = null;
+  rect = centeredCrop(transformedSize(image, transform.rotation), ratio);
+  render();
+  cropBox.classList.add('is-visible');
+  cropBinding = bindCropRectInteraction({
+    boxEl: cropBox, canvasEl: canvas, containerEl: content,
+    getRect: () => ({ x: rect.x * scaleX, y: rect.y * scaleY, width: rect.width * scaleX, height: rect.height * scaleY }),
+    setRect: value => { rect = { x: value.x / scaleX, y: value.y / scaleY, width: value.width / scaleX, height: value.height / scaleY }; },
+    getAspectRatio: () => { if (ratio === 'free') return ratio; const [w, h] = ratio.split(':').map(Number); return `${w * scaleX}:${h * scaleY}`; },
+    minSize: Math.min(30, canvas.width, canvas.height),
+    onUpdate: syncOutput,
+  });
+  cropBinding.refresh();
+}
 
 function handleFile(file) {
-  if (!file || !file.type.startsWith('image/')) return;
-  currentFile = file;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const img = new Image();
-    img.onload = () => {
-      currentImage = img;
-      rotation = 0; flipH = false; flipV = false;
-      dropEl.hidden = true; previewEl.hidden = false; resultEl.hidden = true;
-      cropBtn.disabled = false;
-      sizeInfoEl.textContent = `${img.width} × ${img.height}`;
-      setTimeout(() => { displayImage(); initCropBox(); }, 0);
-    };
-    img.src = e.target.result;
+  if (!file?.type.startsWith('image/')) return;
+  const version = ++loadVersion;
+  const url = URL.createObjectURL(file);
+  const next = new Image();
+  next.onload = () => {
+    URL.revokeObjectURL(url);
+    if (version !== loadVersion) return;
+    image = next; sourceFile = file;
+    transform = { rotation: 0, flipH: false, flipV: false };
+    drop.hidden = true; preview.hidden = false;
+    updateHeader(file, next);
+    resetSelection();
   };
-  reader.readAsDataURL(file);
+  next.onerror = () => { URL.revokeObjectURL(url); if (version === loadVersion) showToast('图片加载失败，请检查文件格式', { type: 'error' }); };
+  next.src = url;
 }
 
-/* ========== 显示 ========== */
-function displayImage() {
-  if (!currentImage) return;
-  const container = imgPreview;
-  const cw = container.offsetWidth, ch = container.offsetHeight || 400;
-  let imgW = currentImage.width, imgH = currentImage.height;
-  if (rotation % 180 !== 0) [imgW, imgH] = [imgH, imgW];
-  const scX = cw / imgW, scY = ch / imgH;
-  canvasScale = Math.min(scX, scY, 1);
-  const dw = imgW * canvasScale, dh = imgH * canvasScale;
-  canvasEl.width = dw; canvasEl.height = dh;
-  canvasEl.style.width = dw + 'px'; canvasEl.style.height = dh + 'px';
-  ctx.save(); ctx.clearRect(0, 0, dw, dh);
-  ctx.translate(dw / 2, dh / 2);
-  ctx.rotate(rotation * Math.PI / 180);
-  ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
-  const drawW = rotation % 180 === 0 ? dw : dh;
-  const drawH = rotation % 180 === 0 ? dh : dw;
-  ctx.drawImage(currentImage, -drawW / 2, -drawH / 2, drawW, drawH);
-  ctx.restore();
+on(ratioOptions, 'click', event => {
+  const button = event.target.closest('[data-ratio], [data-photo-size]');
+  if (!button) return;
+  for (const item of ratioOptions.querySelectorAll('[data-ratio], [data-photo-size]')) {
+    const selected = item === button; item.classList.toggle('active', selected); item.setAttribute('aria-pressed', String(selected));
+  }
+  photoSize = button.dataset.photoSize ? button.dataset.photoSize.split(':').map(Number) : null;
+  ratio = button.dataset.photoSize || button.dataset.ratio;
+  photoOutput.hidden = !photoSize;
+  photoOutput.textContent = photoSize ? `证件规格 ${photoSize.join(' × ')} px` : '';
+  resetSelection();
+});
+
+const actions = {
+  'rotate-left': () => { transform.rotation = (transform.rotation + 270) % 360; resetSelection(); },
+  'rotate-right': () => { transform.rotation = (transform.rotation + 90) % 360; resetSelection(); },
+  'flip-h': () => { transform.flipH = !transform.flipH; render(); syncOutput(); },
+  'flip-v': () => { transform.flipV = !transform.flipV; render(); syncOutput(); },
+  reset: () => { transform = { rotation: 0, flipH: false, flipV: false }; resetSelection(); },
+};
+for (const [action, apply] of Object.entries(actions)) on($(`[data-action="${action}"]`), 'click', () => { if (image) apply(); });
+
+function getResult() {
+  if (!image || !rect) return;
+  const size = cropOutputSize(rect, photoSize);
+  const out = document.createElement('canvas'); out.width = size.width; out.height = size.height;
+  drawTransformed(out.getContext('2d'), image, transform, size.width / rect.width, size.height / rect.height, rect);
+  const format = $('[data-export-controls] [aria-pressed="true"]').dataset.fmt;
+  return createImageResult(out, `${getBaseName(sourceFile.name)}-cropped`, format, Number($('[data-quality]').value) / 100);
 }
 
-/* ========== 裁剪框 ========== */
-function initCropBox() {
-  cropData = { x: 0, y: 0, width: canvasEl.width, height: canvasEl.height };
-  updateCropBox();
-  cropBox.classList.add('active');
+function clearImage() {
+  loadVersion++;
+  cropBinding?.destroy(); cropBinding = null;
+  image = null; sourceFile = null; rect = null;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  cropBox.classList.remove('is-visible');
+  preview.hidden = true; drop.hidden = false; fileInput.value = '';
+  syncOutput();
 }
-
-function updateCropBox() {
-  const cr = canvasEl.getBoundingClientRect();
-  const pr = imgPreview.getBoundingClientRect();
-  cropBox.style.left   = (cr.left - pr.left + cropData.x) + 'px';
-  cropBox.style.top    = (cr.top - pr.top + cropData.y) + 'px';
-  cropBox.style.width  = cropData.width + 'px';
-  cropBox.style.height = cropData.height + 'px';
-  const aw = Math.round(cropData.width / canvasScale);
-  const ah = Math.round(cropData.height / canvasScale);
-  cropSizeEl.textContent = `裁剪区域: ${aw} × ${ah}`;
-}
-
-/* ========== 拖拽/缩放 裁剪框 ========== */
-on(cropBox, 'mousedown', e => {
-  const handle = e.target.closest('.crop-handle');
-  if (handle) {
-    isResizing = true;
-    resizeHandle = handle.className.split(' ').find(c => c !== 'crop-handle');
-  } else { isDragging = true; }
-  startX = e.clientX; startY = e.clientY;
-  e.preventDefault();
-});
-
-document.addEventListener('mousemove', e => {
-  if (!isDragging && !isResizing) return;
-  const dx = e.clientX - startX, dy = e.clientY - startY;
-  if (isDragging) {
-    cropData.x = Math.max(0, Math.min(cropData.x + dx, canvasEl.width - cropData.width));
-    cropData.y = Math.max(0, Math.min(cropData.y + dy, canvasEl.height - cropData.height));
-  } else if (isResizing) {
-    resizeCrop(dx, dy);
-  }
-  startX = e.clientX; startY = e.clientY;
-  updateCropBox();
-});
-
-document.addEventListener('mouseup', () => { isDragging = false; isResizing = false; resizeHandle = null; });
-
-function resizeCrop(dx, dy) {
-  const min = 30;
-  let { x, y, width: w, height: h } = cropData;
-  switch (resizeHandle) {
-    case 'nw': x += dx; y += dy; w -= dx; h -= dy; break;
-    case 'ne': y += dy; w += dx; h -= dy; break;
-    case 'sw': x += dx; w -= dx; h += dy; break;
-    case 'se': w += dx; h += dy; break;
-    case 'n': y += dy; h -= dy; break;
-    case 's': h += dy; break;
-    case 'w': x += dx; w -= dx; break;
-    case 'e': w += dx; break;
-  }
-  if (currentRatio !== 'free') {
-    const [rw, rh] = currentRatio.split(':').map(Number);
-    const r = rw / rh;
-    if (resizeHandle.includes('e') || resizeHandle.includes('w')) h = w / r;
-    else w = h * r;
-    if (resizeHandle.includes('n')) y = cropData.y + cropData.height - h;
-    if (resizeHandle.includes('w')) x = cropData.x + cropData.width - w;
-  }
-  if (w >= min && h >= min && x >= 0 && y >= 0 && x + w <= canvasEl.width && y + h <= canvasEl.height) {
-    cropData = { x, y, width: w, height: h };
-  }
-}
-
-/* ========== 比例 ========== */
-$('[data-ratio-opts]').addEventListener('click', e => {
-  const btn = e.target.closest('[data-ratio]'); if (!btn) return;
-  $('[data-ratio-opts]').querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  currentRatio = btn.dataset.ratio;
-  if (currentRatio !== 'free' && canvasEl.width) {
-    const [rw, rh] = currentRatio.split(':').map(Number);
-    const r = rw / rh;
-    const cRatio = canvasEl.width / canvasEl.height;
-    let nw, nh;
-    if (r > cRatio) { nw = canvasEl.width; nh = nw / r; }
-    else { nh = canvasEl.height; nw = nh * r; }
-    cropData = { x: (canvasEl.width - nw) / 2, y: (canvasEl.height - nh) / 2, width: nw, height: nh };
-    updateCropBox();
-  }
-});
-
-/* ========== 旋转翻转 ========== */
-on($('[data-action="rotate-left"]'),  'click', () => { rotation = (rotation - 90 + 360) % 360; displayImage(); initCropBox(); });
-on($('[data-action="rotate-right"]'), 'click', () => { rotation = (rotation + 90) % 360; displayImage(); initCropBox(); });
-on($('[data-action="flip-h"]'), 'click', () => { flipH = !flipH; displayImage(); });
-on($('[data-action="flip-v"]'), 'click', () => { flipV = !flipV; displayImage(); });
-on($('[data-action="reset"]'),  'click', () => { rotation = 0; flipH = false; flipV = false; displayImage(); initCropBox(); });
-
-/* ========== 裁剪 ========== */
-on(cropBtn, 'click', () => {
-  if (!currentImage) return;
-  const isRotated = rotation % 180 !== 0;
-  const tw = isRotated ? currentImage.height : currentImage.width;
-  const th = isRotated ? currentImage.width : currentImage.height;
-
-  const full = document.createElement('canvas');
-  full.width = tw; full.height = th;
-  const fCtx = full.getContext('2d');
-  fCtx.save(); fCtx.translate(tw / 2, th / 2);
-  fCtx.rotate(rotation * Math.PI / 180);
-  fCtx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
-  fCtx.drawImage(currentImage, -currentImage.width / 2, -currentImage.height / 2);
-  fCtx.restore();
-
-  const fmt = document.querySelector('[data-format-opts] .active')?.dataset.fmt || 'image/jpeg';
-  const cx = cropData.x / canvasScale, cy = cropData.y / canvasScale;
-  const cw = cropData.width / canvasScale, ch = cropData.height / canvasScale;
-
-  const out = document.createElement('canvas');
-  out.width = cw; out.height = ch;
-  const oCtx = out.getContext('2d');
-  if (fmt === 'image/jpeg') { oCtx.fillStyle = '#fff'; oCtx.fillRect(0, 0, cw, ch); }
-  oCtx.drawImage(full, cx, cy, cw, ch, 0, 0, cw, ch);
-
-  resultImg.src = out.toDataURL(fmt, 1.0);
-  previewEl.hidden = true; resultEl.hidden = false;
-  showToast('裁剪完成');
-});
-
-/* ========== 下载 ========== */
-on($('[data-action="download"]'), 'click', () => {
-  const fmt = document.querySelector('[data-format-opts] .active')?.dataset.fmt || 'image/jpeg';
-  const extMap = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-  const ext = extMap[fmt] || 'jpg';
-  const name = currentFile ? currentFile.name.replace(/\.[^/.]+$/, '') : 'image';
-  const link = document.createElement('a');
-  link.download = `${name}-cropped.${ext}`;
-  link.href = resultImg.src;
-  link.click();
-});
-
-on($('[data-action="continue"]'), 'click', () => { resultEl.hidden = true; previewEl.hidden = false; });
-
-/* ========== 格式选择 ========== */
-$('[data-format-opts]').addEventListener('click', e => {
-  const btn = e.target.closest('[data-fmt]'); if (!btn) return;
-  $('[data-format-opts]').querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-});
-
-/* ========== 删除 ========== */
-on($('[data-action="delete"]'), 'click', () => {
-  currentImage = null; currentFile = null;
-  ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
-  cropBox.classList.remove('active');
-  previewEl.hidden = true; resultEl.hidden = true; dropEl.hidden = false;
-  cropBtn.disabled = true; fileEl.value = '';
-});
+initUploadZone({ dropEl: drop, fileEl: fileInput, onFiles: files => handleFile(files[0]), accept: 'image', onDelete: clearImage });
+bindImageDownload(download, getResult);
+bindImageCopy(copy, getResult);
+receiveImages(([file]) => handleFile(file));
+observeImagePreview(content, render);
+syncOutput();

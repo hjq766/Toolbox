@@ -1,0 +1,44 @@
+/*! XML formatter; bundled browser ESM.
+xml-formatter 3.7.1
+The MIT License (MIT)
+
+Copyright 2019 Chris Bottin (https://github.com/chrisbottin)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+and associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+---
+xml-parser-xo 4.1.6
+The MIT License (MIT)
+
+Copyright 2020 Chris Bottin (https://github.com/chrisbottin)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+and associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+*/
+var I=Object.create;var O=Object.defineProperty;var X=Object.getOwnPropertyDescriptor;var v=Object.getOwnPropertyNames;var Q=Object.getPrototypeOf,Y=Object.prototype.hasOwnProperty;var T=(n,e)=>()=>{try{return e||n((e={exports:{}}).exports,e),e.exports}catch(t){throw e=0,t}};var k=(n,e,t,i)=>{if(e&&typeof e=="object"||typeof e=="function")for(let r of v(e))!Y.call(n,r)&&r!==t&&O(n,r,{get:()=>e[r],enumerable:!(i=X(e,r))||i.enumerable});return n};var S=(n,e,t)=>(t=n!=null?I(Q(n)):{},k(e||!n||!n.__esModule?O(t,"default",{value:n,enumerable:!0}):t,n));var y=T((a,x)=>{"use strict";Object.defineProperty(a,"__esModule",{value:!0});a.ParsingError=void 0;var u=class extends Error{constructor(e,t){super(e),this.cause=t}};a.ParsingError=u;var o;function M(){return D(!1)||q()||j()||R()||w()}function _(){return l(/\s*/),D(!0)||j()||$()||w()}function W(){let n=w(),e=[],t,i=_();for(;i;){if(i.node.type==="Element"){if(t)throw new Error("Found multiple root nodes");t=i.node}i.excluded||e.push(i.node),i=_()}if(!t)throw new u("Failed to parse XML","Root Element not found");if(o.xml.length!==0)throw new u("Failed to parse XML","Not Well-Formed XML");return{declaration:n?n.node:null,root:t,children:e}}function w(){let n=l(/^<\?([\w-:.]+)\s*/);if(!n)return;let e={name:n[1],type:"ProcessingInstruction",content:""},t=o.xml.indexOf("?>");if(t>-1)e.content=o.xml.substring(0,t).trim(),o.xml=o.xml.slice(t);else throw new u("Failed to parse XML","ProcessingInstruction closing tag not found");return l(/\?>/),{excluded:o.options.filter(e)===!1,node:e}}function D(n){let e=l(/^<([^?!</>\s]+)\s*/);if(!e)return;let t={type:"Element",name:e[1],attributes:{},children:[]},i=n?!1:o.options.filter(t)===!1;for(;!(z()||g(">")||g("?>")||g("/>"));){let c=B();if(c)t.attributes[c.name]=c.value;else return}if(l(/^\s*\/>/))return t.children=null,{excluded:i,node:t};l(/\??>/);let r=M();for(;r;)r.excluded||t.children.push(r.node),r=M();if(o.options.strictMode){let c=`</${t.name}>`;if(o.xml.startsWith(c))o.xml=o.xml.slice(c.length);else throw new u("Failed to parse XML",`Closing tag not matching "${c}"`)}else l(/^<\/[\p{L}\p{M}\w\-:.]+\s*>/u);return{excluded:i,node:t}}function $(){let n=l(/^<!DOCTYPE\s+\S+\s+SYSTEM[^>]*>/)||l(/^<!DOCTYPE\s+\S+\s+PUBLIC[^>]*>/)||l(/^<!DOCTYPE\s+\S+\s*\[[^\]]*]>/)||l(/^<!DOCTYPE\s+\S+\s*>/);if(n){let e={type:"DocumentType",content:n[0]};return{excluded:o.options.filter(e)===!1,node:e}}}function R(){if(o.xml.startsWith("<![CDATA[")){let n=o.xml.indexOf("]]>");if(n>-1){let e=n+3,t={type:"CDATA",content:o.xml.substring(0,e)};return o.xml=o.xml.slice(e),{excluded:o.options.filter(t)===!1,node:t}}}}function j(){let n=l(/^<!--[\s\S]*?-->/);if(n){let e={type:"Comment",content:n[0]};return{excluded:o.options.filter(e)===!1,node:e}}}function q(){let n=l(/^([^<]+)/);if(n){let e={type:"Text",content:n[1]};return{excluded:o.options.filter(e)===!1,node:e}}}function B(){let n=l(/([^=]+)\s*=\s*("[^"]*"|'[^']*'|[^>\s]+)\s*/);if(n)return{name:n[1].trim(),value:U(n[2].trim())}}function U(n){return n.replace(/^['"]|['"]$/g,"")}function l(n){let e=o.xml.match(n);if(e)return o.xml=o.xml.slice(e[0].length),e}function z(){return o.xml.length===0}function g(n){return o.xml.indexOf(n)===0}function A(n,e={}){n=n.trim();let t=e.filter||(()=>!0);return o={xml:n,options:Object.assign(Object.assign({},e),{filter:t,strictMode:e.strictMode===!0})},W()}typeof x<"u"&&typeof a=="object"&&(x.exports=A);a.default=A});var N=T((d,C)=>{"use strict";var G=d&&d.__importDefault||function(n){return n&&n.__esModule?n:{default:n}};Object.defineProperty(d,"__esModule",{value:!0});var H=G(y());function p(n){if(!n.options.indentation&&!n.options.lineSeparator)return;n.content+=n.options.lineSeparator;let e;for(e=0;e<n.level;e++)n.content+=n.options.indentation}function J(n){n.content=n.content.replace(/ +$/,"");let e;for(e=0;e<n.level;e++)n.content+=n.options.indentation}function s(n,e){n.content+=e}function F(n,e,t){if(n.type==="Element")Z(n,e,t);else if(n.type==="ProcessingInstruction")L(n,e,t);else if(typeof n.content=="string")K(n.content,e,t);else throw new Error("Unknown node type: "+n.type)}function K(n,e,t){if(!t){let i=n.trim();(e.options.lineSeparator||i.length===0)&&(n=i)}n.length>0&&(!t&&e.content.length>0&&p(e),s(e,n))}function V(n,e){let t="/"+n.join("/"),i=n[n.length-1];return e.includes(i)||e.includes(t)}function Z(n,e,t){if(e.path.push(n.name),!t&&e.content.length>0&&p(e),s(e,"<"+n.name),ee(e,n.attributes),n.children===null||e.options.forceSelfClosingEmptyTag&&n.children.length===0){let i=e.options.whiteSpaceAtEndOfSelfclosingTag?" />":"/>";s(e,i)}else if(n.children.length===0)s(e,"></"+n.name+">");else{let i=n.children;s(e,">"),e.level++;let r=n.attributes["xml:space"]==="preserve"||t,c=!1;if(!r&&e.options.ignoredPaths&&(c=V(e.path,e.options.ignoredPaths),r=c),!r&&e.options.collapseContent){let m=!1,E=!1,P=!1;i.forEach(function(f,b){f.type==="Text"?(f.content.includes(`
+`)?(E=!0,f.content=f.content.trim()):(b===0||b===i.length-1)&&!t&&f.content.trim().length===0&&(f.content=""),(f.content.trim().length>0||i.length===1)&&(m=!0)):f.type==="CDATA"?m=!0:P=!0}),m&&(!P||!E)&&(r=!0)}i.forEach(function(m){F(m,e,t||r)}),e.level--,!t&&!r&&p(e),c&&J(e),s(e,"</"+n.name+">")}e.path.pop()}function ee(n,e){Object.keys(e).forEach(function(t){if(n.options.attributeQuotes==="single"){let i=e[t].replace(/'/g,"&apos;");s(n," "+t+"='"+i+"'")}else{let i=e[t].replace(/"/g,"&quot;");s(n," "+t+'="'+i+'"')}})}function L(n,e,t){!t&&e.content.length>0&&p(e),s(e,"<?"+n.name),s(e," "+n.content.trim()),s(e,"?>")}function h(n,e={}){e.indentation="indentation"in e?e.indentation:"    ",e.collapseContent=e.collapseContent===!0,e.lineSeparator="lineSeparator"in e?e.lineSeparator:`\r
+`,e.whiteSpaceAtEndOfSelfclosingTag=e.whiteSpaceAtEndOfSelfclosingTag===!0,e.throwOnFailure=e.throwOnFailure!==!1,e.attributeQuotes="attributeQuotes"in e?e.attributeQuotes:"double";try{let t=(0,H.default)(n,{filter:e.filter,strictMode:e.strictMode}),i={content:"",level:0,options:e,path:[]};return t.declaration&&L(t.declaration,i,!1),t.children.forEach(function(r){F(r,i,!1)}),e.lineSeparator?i.content.replace(/\r\n/g,`
+`).replace(/\n/g,e.lineSeparator):i.content}catch(t){if(e.throwOnFailure)throw t;return n}}h.minify=(n,e={})=>h(n,Object.assign(Object.assign({},e),{indentation:"",lineSeparator:""}));typeof C<"u"&&typeof d=="object"&&(C.exports=h);d.default=h});var ne=S(N()),te=S(y());var export_default=ne.default;var export_parse=te.default;export{export_default as default,export_parse as parse};

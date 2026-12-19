@@ -1,25 +1,10 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
 import { $, on } from '../../public/scripts/utils/dom.js';
+import { loadScript, loadSpreadsheet } from '../_shared/tool-dependencies.js?v=20261212-wide-animation';
 import { showToast } from '../../public/scripts/components/toast.js';
 
 mountToolHeader();
 
-/* globals provinceData, cityData */
-
-/* ---------- 按需加载 XLSX ---------- */
-let xlsxReady = null;
-function loadXLSX() {
-  if (xlsxReady) return xlsxReady;
-  xlsxReady = new Promise((resolve, reject) => {
-    if (typeof XLSX !== 'undefined') { resolve(); return; }
-    const s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-    s.onload = resolve;
-    s.onerror = () => { xlsxReady = null; reject(new Error('XLSX 加载失败')); };
-    document.head.appendChild(s);
-  });
-  return xlsxReady;
-}
 
 const inputEl      = $('[data-input]');
 const tbodyEl      = $('[data-tbody]');
@@ -72,14 +57,17 @@ function getConstellation(m, d) {
 }
 
 function getRegion(code) {
-  const pCode = code.slice(0,2) + '0000';
-  const cCode = code.slice(0,4) + '00';
-  const parts = [];
-  if (typeof provinceData !== 'undefined' && provinceData[pCode]) {
-    parts.push(provinceData[pCode].text);
-    if (typeof cityData !== 'undefined' && cityData[cCode]) parts.push(cityData[cCode].text);
-  }
-  return parts.join(' ') || '—';
+  const data = window.GEO_IDCARD;
+  if (!data) return '—';
+  const history = data.h[code];
+  const current = history?.c || code;
+  const province = data.p[current.slice(0, 2) + '0000'];
+  const city = data.c[current] || data.c[current.slice(0, 4) + '00'];
+  const place = [province, city !== province && city].filter(Boolean).join(' ');
+  if (!history) return place || '—';
+  if (!history.c) return [place, '已撤销：' + history.n].filter(Boolean).join(' ');
+  if (history.now === history.n) return place || history.now;
+  return [place, `原${history.n}（今${history.now}）`].filter(Boolean).join(' ');
 }
 
 /* ---------- 批量计算 ---------- */
@@ -119,7 +107,7 @@ function renderTable() {
   tbodyEl.innerHTML = page.map(r => {
     const cells = !r.isValid
       ? [r.id, `<span class="u-mono">${r.idCard}</span>`, '<span style="color:var(--color-danger)">无效</span>', '—','—','—','—','—','—']
-      : [r.id, `<span class="u-mono">${r.idCard}</span>`, '<span style="color:var(--color-brand)">有效</span>',
+      : [r.id, `<span class="u-mono">${r.idCard}</span>`, '<span style="color:var(--fg-brand)">有效</span>',
          r.region, r.birthday, r.gender, r.age, r.zodiac, r.constellation];
     return `<tr>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
   }).join('');
@@ -139,31 +127,36 @@ const fileEl = $('[data-file]');
 on($('[data-action="import"]'), 'click', () => fileEl.click());
 on(fileEl, 'change', () => { loadFile(fileEl.files[0]); fileEl.value = ''; });
 
-function loadFile(f) {
-  if (!f) return;
-  const ext = f.name.split('.').pop().toLowerCase();
-  const reader = new FileReader();
-  if (ext === 'txt' || ext === 'csv') {
-    reader.onload = e => { inputEl.value = e.target.result; showToast('文件导入成功'); };
-    reader.readAsText(f);
-  } else if (ext === 'xlsx' || ext === 'xls') {
-    loadXLSX().then(() => {
-      reader.onload = e => {
-        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-        const sheet = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-        inputEl.value = rows.flat().filter(v => v).join('\n');
-        showToast('文件导入成功');
-      };
-      reader.readAsArrayBuffer(f);
-    }).catch(() => showToast('XLSX 库加载失败', { type: 'error' }));
+let importRevision = 0;
+async function loadFile(file) {
+  if (!file) return;
+  const revision = ++importRevision, source = inputEl.value;
+  const ext = file.name.split('.').pop().toLowerCase();
+  try {
+    let text;
+    if (ext === 'txt' || ext === 'csv') text = await file.text();
+    else if (ext === 'xlsx' || ext === 'xls') {
+      const XLSX = await loadSpreadsheet(file.name);
+      if (revision !== importRevision || inputEl.value !== source) return;
+      const book = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const sheet = book.Sheets[book.SheetNames[0]];
+      text = XLSX.utils.sheet_to_json(sheet, { header: 1 }).flat().filter(v => v !== '' && v != null).join('\n');
+    } else throw new Error('请选择 TXT、CSV 或 Excel 文件');
+    if (revision !== importRevision || inputEl.value !== source) return;
+    inputEl.value = text;
+    showToast('文件导入成功');
+  } catch (error) {
+    if (revision === importRevision) showToast(error.message || '文件导入失败', { type: 'error' });
   }
 }
 
 /* ---------- 导出 Excel ---------- */
 async function exportExcel() {
   if (!allResults.length) { showToast('没有数据', { type: 'warn' }); return; }
-  try { await loadXLSX(); } catch { showToast('XLSX 库加载失败', { type: 'error' }); return; }
+  const source = allResults;
+  let XLSX;
+  try { XLSX = await loadScript('xlsx'); } catch (error) { showToast(error.message, { type: 'error' }); return; }
+  if (source !== allResults) return;
   const data = allResults.map(r => ({
     '序号': r.id, '身份证号码': r.idCard, '验证': r.isValid ? '有效' : '无效',
     '地区': r.isValid ? r.region : '—', '出生日期': r.isValid ? r.birthday : '—',
@@ -177,8 +170,9 @@ async function exportExcel() {
 }
 
 /* ---------- 绑定 ---------- */
+on(inputEl, 'input', () => { importRevision++; });
 on($('[data-action="calc"]'),   'click', calculate);
 on($('[data-action="export"]'), 'click', exportExcel);
 on($('[data-action="clear"]'),  'click', () => {
-  inputEl.value = ''; allResults = []; resultPanel.hidden = true;
+  importRevision++; inputEl.value = ''; allResults = []; resultPanel.hidden = true;
 });

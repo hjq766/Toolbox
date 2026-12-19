@@ -1,0 +1,34 @@
+/* 裁剪选区层，预览舞台由 image-preview.css 统一提供。 */
+.crop-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.crop-layer .crop-box { pointer-events: auto; }
+.crop-box {
+  position: absolute;
+  border: 2px solid var(--color-brand);
+  cursor: move;
+  display: none;
+  box-sizing: border-box;
+  touch-action: none;
+}
+.crop-box.is-visible { display: block; }
+.crop-box.is-active { border-color: var(--color-brand); z-index: 2; }
+.crop-box:not(.is-active) { border-color: color-mix(in srgb, var(--color-brand) 55%, var(--border-strong)); z-index: 1; }
+.crop-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--color-brand);
+  border: 1px solid var(--bg-surface);
+  border-radius: 2px;
+}
+.crop-handle.nw { top: -5px; left: -5px; cursor: nw-resize; }
+.crop-handle.ne { top: -5px; right: -5px; cursor: ne-resize; }
+.crop-handle.sw { bottom: -5px; left: -5px; cursor: sw-resize; }
+.crop-handle.se { bottom: -5px; right: -5px; cursor: se-resize; }
+.crop-handle.n { top: -5px; left: 50%; margin-left: -5px; cursor: n-resize; }
+.crop-handle.s { bottom: -5px; left: 50%; margin-left: -5px; cursor: s-resize; }
+.crop-handle.w { top: 50%; left: -5px; margin-top: -5px; cursor: w-resize; }
+.crop-handle.e { top: 50%; right: -5px; margin-top: -5px; cursor: e-resize; }

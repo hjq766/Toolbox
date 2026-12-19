@@ -1,86 +1,80 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
 import { $, $$, on } from '../../public/scripts/utils/dom.js';
+import { downloadBlob } from '../../public/scripts/utils/download.js';
 import { showToast } from '../../public/scripts/components/toast.js';
-import { initUploadZone } from '../_shared/upload-zone.js';
+import { initUploadZone } from '../_shared/upload-zone.js?v=20261205-editor-fit-drop';
+import { bindImageSend } from '../_shared/image-actions.js?v=20261212-wide-animation';
+import { mountImagePreviewHeader, createImagePreviewCard, bindImagePreview } from '../_shared/image-preview.js?v=20261212-preview-filenames';
+import { createImageResult, downloadImageZip } from '../_shared/image-export.js?v=20261201-workflows-r2';
+
+import { mountImageExportControls } from '../_shared/image-output.js?v=20261212-wide-animation';
+
+mountImageExportControls(document.querySelector('[data-export-controls]'), { format: 'png' });
+
+document.querySelector('[data-export-controls]').setAttribute('data-batch-export', '');
 
 mountToolHeader();
 
-// ── DOM ─────────────────────────────────────────────────────
 const dropEl       = $('[data-drop]');
 const fileEl       = $('[data-file]');
-const infoPanel    = $('[data-info-panel]');
-const fileNameEl   = $('[data-file-name]');
-const fileSizeEl   = $('[data-file-size]');
+const updateHeader = mountImagePreviewHeader($('[data-image-preview-header]'));
 const layersPanel  = $('[data-layers-panel]');
 const layerGrid    = $('[data-layer-grid]');
-const fmtGrid      = $('[data-fmt-grid]');
-const qualityPanel = $('[data-quality-panel]');
+const qualityPanel = $('[data-quality-row]');
 const qualityInput = $('[data-quality]');
 const qualityVal   = $('[data-quality-val]');
-const scaleRow     = $('[data-scale-row]');
 const exportBtn    = $('[data-action="export"]');
-const downloadBtn  = $('[data-action="download-zip"]');
+const continueBtn  = $('[data-action="continue"]');
+const progEl       = $('[data-progress]');
+const barEl        = $('[data-bar]');
+const progText     = $('[data-prog-text]');
 
 // ── State ───────────────────────────────────────────────────
 let layers = [];          // { width, height, bpp, canvas }
-let selectedSet = new Set();
 let outputFmt = 'png';
 let quality = 92;
 let scale = 1;
-let zipBlob = null;
+
+let currentFile;
+bindImagePreview(layerGrid, { minWidth: 128 });
 
 // ── Upload ──────────────────────────────────────────────────
-initUploadZone({ dropEl, fileEl, onFiles: files => loadFile(files[0]), accept: '*' });
+initUploadZone({ dropEl, fileEl, onFiles: files => loadFile(files[0]), accept: '*', onDelete: clearLayers });
 
-on($('[data-action="re-upload"]'), 'click', () => {
+function clearLayers() {
   layers = [];
-  selectedSet.clear();
-  zipBlob = null;
+  currentFile = null;
   layerGrid.innerHTML = '';
-  infoPanel.hidden = true;
   layersPanel.hidden = true;
-  downloadBtn.hidden = true;
-  exportBtn.disabled = true;
-  dropEl.style.display = '';
-});
+  updateExportBtn();
+  dropEl.hidden = false;
+}
 
 // ── File Loading ────────────────────────────────────────────
 async function loadFile(file) {
   const name = file.name.toLowerCase();
-  const buf = await file.arrayBuffer();
-
+  if (!name.endsWith('.ico') && !name.endsWith('.icns')) {
+    showToast('请上传 ICO 或 ICNS 格式的文件'); return;
+  }
+  currentFile = file;
   try {
-    if (name.endsWith('.icns')) {
-      layers = parseICNS(new DataView(buf));
-    } else {
-      layers = parseICO(new DataView(buf));
-    }
+    const data = new DataView(await file.arrayBuffer());
+    const decoded = name.endsWith('.icns') ? await parseICNS(data) : await parseICO(data);
+    if (currentFile !== file) return;
+    if (!decoded.length) { showToast('未找到有效图层'); return; }
+    layers = decoded.sort((a, b) => b.width - a.width || b.height - a.height);
+    updateHeader(file, null, `${layers.length} 个图层`);
+    renderLayers();
+    dropEl.hidden = true;
+    layersPanel.hidden = false;
+    updateExportBtn();
   } catch (e) {
-    showToast('无法解析该文件：' + e.message, { type: 'error' });
-    return;
+    if (currentFile === file) showToast('无法解析该文件：' + e.message);
   }
-
-  if (!layers.length) {
-    showToast('未找到有效图层', { type: 'warn' });
-    return;
-  }
-
-  // 按尺寸从大到小排序
-  layers.sort((a, b) => b.width - a.width || b.height - a.height);
-
-  dropEl.style.display = 'none';
-  infoPanel.hidden = false;
-  fileNameEl.textContent = file.name;
-  fileSizeEl.textContent = formatBytes(file.size);
-  layersPanel.hidden = false;
-
-  selectedSet = new Set(layers.map((_, i) => i));
-  renderLayers();
-  updateExportBtn();
 }
 
 // ── ICO Parser ──────────────────────────────────────────────
-function parseICO(dv) {
+async function parseICO(dv) {
   if (dv.getUint16(0, true) !== 0) throw new Error('非有效 ICO 文件');
   const type = dv.getUint16(2, true);
   if (type !== 1 && type !== 2) throw new Error('非有效 ICO 文件');
@@ -89,24 +83,18 @@ function parseICO(dv) {
 
   for (let i = 0; i < count; i++) {
     const off = 6 + i * 16;
-    let w = dv.getUint8(off);
-    let h = dv.getUint8(off + 1);
-    if (w === 0) w = 256;
-    if (h === 0) h = 256;
+    let w = dv.getUint8(off); let h = dv.getUint8(off + 1);
+    if (w === 0) w = 256; if (h === 0) h = 256;
     const bpp = dv.getUint16(off + 6, true);
     const size = dv.getUint32(off + 8, true);
     const dataOff = dv.getUint32(off + 12, true);
-
-    // 检查是否为嵌入的 PNG
     const sig = dv.getUint32(dataOff, false);
     const imgBuf = new Uint8Array(dv.buffer, dataOff, size);
 
     if (sig === 0x89504E47) {
-      // PNG 数据
-      const canvas = await_imageFromBlob(imgBuf, 'image/png');
+      const canvas = await imageFromBlob(imgBuf, 'image/png');
       results.push({ width: w, height: h, bpp: bpp || 32, canvas, type: 'PNG' });
     } else {
-      // BMP 数据（无文件头）
       const canvas = decodeBmpEntry(dv, dataOff, w, h, bpp);
       if (canvas) results.push({ width: w, height: h, bpp: bpp || 32, canvas, type: 'BMP' });
     }
@@ -114,28 +102,20 @@ function parseICO(dv) {
   return results;
 }
 
-function await_imageFromBlob(uint8, mime) {
-  // 同步创建 placeholder，异步填充
-  const c = document.createElement('canvas');
-  const blob = new Blob([uint8], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const img = new Image();
-  const p = new Promise(resolve => {
+async function imageFromBlob(uint8, mime) {
+  const cv = document.createElement('canvas');
+  const url = URL.createObjectURL(new Blob([uint8], { type: mime }));
+  await new Promise(resolve => {
+    const img = new Image();
     img.onload = () => {
-      c.width = img.naturalWidth;
-      c.height = img.naturalHeight;
-      c.getContext('2d').drawImage(img, 0, 0);
-      URL.revokeObjectURL(url);
-      resolve();
+      cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+      cv.getContext('2d').drawImage(img, 0, 0);
+      URL.revokeObjectURL(url); resolve();
     };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      resolve();
-    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(); };
     img.src = url;
   });
-  c._ready = p;
-  return c;
+  return cv;
 }
 
 function decodeBmpEntry(dv, offset, w, h, bpp) {
@@ -191,8 +171,8 @@ function decodeBmpEntry(dv, offset, w, h, bpp) {
         for (let x = 0; x < w; x++) {
           const idx = dv.getUint8(dataStart + (h - 1 - y) * rowBytes + x);
           const dstIdx = (y * w + x) * 4;
-          const c = palette[idx] || [0, 0, 0, 255];
-          pixels[dstIdx] = c[0]; pixels[dstIdx + 1] = c[1]; pixels[dstIdx + 2] = c[2]; pixels[dstIdx + 3] = c[3];
+          const rgb = palette[idx] || [0, 0, 0, 255];
+          pixels[dstIdx] = rgb[0]; pixels[dstIdx + 1] = rgb[1]; pixels[dstIdx + 2] = rgb[2]; pixels[dstIdx + 3] = rgb[3];
         }
       }
     } else if (actualBpp === 4) {
@@ -209,8 +189,8 @@ function decodeBmpEntry(dv, offset, w, h, bpp) {
           const byteIdx = dataStart + (h - 1 - y) * rowBytes + Math.floor(x / 2);
           const nibble = (x % 2 === 0) ? (dv.getUint8(byteIdx) >> 4) : (dv.getUint8(byteIdx) & 0x0F);
           const dstIdx = (y * w + x) * 4;
-          const c = palette[nibble] || [0, 0, 0, 255];
-          pixels[dstIdx] = c[0]; pixels[dstIdx + 1] = c[1]; pixels[dstIdx + 2] = c[2]; pixels[dstIdx + 3] = c[3];
+          const rgb = palette[nibble] || [0, 0, 0, 255];
+          pixels[dstIdx] = rgb[0]; pixels[dstIdx + 1] = rgb[1]; pixels[dstIdx + 2] = rgb[2]; pixels[dstIdx + 3] = rgb[3];
         }
       }
     } else {
@@ -218,7 +198,6 @@ function decodeBmpEntry(dv, offset, w, h, bpp) {
     }
 
     ctx.putImageData(imgData, 0, 0);
-    c._ready = Promise.resolve();
     return c;
   } catch {
     return null;
@@ -235,7 +214,7 @@ const ICNS_TYPES = {
   'IS32': 16,  'IL32': 32,  'IH32': 48,  'IT32': 128,
 };
 
-function parseICNS(dv) {
+async function parseICNS(dv) {
   const magic = String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3));
   if (magic !== 'icns') throw new Error('非有效 ICNS 文件');
   const totalSize = dv.getUint32(4, false);
@@ -246,118 +225,63 @@ function parseICNS(dv) {
     const type = String.fromCharCode(dv.getUint8(pos), dv.getUint8(pos + 1), dv.getUint8(pos + 2), dv.getUint8(pos + 3));
     const chunkSize = dv.getUint32(pos + 4, false);
     if (chunkSize < 8) break;
-
     const dataStart = pos + 8;
     const dataSize = chunkSize - 8;
 
-    // 跳过 TOC / info 等元数据
     if (type !== 'TOC ' && type !== 'info' && type !== 'icnV' && dataSize > 0) {
-      // 检查是否为 PNG 或 JPEG 2000
       const sig = dataSize >= 4 ? dv.getUint32(dataStart, false) : 0;
       const isPNG = sig === 0x89504E47;
       const isJP2 = sig === 0x0000000C || (sig >>> 8) === 0x000000;
 
       if (isPNG || isJP2) {
         const imgBuf = new Uint8Array(dv.buffer, dataStart, dataSize);
-        const mime = isPNG ? 'image/png' : 'image/jp2';
-        const expectedSize = ICNS_TYPES[type] || 0;
-        const canvas = await_imageFromBlob(imgBuf, mime);
+        const canvas = await imageFromBlob(imgBuf, isPNG ? 'image/png' : 'image/jp2');
+        const sz = ICNS_TYPES[type] || canvas.width;
         results.push({
-          width: expectedSize || 0,
-          height: expectedSize || 0,
-          bpp: 32,
-          canvas,
-          type: isPNG ? 'PNG' : 'JP2',
-          icnsType: type,
-          _needSizeFromCanvas: !expectedSize
+          width: sz || canvas.width, height: sz || canvas.height,
+          bpp: 32, canvas, type: isPNG ? 'PNG' : 'JP2', icnsType: type
         });
       }
     }
-
     pos += chunkSize;
   }
-
   return results;
 }
 
 // ── Layer Rendering ─────────────────────────────────────────
-async function renderLayers() {
-  // 等待所有图层加载完成
-  await Promise.all(layers.map(l => l.canvas._ready));
-
-  // 修正从 canvas 获取真实尺寸
-  layers.forEach(l => {
-    if (l._needSizeFromCanvas || !l.width) {
-      l.width = l.canvas.width;
-      l.height = l.canvas.height;
-    }
-  });
-
-  layerGrid.innerHTML = '';
-
-  layers.forEach((layer, i) => {
-    const card = document.createElement('div');
-    card.className = 'layer-card' + (selectedSet.has(i) ? ' selected' : '');
-
-    // 预览 canvas
-    const previewSize = Math.min(80, Math.max(32, layer.width));
-    const displayW = Math.min(previewSize, layer.width);
-    const displayH = Math.min(previewSize, layer.height);
-
-    const pvCanvas = document.createElement('canvas');
-    pvCanvas.width = displayW;
-    pvCanvas.height = displayH;
-    pvCanvas.style.width = displayW + 'px';
-    pvCanvas.style.height = displayH + 'px';
-    pvCanvas.getContext('2d').drawImage(layer.canvas, 0, 0, displayW, displayH);
-
-    card.innerHTML = `
-      <div class="check"></div>
-      <div class="lc-preview checker"></div>
-      <div class="lc-info">
-        <div class="lc-size">${layer.width} × ${layer.height}</div>
-        <div class="lc-meta">${layer.bpp}bit · ${layer.type || 'BMP'}</div>
-      </div>`;
-
-    card.querySelector('.lc-preview').appendChild(pvCanvas);
-
-    card.addEventListener('click', () => {
-      if (selectedSet.has(i)) selectedSet.delete(i);
-      else selectedSet.add(i);
-      card.classList.toggle('selected', selectedSet.has(i));
-      updateExportBtn();
-    });
-
-    layerGrid.appendChild(card);
-  });
+function renderLayers() {
+  layerGrid.replaceChildren(...layers.map((layer, index) => createImagePreviewCard({
+    selectIndex: index,
+    name: `${layer.width} × ${layer.height}`,
+    src: layer.canvas.toDataURL(),
+    detailsHtml: `<span class="field-hint">${layer.bpp} bit · ${layer.type}</span>`,
+  })));
 }
 
+const selectAll = $('[data-select-all]');
 function updateExportBtn() {
-  exportBtn.disabled = selectedSet.size === 0;
-  exportBtn.textContent = selectedSet.size
-    ? `导出选中图层（${selectedSet.size}）`
-    : '导出选中图层';
+  const count = $$('input:checked', layerGrid).length;
+  continueBtn.disabled = count === 0;
+  exportBtn.disabled = !count || exportBtn.hasAttribute('aria-busy');
+  exportBtn.textContent = count > 1 ? `下载所选 ${count} 层（ZIP）` : count ? `下载 ${outputFmt.toUpperCase()}` : '下载所选图层';
+  selectAll.textContent = count === layers.length ? '取消全选' : '全选';
 }
 
-// ── Select All / None ───────────────────────────────────────
-on($('[data-action="select-all"]'), 'click', () => {
-  selectedSet = new Set(layers.map((_, i) => i));
-  $$('.layer-card', layerGrid).forEach(c => c.classList.add('selected'));
-  updateExportBtn();
-});
-
-on($('[data-action="select-none"]'), 'click', () => {
-  selectedSet.clear();
-  $$('.layer-card', layerGrid).forEach(c => c.classList.remove('selected'));
+on(layerGrid, 'change', updateExportBtn);
+on(selectAll, 'click', () => {
+  const check = Boolean($('input:not(:checked)', layerGrid));
+  for (const input of $$('input', layerGrid)) input.checked = check;
   updateExportBtn();
 });
 
 // ── Format Switch ───────────────────────────────────────────
-$$('[data-fmt]', fmtGrid).forEach(btn => on(btn, 'click', () => {
+$('[data-format-opts]').addEventListener('click', e => {
+  const btn = e.target.closest('[data-fmt]'); if (!btn) return;
   outputFmt = btn.dataset.fmt;
-  $$('[data-fmt]', fmtGrid).forEach(b => b.classList.toggle('active', b === btn));
+  $('[data-format-opts]').querySelectorAll('[data-fmt]').forEach(b => b.classList.toggle('active', b === btn));
   qualityPanel.hidden = outputFmt === 'png';
-}));
+  updateExportBtn();
+});
 
 // ── Quality ─────────────────────────────────────────────────
 on(qualityInput, 'input', () => {
@@ -366,54 +290,68 @@ on(qualityInput, 'input', () => {
 });
 
 // ── Scale ───────────────────────────────────────────────────
-$$('[data-scale]', scaleRow).forEach(btn => on(btn, 'click', () => {
+$('[data-scale-row]').addEventListener('click', e => {
+  const btn = e.target.closest('[data-scale]'); if (!btn) return;
   scale = +btn.dataset.scale;
-  $$('[data-scale]', scaleRow).forEach(b => b.classList.toggle('active', b === btn));
-}));
+  $('[data-scale-row]').querySelectorAll('[data-scale]').forEach(b => b.classList.toggle('active', b === btn));
+});
 
 // ── Export ───────────────────────────────────────────────────
+function getLayerItems() {
+  const format = outputFmt;
+  const factor = scale;
+  const imageQuality = format === 'png' ? undefined : quality / 100;
+  const suffix = factor > 1 ? `@${factor}x` : '';
+  const names = new Map();
+  return $$('input:checked', layerGrid).map(input => {
+    const { width, height, canvas } = layers[Number(input.value)];
+    const base = `icon_${width}x${height}${suffix}`;
+    const count = (names.get(base) || 0) + 1;
+    names.set(base, count);
+    const name = count === 1 ? base : `${base}_${count}`;
+    return {
+      name: `${name}.${format}`,
+      createCanvas: () => canvas,
+      getResult: () => createImageResult(applyScale(canvas, factor), name, format, imageQuality),
+    };
+  });
+}
+
+bindImageSend(continueBtn, getLayerItems, { preselected: true });
+
 on(exportBtn, 'click', async () => {
-  if (!selectedSet.size) return;
-
-  const selected = layers.filter((_, i) => selectedSet.has(i));
-  const mime = outputFmt === 'jpg' ? 'image/jpeg' : outputFmt === 'webp' ? 'image/webp' : 'image/png';
-  const ext = outputFmt === 'jpg' ? '.jpg' : outputFmt === 'webp' ? '.webp' : '.png';
-  const q = outputFmt === 'png' ? undefined : quality / 100;
-
-  if (selected.length === 1) {
-    // 单个直接下载
-    const layer = selected[0];
-    const outCanvas = applyScale(layer.canvas, scale);
-    const blob = await canvasToBlob(outCanvas, mime, q);
-    const suffix = scale > 1 ? `@${scale}x` : '';
-    downloadBlob(blob, `icon_${layer.width}x${layer.height}${suffix}${ext}`);
-    showToast('导出成功');
-  } else {
-    // 多个打包 ZIP
-    exportBtn.disabled = true;
-    exportBtn.textContent = '正在打包…';
-    const zip = new JSZip();
-
-    for (const layer of selected) {
-      const outCanvas = applyScale(layer.canvas, scale);
-      const blob = await canvasToBlob(outCanvas, mime, q);
-      const suffix = scale > 1 ? `@${scale}x` : '';
-      zip.file(`icon_${layer.width}x${layer.height}${suffix}${ext}`, blob);
+  if (exportBtn.disabled) return;
+  const items = getLayerItems();
+  exportBtn.setAttribute('aria-busy', 'true');
+  updateExportBtn();
+  if (items.length > 1) {
+    progEl.hidden = false; barEl.style.width = '0%';
+  }
+  try {
+    if (items.length === 1) {
+      const { file, name } = await items[0].getResult();
+      downloadBlob(file, name);
+      showToast('导出成功');
+      return;
     }
-
-    zipBlob = await zip.generateAsync({ type: 'blob' });
-    downloadBlob(zipBlob, 'icons.zip');
-    downloadBtn.hidden = false;
-    showToast(`已导出 ${selected.length} 个图层`);
+    async function* files() {
+      for (const [index, item] of items.entries()) {
+        yield await item.getResult();
+        barEl.style.width = Math.round((index + 1) / items.length * 100) + '%';
+        progText.textContent = `${index + 1} / ${items.length}`;
+      }
+    }
+    await downloadImageZip(files(), 'icons.zip');
+    showToast(`已导出 ${items.length} 个图层`);
+  } catch (error) {
+    showToast(error.message || '导出失败', { type: 'error' });
+  } finally {
+    exportBtn.removeAttribute('aria-busy');
+    progEl.hidden = true;
     updateExportBtn();
   }
 });
 
-on(downloadBtn, 'click', () => {
-  if (zipBlob) downloadBlob(zipBlob, 'icons.zip');
-});
-
-// ── Helpers ─────────────────────────────────────────────────
 function applyScale(canvas, s) {
   if (s === 1) return canvas;
   const c = document.createElement('canvas');
@@ -423,22 +361,4 @@ function applyScale(canvas, s) {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(canvas, 0, 0, c.width, c.height);
   return c;
-}
-
-function canvasToBlob(canvas, mime, quality) {
-  return new Promise(resolve => canvas.toBlob(resolve, mime, quality));
-}
-
-function downloadBlob(blob, name) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-}
-
-function formatBytes(b) {
-  if (b < 1024) return b + ' B';
-  if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
-  return (b / 1048576).toFixed(2) + ' MB';
 }

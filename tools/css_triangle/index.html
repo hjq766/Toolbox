@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>CSS 三角形生成 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="可视化生成 CSS 三角形，支持 border / clip-path 两种写法、方向预设与 tooltip 箭头代码">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/css_triangle/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="CSS 三角形生成 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="可视化生成 CSS 三角形，支持 border / clip-path 两种写法、方向预设与 tooltip 箭头代码">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/css_triangle/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CSS 三角形生成","url":"https://tools.jqnest.top/tools/css_triangle/","description":"可视化生成 CSS 三角形，支持 border / clip-path 两种写法、方向预设与 tooltip 箭头代码","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="./tool.css?v=20261219-triangle-output">
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="css_triangle">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+        <section class="u-col u-gap-4">
+          <section class="panel">
+            <div class="css-preview-head">
+              <div class="css-preview-head__meta">
+                <h3 class="panel-title">实时预览</h3>
+                <p class="hint u-mb-0" data-mode-hint>经典零宽高写法，兼容性好，适合小箭头。</p>
+              </div>
+              <div class="editor-toolbar" role="group" aria-label="三角形编辑工具">
+                <div class="opt-row is-sm u-mt-0" data-mode-tabs>
+                  <button class="btn is-active" type="button" data-mode="border">Border 三角</button>
+                  <button class="btn" type="button" data-mode="clip">Clip-path</button>
+                </div>
+                <button class="btn is-ghost is-sm is-icon" type="button" data-action="flip" aria-label="反向（180°）"><i class="icon-16" data-lucide="repeat-2" aria-hidden="true"></i><span class="sr-only">反向（180°）</span></button>
+                <div class="editor-toolbar-parameter">
+                  <button class="btn is-sm is-ghost" type="button" popovertarget="tri-color-panel" aria-haspopup="dialog" aria-expanded="false">
+                    <span>颜色</span><span class="control-sample" data-color-sample style="background:var(--color-brand)" aria-hidden="true"></span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <div class="popover editor-toolbar-panel" id="tri-color-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="三角形颜色">
+                    <div class="u-col u-gap-3">
+                      <div class="u-flex u-items-center u-gap-2">
+                        <input type="color" data-input="colorPick" aria-label="选择三角形颜色">
+                        <input class="input is-sm u-mono u-grow u-min-0" data-input="color" data-color-alpha aria-label="三角形颜色值" placeholder="如 #3366FF" spellcheck="false">
+                      </div>
+                      <button type="button" class="btn is-sm is-ghost" data-default-color>恢复主题色</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="editor-toolbar-parameter">
+                  <button class="btn is-sm is-ghost" type="button" popovertarget="tri-direction-panel" aria-haspopup="dialog" aria-expanded="false">
+                    <span>方向</span><span class="editor-toolbar-value" data-direction-summary>向上</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <div class="popover editor-toolbar-panel" id="tri-direction-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="三角形方向">
+                    <div class="pos-grid" role="group" aria-label="三角形方向" data-direction-grid>
+                      <button class="pos-cell" type="button" data-dir="top-left">左上</button>
+                      <button class="pos-cell is-active" type="button" data-dir="up">向上</button>
+                      <button class="pos-cell" type="button" data-dir="top-right">右上</button>
+                      <button class="pos-cell" type="button" data-dir="left">向左</button>
+                      <span aria-hidden="true"></span>
+                      <button class="pos-cell" type="button" data-dir="right">向右</button>
+                      <button class="pos-cell" type="button" data-dir="bottom-left">左下</button>
+                      <button class="pos-cell" type="button" data-dir="down">向下</button>
+                      <button class="pos-cell" type="button" data-dir="bottom-right">右下</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="editor-toolbar-parameter">
+                  <button class="btn is-sm is-ghost" type="button" popovertarget="tri-size-panel" aria-haspopup="dialog" aria-expanded="false">
+                    <span>尺寸</span><span class="editor-toolbar-value" data-size-summary>96×72</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <div class="popover editor-toolbar-panel" id="tri-size-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="三角形尺寸">
+                    <div class="u-col u-gap-3">
+                      <label class="field"><span class="u-row u-between"><span class="field-label">底边宽度</span><span class="u-muted u-text-xs" data-val="width">96px</span></span><input type="range" min="12" max="220" value="96" data-input="width"></label>
+                      <label class="field"><span class="u-row u-between"><span class="field-label">三角高度</span><span class="u-muted u-text-xs" data-val="height">72px</span></span><input type="range" min="12" max="180" value="72" data-input="height"></label>
+                      <label class="field" data-round-field hidden>
+                        <span class="u-row u-between"><span class="field-label">clip-path 圆角感</span><span class="u-muted u-text-xs" data-val="radius">0px</span></span>
+                        <input type="range" min="0" max="28" value="0" data-input="radius">
+                        <span class="field-hint">用父层圆角与 overflow 做轻微柔化，非真实三角圆角。</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="badge css-preview-head__badge" data-mode-badge>border</span>
+            </div>
+            <p class="hint u-mb-0 u-mt-2" data-scene-hint>单独放一个三角元素。</p>
+            <div class="tri-stage editor-preview u-mt-3">
+              <div class="tri-scene" data-scene="shape">
+                <div class="tri-preview-center" aria-hidden="true">
+                  <span class="tri-shape" data-live-triangle></span>
+                </div>
+              </div>
+              <div class="tri-scene" data-scene="tooltip" hidden>
+                <p class="tri-anchor-label">锚点示意</p>
+                <div class="tri-bubble" data-bubble>
+                  <span>提示内容</span>
+                  <span class="tri-shape tri-shape--pseudo" data-live-triangle></span>
+                </div>
+              </div>
+              <div class="tri-scene" data-scene="corner" hidden>
+                <div class="tri-card" data-card>
+                  <span class="tri-card__title">示例卡片</span>
+                  <p class="tri-card__body">角标贴在右上角，可改色与尺寸。</p>
+                  <span class="tri-shape" data-live-triangle></span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h3 class="panel-title">CSS 输出</h3>
+            <label class="field-label">输出格式</label>
+            <p class="hint u-mt-0">只影响复制内容与下方预览场景，不改变三角参数。</p>
+            <div class="opt-row is-sm u-mt-2" role="group" aria-label="输出格式" data-output-tabs>
+              <button class="btn is-active" type="button" data-output="shape">单元素</button>
+              <button class="btn" type="button" data-output="tooltip">气泡 ::after</button>
+              <button class="btn" type="button" data-output="corner">角标定位</button>
+            </div>
+            <pre class="u-text-sm u-mt-4 u-mb-0" data-css-output aria-label="CSS 输出"></pre>
+            <div class="btn-group u-mt-3">
+              <button class="btn is-primary" type="button" data-action="copy-css">复制 CSS</button>
+              <button type="button" class="btn" data-css-preview hidden>在 HTML 中预览</button>
+              <button class="btn" type="button" data-action="copy-html">复制 HTML</button>
+            </div>
+            <details class="tool-details u-mt-3">
+              <summary>HTML 示例</summary>
+              <pre class="u-text-sm u-mt-2 u-mb-0" data-html-output aria-label="HTML 示例"></pre>
+            </details>
+          </section>
+        </section>
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261220-picker-history"></script>
+  <script type="module" src="./page.js?v=20261220-color-fields"></script>
+  <script type="module" src="../_shared/editor-toolbar.js?v=20261219-toolbar-tooltips"></script>
+</body>
+</html>

@@ -1,90 +1,72 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
-import { $, on, debounce } from '../../public/scripts/utils/dom.js';
-import { copyText } from '../../public/scripts/utils/clipboard.js';
-import { showToast } from '../../public/scripts/components/toast.js';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
+import { $, on, debounce, escapeHtml as esc } from '../../public/scripts/utils/dom.js';
+import { mountBrowseTabs } from '../_shared/browse-tabs.js';
 
 mountToolHeader();
 
-/* globals symbolData */
-const data      = typeof symbolData !== 'undefined' ? symbolData : {};
-const tabsEl    = $('[data-tabs]');
-const contentEl = $('[data-content]');
-const searchEl  = $('[data-search]');
-const statusEl  = $('[data-status]');
-
+/* globals symbolDataHtml */
+const data = typeof symbolDataHtml !== 'undefined' ? symbolDataHtml : {};
 const keys = Object.keys(data);
-let activeKey = keys[0] || '';
 
-/* ---------- tabs ---------- */
-function renderTabs() {
-  tabsEl.innerHTML = keys.map(k =>
-    `<button class="tab-btn ${k === activeKey ? 'is-active' : ''}" type="button" data-cat="${k}">${data[k].title}</button>`
-  ).join('');
-}
+const tabsEl = $('[data-tabs]');
+const contentEl = $('[data-content]');
+const searchEl = $('[data-search]');
+const statusEl = $('[data-status]');
 
-on(tabsEl, 'click', e => {
-  const btn = e.target.closest('[data-cat]');
-  if (!btn) return;
-  activeKey = btn.dataset.cat;
-  renderTabs();
-  renderContent();
+let activeKey = 'all';
+
+mountBrowseTabs(tabsEl, {
+  items: () => [
+    { id: 'all', label: '全部符号' },
+    ...keys.map(k => ({ id: k, label: data[k].title })),
+  ],
+  getActive: () => activeKey,
+  onSelect: id => {
+    activeKey = id;
+    renderContent();
+  },
 });
 
-/* ---------- render ---------- */
 function renderContent() {
-  const cat = data[activeKey];
-  if (!cat) { contentEl.innerHTML = ''; return; }
-
-  contentEl.innerHTML = cat.sections.map(sec => `
-    <div class="u-mb-6" data-section>
-      <h3 style="font-size:var(--text-sm);color:var(--fg-muted);margin:0 0 var(--space-3)">${sec.title}</h3>
+  const categories = activeKey === 'all' ? Object.values(data) : [data[activeKey]].filter(Boolean);
+  contentEl.innerHTML = categories.map(cat => cat.sections.map(sec => `
+    <div class="u-mb-6" data-section data-search-text="${esc(`${cat.title} ${sec.title}`.toLowerCase())}">
+      <h3 style="font-size:var(--text-sm);color:var(--fg-muted);margin:0 0 var(--space-3)">${esc(activeKey === 'all' ? `${cat.title} · ${sec.title}` : sec.title)}</h3>
       <div style="overflow-x:auto">
         <table class="data-table">
           <thead><tr>
             <th>符号</th><th>描述</th><th>实体名称</th><th>实体编号</th>
           </tr></thead>
           <tbody>${sec.symbols.map(s => `
-            <tr data-row style="cursor:pointer">
-              <td style="font-size:var(--text-lg)">${s.symbol}</td>
-              <td>${s.desc}</td>
-              <td class="u-mono">${s.entity}</td>
-              <td class="u-mono">${s.code}</td>
+            <tr data-row>
+              <td style="font-size:var(--text-lg)"><button type="button" data-copy="${esc(s.symbol)}" aria-label="复制符号 ${esc(s.desc)}">${esc(s.symbol)}</button></td>
+              <td><button type="button" data-copy="${esc(s.desc)}" title="复制描述">${esc(s.desc)}</button></td>
+              <td class="u-mono"><button type="button" data-copy="${esc(s.entity)}" title="复制实体名称">${esc(s.entity)}</button></td>
+              <td class="u-mono"><button type="button" data-copy="${esc(s.code)}" title="复制实体编号">${esc(s.code)}</button></td>
             </tr>`).join('')}
           </tbody>
         </table>
       </div>
-    </div>`).join('');
+    </div>`).join('')).join('');
 
   applySearch(searchEl.value);
 }
 
-/* ---------- click to copy ---------- */
-on(contentEl, 'click', async e => {
-  const row = e.target.closest('[data-row]');
-  if (!row) return;
-  const symbol = row.querySelector('td').textContent;
-  const ok = await copyText(symbol);
-  showToast(ok ? '符号已复制' : '复制失败', { type: ok ? 'success' : 'error' });
-});
-
-/* ---------- search ---------- */
 function applySearch(q) {
-  q = (q || '').toLowerCase();
+  q = (q || '').toLowerCase().trim();
   let total = 0;
   contentEl.querySelectorAll('[data-section]').forEach(sec => {
     let vis = false;
     sec.querySelectorAll('[data-row]').forEach(row => {
-      const match = !q || row.textContent.toLowerCase().includes(q);
-      row.style.display = match ? '' : 'none';
+      const match = !q || sec.dataset.searchText.includes(q) || row.textContent.toLowerCase().includes(q);
+      row.hidden = !match;
       if (match) { vis = true; total++; }
     });
-    sec.style.display = vis ? '' : 'none';
+    sec.hidden = !vis;
   });
   statusEl.textContent = q ? (total ? `找到 ${total} 个匹配` : '未找到匹配') : '';
 }
 
 on(searchEl, 'input', debounce(() => applySearch(searchEl.value), 200));
 
-/* ---------- init ---------- */
-renderTabs();
 renderContent();

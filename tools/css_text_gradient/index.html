@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO:START 由 scripts/build-seo.mjs 自动生成，请勿手改 -->
+  <title>CSS 文字渐变 · 极趣导航-在线工具箱</title>
+  <meta name="description" content="可视化文字渐变生成器，色标拖拽 + 方向控制 + 预设库，一键导出 background-clip: text CSS">
+  <link rel="canonical" href="https://tools.jqnest.top/tools/css_text_gradient/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="极趣导航-在线工具箱">
+  <meta property="og:title" content="CSS 文字渐变 · 极趣导航-在线工具箱">
+  <meta property="og:description" content="可视化文字渐变生成器，色标拖拽 + 方向控制 + 预设库，一键导出 background-clip: text CSS">
+  <meta property="og:url" content="https://tools.jqnest.top/tools/css_text_gradient/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CSS 文字渐变","url":"https://tools.jqnest.top/tools/css_text_gradient/","description":"可视化文字渐变生成器，色标拖拽 + 方向控制 + 预设库，一键导出 background-clip: text CSS","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"isPartOf":{"@type":"WebSite","name":"极趣导航-在线工具箱","url":"https://tools.jqnest.top/"},"inLanguage":"zh-CN"}</script>
+  <!-- SEO:END -->
+  <link rel="stylesheet" href="../../public/styles/tokens.css?v=20261212-wide-animation">
+  <link rel="stylesheet" href="../../public/styles/themes.css?v=20261122-six-accents">
+  <link rel="stylesheet" href="../../public/styles/base.css">
+  <link rel="stylesheet" href="../../public/styles/layout.css?v=20261122-brand-dock">
+  <link rel="stylesheet" href="../../public/styles/components.css?v=20261220-color-fields">
+  <link rel="stylesheet" href="../../public/styles/utilities.css">
+  <link rel="stylesheet" href="../_shared/gradient-controls.css?v=20261220-gradient-edit">
+  <link rel="stylesheet" href="./tool.css?v=20261219-text-gradient">
+</head>
+<body data-page="tool" data-base-path="../../" data-tool-slug="css_text_gradient">
+  <div class="page-shell"><main class="page-main"><div class="container">
+    <div class="tool-layout">
+      <header class="tool-header" data-tool-header></header>
+      <div class="tool-body">
+        <section class="u-col u-gap-4">
+            <section class="panel">
+              <div class="css-preview-head">
+                <div class="css-preview-head__meta">
+                  <h3 class="panel-title">实时预览</h3>
+                  <p class="hint">编辑文案与排版后看大字效果；在渐变条上点选色标后，在工具条「色标」里改颜色与位置。</p>
+                </div>
+                <div class="editor-toolbar" role="group" aria-label="文字渐变预览工具">
+                  <div class="editor-toolbar-parameter">
+                    <button class="btn is-sm is-ghost" type="button" popovertarget="ctg-text-panel" aria-haspopup="dialog" aria-expanded="false">
+                      <span>文案</span><span class="editor-toolbar-value" data-text-summary>渐变文字效果</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="popover editor-toolbar-panel" id="ctg-text-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="预览文案">
+                      <label class="field"><span class="field-label">预览文字</span><input class="input" type="text" data-text-input value="渐变文字效果" placeholder="输入预览文字"></label>
+                    </div>
+                  </div>
+                  <div class="editor-toolbar-parameter">
+                    <button class="btn is-sm is-ghost" type="button" popovertarget="ctg-type-panel" aria-haspopup="dialog" aria-expanded="false">
+                      <span>排版</span><span class="editor-toolbar-value" data-type-summary>72px · 700</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="popover editor-toolbar-panel" id="ctg-type-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="文字排版">
+                      <div class="u-col u-gap-3">
+                        <label class="field"><span class="u-row u-between"><span class="field-label">字号</span><span class="u-muted u-text-xs" data-font-size-val>72px</span></span><input type="range" data-font-size min="24" max="200" value="72"></label>
+                        <label class="field"><span class="u-row u-between"><span class="field-label">字重</span><span class="u-muted u-text-xs" data-font-weight-val>700</span></span><input type="range" data-font-weight min="100" max="900" step="100" value="700"></label>
+                        <label class="field"><span class="u-row u-between"><span class="field-label">字间距</span><span class="u-muted u-text-xs" data-letter-spacing-val>0px</span></span><input type="range" data-letter-spacing min="-5" max="30" value="0"></label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="editor-toolbar-parameter">
+                    <button class="btn is-sm is-ghost" type="button" popovertarget="ctg-bg-panel" aria-haspopup="dialog" aria-expanded="false">
+                      <span>背景</span><span class="control-sample" data-bg-sample style="background:var(--bg-surface)" aria-hidden="true"></span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="popover editor-toolbar-panel" id="ctg-bg-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="预览背景">
+                      <div class="u-col u-gap-3">
+                        <div class="opt-row is-sm u-mt-0" data-bg-opts>
+                          <button class="btn is-active is-sm is-icon" data-bg="white" type="button" aria-label="默认背景"><span class="control-sample" style="background:var(--bg-surface)" aria-hidden="true"></span><span class="sr-only">默认背景</span></button>
+                          <button class="btn is-sm is-icon" data-bg="black" type="button" aria-label="反色背景"><span class="control-sample" style="background:var(--bg-inverse)" aria-hidden="true"></span><span class="sr-only">反色背景</span></button>
+                          <button class="btn is-sm is-icon" data-bg="light" type="button" aria-label="次级背景"><span class="control-sample" style="background:var(--bg-surface-2)" aria-hidden="true"></span><span class="sr-only">次级背景</span></button>
+                        </div>
+                        <label class="field"><span class="field-label">自定义底色</span><input type="color" data-bg-custom></label>
+                        <label class="field"><span class="field-label">背景颜色代码</span><input class="input is-sm u-mono" data-bg-hex placeholder="#RRGGBB" size="9"></label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="editor-toolbar-parameter">
+                    <button class="btn is-sm is-ghost" type="button" popovertarget="ctg-direction-panel" aria-haspopup="dialog" aria-expanded="false">
+                      <span>方向</span><span class="editor-toolbar-value" data-angle-summary>90°</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="popover editor-toolbar-panel" id="ctg-direction-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="渐变方向">
+                      <div class="u-col u-gap-3">
+                        <div class="pos-grid" role="group" aria-label="渐变方向">
+                          <button class="pos-cell" type="button" data-dir="315">左上</button>
+                          <button class="pos-cell" type="button" data-dir="0">向上</button>
+                          <button class="pos-cell" type="button" data-dir="45">右上</button>
+                          <button class="pos-cell" type="button" data-dir="270">向左</button>
+                          <span aria-hidden="true"></span>
+                          <button class="pos-cell is-active" type="button" data-dir="90">向右</button>
+                          <button class="pos-cell" type="button" data-dir="225">左下</button>
+                          <button class="pos-cell" type="button" data-dir="180">向下</button>
+                          <button class="pos-cell" type="button" data-dir="135">右下</button>
+                        </div>
+                        <label class="field"><span class="u-row u-between"><span class="field-label">自定义角度</span><span class="u-muted u-text-xs" data-angle-val>90°</span></span><input type="range" data-angle min="0" max="360" value="90"></label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="editor-toolbar-parameter" data-stop-editor hidden>
+                    <button class="btn is-sm is-ghost" type="button" popovertarget="ctg-stop-panel" aria-haspopup="dialog" aria-expanded="false">
+                      <span>色标</span><span class="control-sample" data-stop-summary-color aria-hidden="true"></span><span class="editor-toolbar-value" data-stop-summary-pos>0%</span><i class="icon-16" data-lucide="chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="popover editor-toolbar-panel" id="ctg-stop-panel" data-toolbar-panel popover="auto" role="dialog" aria-label="当前色标">
+                      <div class="u-col u-gap-3">
+                        <div class="u-row u-gap-2 u-items-center">
+                          <span class="field-label">颜色</span>
+                          <input type="color" aria-label="色标颜色" data-stop-color>
+                          <input class="input is-sm u-mono" data-stop-hex data-color-alpha aria-label="色标颜色代码" spellcheck="false" size="9">
+                        </div>
+                        <label class="field"><span class="u-row u-between"><span class="field-label">透明度</span><span class="u-muted u-text-xs" data-stop-alpha-val>100%</span></span><input type="range" data-stop-alpha min="0" max="100" value="100"></label>
+                        <label class="field"><span class="u-row u-between"><span class="field-label">位置</span><span class="u-muted u-text-xs" data-stop-pos-val>0%</span></span><input type="range" data-stop-pos min="0" max="100" value="0"></label>
+                        <button class="btn is-sm" type="button" data-remove-stop>删除色标</button>
+                      </div>
+                    </div>
+                  </div>
+                  <button class="btn is-ghost is-sm is-icon" data-action="reset" type="button" aria-label="重置文字渐变"><i class="icon-16" data-lucide="rotate-ccw" aria-hidden="true"></i><span class="sr-only">重置文字渐变</span></button>
+                </div>
+                <span class="css-preview-head__badge" aria-hidden="true"></span>
+              </div>
+              <div class="preview-wrap editor-preview ctg-preview" data-preview-wrap>
+                <div class="ctg-preview-text u-text-center u-break" data-preview-text>渐变文字效果</div>
+              </div>
+              <div class="cg-bar-wrap u-mt-4">
+                <button type="button" class="cg-bar" data-bar aria-label="添加色标"></button>
+                <div data-stops></div>
+              </div>
+              <p class="hint u-mt-2">点击渐变条添加色标，拖拽或用左右键移动，右键或 Delete 删除</p>
+            </section>
+            <section class="panel">
+              <h3 class="panel-title">CSS 输出</h3>
+              <pre class="u-text-sm u-mt-0 u-mb-0" data-css-out></pre>
+              <div class="btn-group u-mt-3">
+                <button class="btn is-primary" data-action="copy-css">复制 CSS</button>
+                <button type="button" class="btn" data-css-preview hidden>在 HTML 中预览</button>
+                <button class="btn" data-action="copy-gradient">仅复制渐变</button>
+              </div>
+            </section>
+        </section>
+        <section class="panel">
+          <h3 class="panel-title">渐变预设</h3>
+          <div class="tabs u-mb-3" aria-label="渐变预设分类" data-preset-tabs></div>
+          <div class="grid grid-auto-sm cg-preset-grid" data-preset-grid></div>
+        </section>
+      </div>
+    </div>
+  </div></main></div>
+  <script type="module" src="../../public/scripts/core/app-init.js?v=20261219-gradient-lib"></script>
+  <script type="module" src="./page.js?v=20261220-gradient-edit"></script>
+  <script type="module" src="../_shared/editor-toolbar.js?v=20261219-toolbar-tooltips"></script>
+</body>
+</html>

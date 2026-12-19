@@ -1,0 +1,104 @@
+{
+  "updated": "2026-12-05",
+  "note": "Runtime sources, versions and raw file hashes; CodeMirror versions/licenses remain in codemirror6. CDN settings live in tools/_shared/tool-dependencies.js; Color Thief follows npm latest at the user’s request.",
+  "libraries": {
+    "lucide.js": {
+      "name": "lucide",
+      "version": "1.87.0",
+      "build": "build-libraries.mjs; minified full UMD; all icons retained",
+      "bytes": 524226,
+      "sha256": "c67c533c8ef59f306cabb8ed9735d0060977ada98c4180533815630af0d0d599"
+    },
+    "echarts.min.js": {
+      "name": "echarts",
+      "version": "6.1.0",
+      "build": "build-libraries.mjs; 9 chart types, SVG renderer, project components",
+      "bytes": 708119,
+      "sha256": "eca7f5b9247ac783624ec7a22a3e1e70500ad704bdb52bec9d2f44070ebdaa90"
+    },
+    "pdf.min.mjs": {
+      "name": "pdfjs-dist",
+      "version": "6.5.438",
+      "source": "https://unpkg.com/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs",
+      "variant": "legacy; paired CDN worker/resources",
+      "bytes": 537769,
+      "sha256": "522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42"
+    },
+    "xlsx.mini.min.js": {
+      "name": "SheetJS CE",
+      "version": "0.20.3",
+      "source": "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.mini.min.js",
+      "variant": "mini; legacy XLS uses full CDN only on import",
+      "bytes": 279523,
+      "sha256": "0cb353f830d7288385492c83d277b058ddeac664ca51cf1393aa1fd3e2b70939"
+    },
+    "js-yaml.min.js": {
+      "name": "js-yaml",
+      "version": "4.3.0",
+      "source": "https://unpkg.com/js-yaml@4.3.0/dist/js-yaml.min.js",
+      "changes": "full license/version banner added",
+      "bytes": 44633,
+      "sha256": "026239692b2770f6e7657ba3bcd4442f90a6165773d4f92baffb44c6917fb7b0"
+    },
+    "purify.min.js": {
+      "name": "DOMPurify",
+      "version": "3.5.1",
+      "source": "https://unpkg.com/dompurify@3.5.1/dist/purify.min.js",
+      "bytes": 31296,
+      "sha256": "a13be6d8a4a810f42894a3112b219d642e403146100afee22d923a0ae9476d64"
+    },
+    "marked.min.js": {
+      "name": "marked",
+      "version": "18.4.0",
+      "source": "https://unpkg.com/marked@18.4.0/lib/marked.umd.js",
+      "bytes": 57464,
+      "sha256": "ab94b9fb8f0be18b3f0e3e25982653014149e36edde6a16367e327f10e273bdc"
+    },
+    "pdf-lib.min.js": {
+      "name": "pdf-lib",
+      "version": "1.17.1",
+      "source": "https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js",
+      "verified": "exact SHA-256 match to upstream distribution; unchanged",
+      "bytes": 525099,
+      "sha256": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f"
+    },
+    "jszip.min.js": {
+      "name": "JSZip",
+      "version": "3.10.1",
+      "source": "https://github.com/Stuk/jszip",
+      "verified": "version declared by retained distribution",
+      "bytes": 97630,
+      "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e"
+    },
+    "crypto-js.min.js": {
+      "name": "CryptoJS",
+      "version": null,
+      "source": "https://github.com/brix/crypto-js",
+      "verified": "retained existing file; exact version not established; do not infer from filename",
+      "bytes": 48316,
+      "sha256": "8e3b0117f4df4be452c0b6af5b8f0a0acf9d4ade23d08d55d7e312af22077762"
+    },
+    "qrcode-core.mjs": {
+      "name": "node-qrcode + dijkstrajs",
+      "version": "1.5.4",
+      "source": "https://esm.sh/qrcode@1.5.4/es2022/lib/core/qrcode.bundle.mjs",
+      "changes": "both full MIT licenses added to file banner; encoding body retained",
+      "bytes": 22798,
+      "sha256": "a428c7499ea5180dbd821460739110125a3c1b3f7c068448365b06960b4795cf"
+    },
+    "sql-formatter.js": {
+      "name": "sql-formatter + nearley",
+      "version": "15.10.0",
+      "build": "build.mjs; sql/mysql/postgresql/sqlite only",
+      "bytes": 97052,
+      "sha256": "a8fc701c398870cf38dcf11813b9a94ea00437005d445bdfc7306d17709768d0"
+    },
+    "xml-formatter.js": {
+      "name": "xml-formatter + xml-parser-xo",
+      "version": "3.7.1",
+      "build": "build.mjs; includes xml-parser-xo 4.1.6",
+      "bytes": 8817,
+      "sha256": "c7543f2f390a8bcaccc199618d31434230b8dfcf89db4575f9f06071581b832c"
+    }
+  }
+}

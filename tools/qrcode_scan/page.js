@@ -1,12 +1,12 @@
-import { mountToolHeader } from '../../public/scripts/core/tool-page.js';
-import { $, $$, on } from '../../public/scripts/utils/dom.js';
+import { mountToolHeader } from '../../public/scripts/core/tool-page.js?v=20261205-table-model';
+import { $, on } from '../../public/scripts/utils/dom.js';
 import { showToast } from '../../public/scripts/components/toast.js';
 import { copyText } from '../../public/scripts/utils/clipboard.js';
-import { initUploadZone } from '../_shared/upload-zone.js';
+import { initUploadZone } from '../_shared/upload-zone.js?v=20261205-editor-fit-drop';
+import { loadScript } from '../_shared/tool-dependencies.js?v=20261212-wide-animation';
 
 mountToolHeader();
 
-// ── DOM ─────────────────────────────────────────────────────
 const dropEl    = $('[data-drop]');
 const fileEl    = $('[data-file]');
 const previewEl = $('[data-preview]');
@@ -18,17 +18,27 @@ const timeEl    = $('[data-result-time]');
 const bodyEl    = $('[data-result-body]');
 const rawText   = $('[data-raw-text]');
 const openUrlBtn = $('[data-action="open-url"]');
+let scanRevision = 0;
 
 // ── 上传 ────────────────────────────────────────────────────
-initUploadZone({ dropEl, fileEl, onFiles: files => loadImage(files[0]), accept: 'image' });
+initUploadZone({ dropEl, fileEl, onFiles: files => loadImage(files[0]), accept: 'image', onDelete: resetToUpload });
 
 function loadImage(file) {
+  if (!file) return;
+  const revision = ++scanRevision;
+  resultEl.hidden = true;
+  rawText.value = '';
+  noResult.hidden = true;
   const reader = new FileReader();
   reader.onload = ev => {
+    if (revision !== scanRevision) return;
     imgEl.src = ev.target.result;
     dropEl.style.display = 'none';
     previewEl.hidden = false;
-    scanImage(file);
+    scanImage(file, revision);
+  };
+  reader.onerror = () => {
+    if (revision === scanRevision) showToast('图片读取失败，请重试', { type: 'error' });
   };
   reader.readAsDataURL(file);
 }
@@ -49,7 +59,6 @@ function getImageData(canvas) {
   return canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
 }
 
-// 灰度化
 function grayscale(src) {
   const d = new Uint8ClampedArray(src.data);
   for (let i = 0; i < d.length; i += 4) {
@@ -59,7 +68,6 @@ function grayscale(src) {
   return new ImageData(d, src.width, src.height);
 }
 
-// 对比度增强
 function contrast(src, factor) {
   const d = new Uint8ClampedArray(src.data);
   const f = (259 * (factor + 255)) / (255 * (259 - factor));
@@ -71,7 +79,6 @@ function contrast(src, factor) {
   return new ImageData(d, src.width, src.height);
 }
 
-// 二值化
 function binarize(src, threshold) {
   const d = new Uint8ClampedArray(src.data);
   for (let i = 0; i < d.length; i += 4) {
@@ -82,7 +89,6 @@ function binarize(src, threshold) {
   return new ImageData(d, src.width, src.height);
 }
 
-// 反色
 function invert(src) {
   const d = new Uint8ClampedArray(src.data);
   for (let i = 0; i < d.length; i += 4) {
@@ -102,56 +108,60 @@ function scaleDown(canvas, maxDim) {
   return c;
 }
 
-function tryDecode(imageData) {
-  return jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
+function tryDecode(imageData, decode) {
+  return decode(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
 }
 
-function multiPassScan(canvas) {
+function multiPassScan(canvas, decode) {
   // pass 0: 原始图
   const raw = getImageData(canvas);
-  let code = tryDecode(raw);
+  let code = tryDecode(raw, decode);
   if (code) return code;
 
   // pass 1: 缩放后原始
   const scaled = scaleDown(canvas, 800);
   if (scaled !== canvas) {
-    code = tryDecode(getImageData(scaled));
+    code = tryDecode(getImageData(scaled), decode);
     if (code) return code;
   }
 
   const gray = grayscale(getImageData(scaled));
 
   // pass 2: 灰度
-  code = tryDecode(gray);
+  code = tryDecode(gray, decode);
   if (code) return code;
 
   // pass 3: 高对比度灰度
-  code = tryDecode(contrast(gray, 128));
+  code = tryDecode(contrast(gray, 128), decode);
   if (code) return code;
 
   // pass 4-7: 多阈值二值化
   for (const t of [100, 128, 160, 80]) {
-    code = tryDecode(binarize(gray, t));
+    code = tryDecode(binarize(gray, t), decode);
     if (code) return code;
   }
 
   // pass 8: 反色
-  code = tryDecode(invert(gray));
+  code = tryDecode(invert(gray), decode);
   if (code) return code;
 
   // pass 9: 超高对比度
-  code = tryDecode(contrast(gray, 200));
+  code = tryDecode(contrast(gray, 200), decode);
   if (code) return code;
 
   return null;
 }
 
 // ── 图片扫描 ────────────────────────────────────────────────
-function scanImage(file) {
+async function scanImage(file, revision) {
   const img = new Image();
-  img.onload = () => {
+  const url = URL.createObjectURL(file);
+  try {
+    img.src = url;
+    const [, decode] = await Promise.all([img.decode(), loadScript('jsQR')]);
+    if (revision !== scanRevision) return;
     const canvas = imageToCanvas(img);
-    const code = multiPassScan(canvas);
+    const code = multiPassScan(canvas, decode);
     if (code) {
       displayResult(code.data);
     } else {
@@ -159,9 +169,12 @@ function scanImage(file) {
       noResult.hidden = false;
       resultEl.hidden = true;
     }
-    URL.revokeObjectURL(img.src);
-  };
-  img.src = URL.createObjectURL(file);
+  } catch (error) {
+    if (revision === scanRevision) {
+      noResult.hidden = false;
+      showToast(error.message || '识别失败，请重试', { type: 'error' });
+    }
+  } finally { URL.revokeObjectURL(url); }
 }
 
 // ── 结果解析与展示 ──────────────────────────────────────────
@@ -249,22 +262,20 @@ function formatResult(parsed) {
   }
 }
 
-// ── 事件 ────────────────────────────────────────────────────
 
-// 复制
 on($('[data-action="copy"]'), 'click', () => {
   if (!rawText.value) return;
   copyText(rawText.value);
   showToast('已复制');
 });
 
-// 重新上传
-on($('[data-action="re-upload"]'), 'click', () => {
+function resetToUpload() {
+  scanRevision++;
   previewEl.hidden = true;
   dropEl.style.display = '';
   noResult.hidden = false;
   resultEl.hidden = true;
   imgEl.src = '';
   rawText.value = '';
-});
+}
 
